@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface ChatTurn {
@@ -16,6 +16,8 @@ export interface SuggestedCourse {
 
 @Injectable()
 export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   private async resolveGeminiKey(): Promise<string> {
@@ -33,6 +35,56 @@ export class ChatService {
     return {
       geminiEnabled: Boolean(key),
       model: key ? 'gemini-2.5-flash' : 'college-info-advisor',
+    };
+  }
+
+  async diagnose() {
+    const apiKey = await this.resolveGeminiKey();
+    if (!apiKey) {
+      return { configured: false, attempts: [] };
+    }
+    const models = [
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-2.0-flash',
+    ];
+    const attempts: Array<{ endpoint: string; status: number | string; detail: string }> = [];
+
+    for (const model of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          signal: AbortSignal.timeout(12000),
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
+          }),
+        });
+        const body = await res.text();
+        attempts.push({
+          endpoint: model,
+          status: res.status,
+          detail: body.slice(0, 260),
+        });
+        if (res.ok) break;
+      } catch (err) {
+        attempts.push({
+          endpoint: model,
+          status: 'ERR',
+          detail: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
+    return {
+      configured: true,
+      keyPrefix: `${apiKey.slice(0, 5)}...${apiKey.slice(-4)}`,
+      attempts,
     };
   }
 
@@ -133,10 +185,11 @@ export class ChatService {
     history: ChatTurn[],
     userMessage: string,
   ): Promise<string | null> {
-    const endpoints = [
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-      'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent',
+    const models = [
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-2.0-flash',
     ];
     const contents = [
       ...history.slice(-8).map((turn) => ({
@@ -146,28 +199,32 @@ export class ChatService {
       { role: 'user', parts: [{ text: userMessage }] },
     ];
 
-    for (const endpoint of endpoints) {
+    for (const model of models) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       try {
-        const res = await fetch(
-          `${endpoint}?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
-            },
-            signal: AbortSignal.timeout(15000),
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents,
-              generationConfig: {
-                temperature: 0.65,
-                maxOutputTokens: 450,
-              },
-            }),
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
           },
-        );
-        if (!res.ok) continue;
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: {
+              temperature: 0.65,
+              maxOutputTokens: 450,
+            },
+          }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          this.logger.warn(
+            `Gemini ${model} failed (${res.status}): ${errText.slice(0, 220)}`,
+          );
+          continue;
+        }
         const data = (await res.json()) as {
           candidates?: Array<{
             content?: { parts?: Array<{ text?: string }> };
@@ -179,8 +236,10 @@ export class ChatService {
             .join('')
             .trim() ?? '';
         if (text) return text;
-      } catch {
-        // try next endpoint or fallback cleanly
+      } catch (err) {
+        this.logger.warn(
+          `Gemini ${model} exception: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }
     return null;

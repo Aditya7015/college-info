@@ -22,6 +22,11 @@ export class ChatController {
     return this.chatService.getStatus();
   }
 
+  @Get('diagnose')
+  diagnose() {
+    return this.chatService.diagnose();
+  }
+
   @Post()
   sendMessage(@Body() dto: SendChatDto) {
     return this.chatService.reply(dto.message, dto.history ?? []);
