@@ -34,7 +34,7 @@ export class ChatService {
     const key = await this.resolveGeminiKey();
     return {
       geminiEnabled: Boolean(key),
-      model: key ? 'gemini-2.5-flash' : 'college-info-advisor',
+      model: key ? 'gemini-3.5-flash-lite' : 'college-info-advisor',
     };
   }
 
@@ -44,9 +44,9 @@ export class ChatService {
       return { configured: false, attempts: [] };
     }
     const models = [
-      'gemini-2.5-flash',
-      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
       'gemini-3-flash-preview',
+      'gemini-2.5-flash',
       'gemini-2.0-flash',
     ];
     const attempts: Array<{ endpoint: string; status: number | string; detail: string }> = [];
@@ -186,9 +186,9 @@ export class ChatService {
     userMessage: string,
   ): Promise<string | null> {
     const models = [
-      'gemini-2.5-flash',
-      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
       'gemini-3-flash-preview',
+      'gemini-2.5-flash',
       'gemini-2.0-flash',
     ];
     const contents = [
@@ -214,7 +214,7 @@ export class ChatService {
             contents,
             generationConfig: {
               temperature: 0.65,
-              maxOutputTokens: 450,
+              maxOutputTokens: 2048,
             },
           }),
         });
@@ -227,12 +227,15 @@ export class ChatService {
         }
         const data = (await res.json()) as {
           candidates?: Array<{
-            content?: { parts?: Array<{ text?: string }> };
+            content?: {
+              parts?: Array<{ text?: string; thought?: boolean }>;
+            };
           }>;
         };
         const text =
           data.candidates?.[0]?.content?.parts
-            ?.map((p) => p.text ?? '')
+            ?.filter((p) => !p.thought)
+            .map((p) => p.text ?? '')
             .join('')
             .trim() ?? '';
         if (text) return text;
