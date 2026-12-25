@@ -23,32 +23,39 @@ interface ChatMessage {
 }
 
 const STARTER_PROMPTS = [
-  'Best plan for 45k JEE rank?',
-  'JoSAA vs CSAB difference?',
-  'JAC Delhi & IPU guidance',
+  'Predict colleges for my JEE rank',
+  'JoSAA + CSAB vs State counseling?',
+  'Best plan for Delhi / UP / State',
 ];
+
+function renderFormattedText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold text-slate-950 dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
 
 export function AiChatbotWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
-  const [geminiEnabled, setGeminiEnabled] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'model',
-      text: 'Hi! Ask me about JEE ranks, JoSAA/CSAB, or any College Info counseling plan.',
+      text: 'Hi! I am your personal College Info Counseling Agent. Share your JEE Main rank, category, and home state — I will predict your best college & counseling options!',
     },
   ]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    apiFetch<{ geminiEnabled: boolean }>('/chat/status')
-      .then((res) => setGeminiEnabled(res.geminiEnabled))
-      .catch(() => setGeminiEnabled(false));
-  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -82,7 +89,6 @@ export function AiChatbotWidget() {
       const res = await apiFetch<{
         reply: string;
         suggestedCourses?: SuggestedCourse[];
-        poweredBy?: 'gemini' | 'advisor';
       }>('/chat', {
         method: 'POST',
         body: JSON.stringify({ message: content, history }),
@@ -97,14 +103,13 @@ export function AiChatbotWidget() {
           suggestedCourses: res.suggestedCourses,
         },
       ]);
-      if (res.poweredBy === 'gemini') setGeminiEnabled(true);
     } catch {
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: 'model',
-          text: 'Could not reach the server. Please try again in a moment.',
+          text: 'Could not connect right now. Please try again in a moment.',
         },
       ]);
     } finally {
@@ -117,7 +122,7 @@ export function AiChatbotWidget() {
       {
         id: 'welcome',
         role: 'model',
-        text: 'Hi! Ask me about JEE ranks, JoSAA/CSAB, or any College Info counseling plan.',
+        text: 'Hi! I am your personal College Info Counseling Agent. Share your JEE Main rank, category, and home state — I will predict your best college & counseling options!',
       },
     ]);
   };
@@ -135,22 +140,18 @@ export function AiChatbotWidget() {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => setOpen(true)}
-              aria-label="Open AI Counselor Chatbot"
-              title="College Info AI Counselor"
+              aria-label="Open College Info Counseling Agent"
+              title="College Info Counseling Agent"
               className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-600/35 ring-2 ring-white transition dark:ring-slate-900"
             >
               <Bot className="h-6 w-6" />
-              <span
-                className={`absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900 ${
-                  geminiEnabled ? 'bg-emerald-400' : 'bg-amber-300'
-                }`}
-              />
+              <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400 dark:border-slate-900" />
             </motion.button>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Clean Minimal AI Chat Window */}
+      {/* Personalized College Info Agent Chat Window */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -158,31 +159,38 @@ export function AiChatbotWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-5 right-5 z-50 flex h-[470px] max-h-[80vh] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0B1221] sm:w-[360px]"
+            className="fixed bottom-5 right-5 z-50 flex h-[480px] max-h-[82vh] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0B1221] sm:w-[370px]"
           >
-            {/* Simple Header */}
+            {/* Branded College Info Header (No Third-Party AI Badge) */}
             <div className="flex items-center justify-between bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-white">
-              <div className="flex items-center gap-2">
-                <Bot className="h-5 w-5" />
-                <span className="font-display text-sm font-bold">
-                  College Info AI
-                </span>
-                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
-                  {geminiEnabled ? 'Gemini' : 'Advisor'}
-                </span>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/images/college-info-logo.webp"
+                  alt="College Info"
+                  className="h-8 w-8 rounded-lg border border-white/25 bg-black object-cover"
+                />
+                <div>
+                  <h3 className="font-display text-sm font-bold leading-tight">
+                    College Info Agent
+                  </h3>
+                  <p className="flex items-center gap-1 text-[10px] font-medium text-blue-50">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                    Online • Rank & Counseling Advisor
+                  </p>
+                </div>
               </div>
 
               <div className="flex items-center gap-1">
                 <button
                   onClick={resetChat}
-                  title="Reset chat"
+                  title="New conversation"
                   className="rounded-lg p-1.5 text-white/85 transition hover:bg-white/15"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setOpen(false)}
-                  aria-label="Close AI Chatbot"
+                  aria-label="Close College Info Agent"
                   className="rounded-lg p-1.5 text-white/85 transition hover:bg-white/15"
                 >
                   <X className="h-4 w-4" />
@@ -209,7 +217,7 @@ export function AiChatbotWidget() {
                         : 'rounded-bl-sm border border-slate-200 bg-white text-slate-800 dark:border-white/10 dark:bg-[#0E172A] dark:text-slate-200'
                     }`}
                   >
-                    {msg.text}
+                    {msg.role === 'model' ? renderFormattedText(msg.text) : msg.text}
                   </div>
 
                   {msg.suggestedCourses && msg.suggestedCourses.length > 0 && (
@@ -237,7 +245,7 @@ export function AiChatbotWidget() {
 
               {sending && (
                 <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Thinking...
+                  Predicting best options...
                 </p>
               )}
 
@@ -267,7 +275,7 @@ export function AiChatbotWidget() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask rank or plan..."
+                placeholder="Share rank, category & home state..."
                 disabled={sending}
                 className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
               />
