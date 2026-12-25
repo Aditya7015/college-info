@@ -27,8 +27,8 @@ export class AppController {
       version: '1.0.0',
       packageName: 'com.collegeinfo.app',
       platform: 'android',
-      sizeBytes: 39181770,
-      sizeLabel: '37.4 MB',
+      sizeBytes: 40073917,
+      sizeLabel: '38.2 MB',
       downloadUrl: PUBLIC_APK_URL,
     };
   }

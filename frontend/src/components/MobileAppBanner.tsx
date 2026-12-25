@@ -69,7 +69,7 @@ export function MobileAppBanner() {
           <div className="lg:col-span-7">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm dark:border-cyan-400/30 dark:bg-white/10 dark:text-cyan-300">
               <Smartphone className="h-3.5 w-3.5" />
-              Official College Info Android App • v1.0 (37.4 MB)
+              Official College Info Android App • v1.0 (38.2 MB)
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 Free Download
               </span>
@@ -124,7 +124,7 @@ export function MobileAppBanner() {
                 <Download className="h-5 w-5" />
                 Download Android App (.apk)
                 <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[10px] font-bold">
-                  37.4 MB
+                  38.2 MB
                 </span>
               </motion.a>
 
