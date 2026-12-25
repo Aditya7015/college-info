@@ -1,0 +1,301 @@
+'use client';
+
+import { apiFetch, Course } from '@/lib/api';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, CheckCircle2, Copy, QrCode, ShieldCheck, X } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { useState } from 'react';
+
+interface CheckoutModalProps {
+  course: Course | null;
+  onClose: () => void;
+}
+
+interface EnrollmentResponse {
+  enrollment: { id: string };
+  upi: {
+    vpa: string;
+    merchantName: string;
+    amount: number;
+    upiUri: string;
+    reference: string;
+  };
+}
+
+export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
+  const [step, setStep] = useState<'details' | 'upi' | 'done'>('details');
+  const [studentName, setStudentName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [examRank, setExamRank] = useState('');
+  const [category, setCategory] = useState('GENERAL');
+  const [utrNumber, setUtrNumber] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [order, setOrder] = useState<EnrollmentResponse | null>(null);
+
+  if (!course) return null;
+
+  const handleCreateOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiFetch<EnrollmentResponse>('/enrollments', {
+        method: 'POST',
+        body: JSON.stringify({
+          studentName,
+          email,
+          phone,
+          examRank,
+          category,
+          courseId: course.id,
+        }),
+      });
+      setOrder(res);
+      setStep('upi');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to start checkout');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmitUtr = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!order) return;
+    setError('');
+    setLoading(true);
+    try {
+      await apiFetch(`/enrollments/${order.enrollment.id}/utr`, {
+        method: 'PATCH',
+        body: JSON.stringify({ utrNumber }),
+      });
+      setStep('done');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit UTR');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyVpa = () => {
+    if (!order) return;
+    navigator.clipboard.writeText(order.upi.vpa);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      >
+        <motion.div
+          initial={{ scale: 0.94, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.94, opacity: 0 }}
+          className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0B1221]"
+        >
+          <div className="flex items-start justify-between border-b border-slate-200 pb-4 dark:border-white/10">
+            <div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                0% Fee Direct UPI Checkout
+              </span>
+              <h3 className="font-display mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                {course.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Amount Payable:{' '}
+                <span className="font-bold text-slate-900 dark:text-white">
+                  ₹{course.priceInr}
+                </span>
+              </p>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {error && (
+            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-600 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+
+          {step === 'details' && (
+            <form onSubmit={handleCreateOrder} className="mt-5 space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Full Name *
+                </label>
+                <input
+                  required
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                  placeholder="Enter student name"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Email *
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    WhatsApp Number *
+                  </label>
+                  <input
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                    placeholder="9876543210"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    JEE Main CRL Rank
+                  </label>
+                  <input
+                    value={examRank}
+                    onChange={(e) => setExamRank(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                    placeholder="e.g. 42500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Category
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-[#090F1D] dark:text-white dark:focus:border-cyan-400"
+                  >
+                    <option value="GENERAL">General</option>
+                    <option value="OBC-NCL">OBC-NCL</option>
+                    <option value="EWS">EWS</option>
+                    <option value="SC">SC</option>
+                    <option value="ST">ST</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                disabled={loading}
+                type="submit"
+                className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 disabled:opacity-60"
+              >
+                {loading ? 'Generating UPI QR...' : `Continue to Pay ₹${course.priceInr}`}
+              </button>
+            </form>
+          )}
+
+          {step === 'upi' && order && (
+            <form onSubmit={handleSubmitUtr} className="mt-5 space-y-4 text-center">
+              <div className="mx-auto inline-flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <QRCodeSVG value={order.upi.upiUri} size={172} />
+                <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-slate-800">
+                  <QrCode className="h-3.5 w-3.5 text-blue-600" />
+                  Scan with GPay / PhonePe / Paytm
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-white/10 dark:bg-white/[0.04]">
+                <span className="text-slate-600 dark:text-slate-400">
+                  UPI ID:{' '}
+                  <strong className="text-slate-900 dark:text-white">
+                    {order.upi.vpa}
+                  </strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={copyVpa}
+                  className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-500 dark:text-cyan-400 dark:hover:text-cyan-300"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" /> Copy
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="text-left">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Enter 12-Digit UPI UTR / Reference Number *
+                </label>
+                <input
+                  required
+                  minLength={6}
+                  value={utrNumber}
+                  onChange={(e) => setUtrNumber(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                  placeholder="e.g. 435912847561"
+                />
+              </div>
+
+              <button
+                disabled={loading}
+                type="submit"
+                className="w-full rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+              >
+                {loading ? 'Submitting UTR...' : 'Confirm Payment & Enroll'}
+              </button>
+            </form>
+          )}
+
+          {step === 'done' && order && (
+            <div className="mt-6 py-4 text-center">
+              <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500 dark:text-emerald-400" />
+              <h4 className="font-display mt-3 text-xl font-bold text-slate-900 dark:text-white">
+                Enrollment Submitted!
+              </h4>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Reference{' '}
+                <strong className="text-blue-600 dark:text-cyan-300">
+                  {order.upi.reference}
+                </strong>{' '}
+                with UTR{' '}
+                <strong className="text-slate-900 dark:text-white">{utrNumber}</strong> is
+                queued for instant verification. Our mentor team will reach out on
+                WhatsApp shortly.
+              </p>
+              <button
+                onClick={onClose}
+                className="mt-6 rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-bold text-white hover:bg-blue-600 dark:bg-white dark:text-slate-950 dark:hover:bg-cyan-300"
+              >
+                Back to College Info
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

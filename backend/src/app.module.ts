@@ -1,0 +1,27 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
+import { CoursesModule } from './courses/courses.module.js';
+import { EnrollmentsModule } from './enrollments/enrollments.module.js';
+import { LeadsModule } from './leads/leads.module.js';
+import { PlatformsModule } from './platforms/platforms.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { SettingsModule } from './settings/settings.module.js';
+import { SocialModule } from './social/social.module.js';
+
+@Module({
+  imports: [
+    PrismaModule,
+    AuthModule,
+    PlatformsModule,
+    CoursesModule,
+    EnrollmentsModule,
+    LeadsModule,
+    SettingsModule,
+    SocialModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
