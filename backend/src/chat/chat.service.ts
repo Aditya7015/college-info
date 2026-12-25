@@ -133,7 +133,11 @@ export class ChatService {
     history: ChatTurn[],
     userMessage: string,
   ): Promise<string | null> {
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const endpoints = [
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+      'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent',
+    ];
     const contents = [
       ...history.slice(-8).map((turn) => ({
         role: turn.role === 'model' ? 'model' : 'user',
@@ -142,13 +146,16 @@ export class ChatService {
       { role: 'user', parts: [{ text: userMessage }] },
     ];
 
-    for (const model of models) {
+    for (const endpoint of endpoints) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `${endpoint}?key=${encodeURIComponent(apiKey)}`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
             signal: AbortSignal.timeout(15000),
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemInstruction }] },
@@ -173,7 +180,7 @@ export class ChatService {
             .trim() ?? '';
         if (text) return text;
       } catch {
-        // try next model or fallback cleanly
+        // try next endpoint or fallback cleanly
       }
     }
     return null;
