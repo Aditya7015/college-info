@@ -5,6 +5,12 @@ node_modules/
 **/out/
 **/build/
 **/.vercel/
+**/.expo/
+**/.gradle/
+**/.cxx/
+**/android/local.properties
+**/*.apk
+!frontend/public/college-info.apk
 **/.env
 **/.env.*
 !**/.env.example

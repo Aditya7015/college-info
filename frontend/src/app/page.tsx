@@ -7,6 +7,7 @@ import { CourseCatalog } from '@/components/CourseCatalog';
 import { Footer } from '@/components/Footer';
 import { HeroSection } from '@/components/HeroSection';
 import { LeadSection } from '@/components/LeadSection';
+import { MobileAppBanner } from '@/components/MobileAppBanner';
 import { Navbar } from '@/components/Navbar';
 import { ReviewsSection } from '@/components/ReviewsSection';
 import { ScrollingBanners } from '@/components/ScrollingBanners';
@@ -149,6 +150,8 @@ export default function HomePage() {
         <ReviewsSection />
 
         <TrustAndFaq />
+
+        <MobileAppBanner />
 
         <LeadSection
           supportWhatsapp={settings.support_whatsapp}

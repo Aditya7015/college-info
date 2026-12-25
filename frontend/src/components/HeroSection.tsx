@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Download,
   MapPin,
   Pause,
   Play,
@@ -210,6 +211,14 @@ export function HeroSection({
               >
                 Free Rank Simulator
               </Link>
+              <a
+                href="/college-info.apk"
+                download="college-info.apk"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50/90 px-4 py-3.5 text-sm font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+              >
+                <Download className="h-4 w-4" />
+                Android App
+              </a>
             </div>
 
             {/* Proof Metrics */}

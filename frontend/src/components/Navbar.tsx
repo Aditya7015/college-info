@@ -4,6 +4,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowRight,
+  Download,
   Flame,
   Heart,
   Menu,
@@ -76,6 +77,14 @@ export function Navbar({
             Explore Counseling Plans (50% OFF)
             <ArrowRight className="h-3 w-3" />
           </Link>
+          <a
+            href="/college-info.apk"
+            download="college-info.apk"
+            className="hidden items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
+          >
+            <Download className="h-3 w-3" />
+            Get Android App
+          </a>
         </div>
       </div>
 
@@ -238,6 +247,18 @@ export function Navbar({
                 </Link>
               );
             })}
+            <a
+              href="/college-info.apk"
+              download="college-info.apk"
+              onClick={() => setMobileOpen(false)}
+              className="mt-1 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Download className="h-4 w-4" />
+                Download Android App (.apk)
+              </span>
+              <span className="text-[10px] font-extrabold uppercase">Free</span>
+            </a>
           </div>
         </div>
       )}

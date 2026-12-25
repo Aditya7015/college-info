@@ -85,6 +85,15 @@ export function Footer({
                   YouTube & Reels
                 </Link>
               </li>
+              <li>
+                <a
+                  href="/college-info.apk"
+                  download="college-info.apk"
+                  className="font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                >
+                  Download Android App
+                </a>
+              </li>
             </ul>
           </div>
 
