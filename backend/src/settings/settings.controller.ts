@@ -12,6 +12,12 @@ export class SettingsController {
   }
 
   @UseGuards(AdminGuard)
+  @Get('admin')
+  getAdminAll() {
+    return this.settingsService.getAdminMap();
+  }
+
+  @UseGuards(AdminGuard)
   @Patch()
   updateMany(@Body() body: Record<string, string>) {
     return this.settingsService.updateMany(body);

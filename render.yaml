@@ -15,4 +15,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS
-        value: https://college-info.vercel.app
+        value: https://college-info-sepia.vercel.app,https://college-info.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false

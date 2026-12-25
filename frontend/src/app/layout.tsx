@@ -1,6 +1,8 @@
+import { AiChatbotWidget } from '@/components/AiChatbotWidget';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { Suspense } from 'react';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -38,7 +40,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#F8F9FC] text-slate-900 transition-colors duration-300 dark:bg-[#060B18] dark:text-slate-100 font-sans antialiased selection:bg-blue-500/20 selection:text-blue-700 dark:selection:text-blue-200">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <Suspense fallback={null}>
+            <AiChatbotWidget />
+          </Suspense>
+        </ThemeProvider>
       </body>
     </html>
   );

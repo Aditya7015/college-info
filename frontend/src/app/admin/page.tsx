@@ -98,7 +98,7 @@ export default function AdminPage() {
         apiFetch<Course[]>('/courses/admin/all', { token: authToken }),
         apiFetch<Enrollment[]>('/enrollments', { token: authToken }),
         apiFetch<Lead[]>('/leads', { token: authToken }),
-        apiFetch<Record<string, string>>('/settings'),
+        apiFetch<Record<string, string>>('/settings/admin', { token: authToken }),
         apiFetch<SocialHighlight[]>('/social/highlights', { token: authToken }),
       ]);
       setPlatforms(p);
@@ -1218,6 +1218,44 @@ export default function AdminPage() {
                 />
               </div>
             ))}
+
+            <div className="rounded-2xl border border-blue-200/80 bg-blue-50/60 p-4 dark:border-cyan-500/25 dark:bg-cyan-500/5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-bold text-slate-800 dark:text-white">
+                  Google Gemini API Key (AI Chatbot)
+                </label>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                    settings.gemini_configured === 'true'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  }`}
+                >
+                  {settings.gemini_configured === 'true' ? 'Gemini Active' : 'Smart Fallback Mode'}
+                </span>
+              </div>
+              <input
+                type="password"
+                placeholder="Paste AIza... key from Google AI Studio"
+                value={settings.gemini_api_key ?? ''}
+                onChange={(e) =>
+                  setSettings((prev) => ({ ...prev, gemini_api_key: e.target.value }))
+                }
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+              />
+              <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+                Create a free key at{' '}
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-blue-600 underline dark:text-cyan-400"
+                >
+                  aistudio.google.com/apikey
+                </a>{' '}
+                and save here (stored server-side only, never exposed publicly).
+              </p>
+            </div>
             <button
               disabled={savingSettings}
               type="submit"

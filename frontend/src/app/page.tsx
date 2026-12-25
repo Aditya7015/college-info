@@ -172,8 +172,8 @@ export default function HomePage() {
         linkedinUrl={socials.linkedinUrl}
       />
 
-      {/* Floating Quick-Action Dock */}
-      <div className="fixed bottom-5 right-5 z-30 flex items-center gap-2">
+      {/* Floating Quick-Action Dock (Left Side so AI Chatbot sits cleanly Bottom-Right) */}
+      <div className="fixed bottom-5 left-5 z-30 flex items-center gap-2">
         <a
           href="#courses"
           className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5"
