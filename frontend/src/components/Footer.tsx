@@ -179,9 +179,21 @@ export function Footer({
           <p>
             © 2026 <strong className="text-slate-900 dark:text-white">College Info</strong>. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/terms" className="hover:text-blue-600 dark:hover:text-cyan-400">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-blue-600 dark:hover:text-cyan-400">
+              Privacy
+            </Link>
+            <Link href="/refund-policy" className="hover:text-blue-600 dark:hover:text-cyan-400">
+              Refund Policy
+            </Link>
+            <Link href="/contact" className="hover:text-blue-600 dark:hover:text-cyan-400">
+              Contact
+            </Link>
             <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-              0% Fee Direct UPI Verified
+              Razorpay Secured
             </span>
             <Link
               href="/admin"

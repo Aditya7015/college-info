@@ -1219,6 +1219,60 @@ export default function AdminPage() {
               </div>
             ))}
 
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-white">
+                  Razorpay Payment Gateway (Instant Verification)
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                    settings.razorpay_configured === 'true'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  }`}
+                >
+                  {settings.razorpay_configured === 'true'
+                    ? `Razorpay ${settings.razorpay_mode ?? 'active'}`
+                    : 'UPI Fallback Mode'}
+                </span>
+              </div>
+              <div className="mt-3 space-y-2.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Razorpay Key ID (rzp_test_... or rzp_live_...)
+                  </label>
+                  <input
+                    placeholder="rzp_test_xxxxxxxxxxxx"
+                    value={settings.razorpay_key_id ?? ''}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        razorpay_key_id: e.target.value,
+                      }))
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Razorpay Key Secret
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Paste Key Secret from Razorpay Dashboard"
+                    value={settings.razorpay_key_secret ?? ''}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        razorpay_key_secret: e.target.value,
+                      }))
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="rounded-2xl border border-blue-200/80 bg-blue-50/60 p-4 dark:border-cyan-500/25 dark:bg-cyan-500/5">
               <div className="flex items-center justify-between gap-2">
                 <label className="block text-xs font-bold text-slate-800 dark:text-white">

@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Req,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
@@ -22,6 +23,12 @@ class CreateEnrollmentDto {
   @IsString() courseId!: string;
   @IsOptional() @IsString() utrNumber?: string;
   @IsOptional() @IsString() notes?: string;
+}
+
+class VerifyRazorpayDto {
+  @IsString() razorpay_order_id!: string;
+  @IsString() razorpay_payment_id!: string;
+  @IsString() razorpay_signature!: string;
 }
 
 class SubmitUtrDto {
@@ -42,9 +49,29 @@ class UpiWebhookDto {
 export class EnrollmentsController {
   constructor(private readonly enrollmentsService: EnrollmentsService) {}
 
+  @Get('payment-config')
+  getPaymentConfig() {
+    return this.enrollmentsService.getPaymentConfig();
+  }
+
   @Post()
   create(@Body() dto: CreateEnrollmentDto) {
     return this.enrollmentsService.create(dto);
+  }
+
+  @Post(':id/razorpay/verify')
+  verifyRazorpay(@Param('id') id: string, @Body() dto: VerifyRazorpayDto) {
+    return this.enrollmentsService.verifyRazorpayPayment(id, dto);
+  }
+
+  @Post('webhook/razorpay')
+  handleRazorpayWebhook(
+    @Headers('x-razorpay-signature') signature: string | undefined,
+    @Req() req: { rawBody?: Buffer },
+    @Body() body: any,
+  ) {
+    const raw = req.rawBody ? req.rawBody.toString('utf8') : JSON.stringify(body);
+    return this.enrollmentsService.handleRazorpayWebhook(signature, raw, body);
   }
 
   @Patch(':id/utr')

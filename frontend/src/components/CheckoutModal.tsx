@@ -2,9 +2,17 @@
 
 import { apiFetch, Course } from '@/lib/api';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Copy, QrCode, ShieldCheck, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  QrCode,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface CheckoutModalProps {
   course: Course | null;
@@ -12,7 +20,17 @@ interface CheckoutModalProps {
 }
 
 interface EnrollmentResponse {
-  enrollment: { id: string };
+  enrollment: { id: string; paymentStatus: string };
+  paymentMethod?: 'razorpay' | 'upi';
+  razorpay?: {
+    orderId: string;
+    amount: number;
+    currency: string;
+    keyId: string;
+    name: string;
+    description: string;
+    mode: string;
+  } | null;
   upi: {
     vpa: string;
     merchantName: string;
@@ -20,6 +38,30 @@ interface EnrollmentResponse {
     upiUri: string;
     reference: string;
   };
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, cb: (res: { error?: { description?: string } }) => void) => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 }
 
 export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
@@ -30,10 +72,19 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
   const [examRank, setExamRank] = useState('');
   const [category, setCategory] = useState('GENERAL');
   const [utrNumber, setUtrNumber] = useState('');
+  const [paymentId, setPaymentId] = useState('');
+  const [isAutoVerified, setIsAutoVerified] = useState(false);
+  const [razorpayReady, setRazorpayReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [order, setOrder] = useState<EnrollmentResponse | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ razorpayEnabled: boolean }>('/enrollments/payment-config')
+      .then((res) => setRazorpayReady(res.razorpayEnabled))
+      .catch(() => setRazorpayReady(false));
+  }, []);
 
   if (!course) return null;
 
@@ -54,10 +105,79 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
         }),
       });
       setOrder(res);
+
+      if (res.razorpay) {
+        const loaded = await loadRazorpayScript();
+        if (!loaded || !window.Razorpay) {
+          setError('Unable to load Razorpay checkout script. Please disable any blocker and retry.');
+          setLoading(false);
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: res.razorpay.keyId,
+          amount: res.razorpay.amount,
+          currency: res.razorpay.currency,
+          name: res.razorpay.name,
+          description: res.razorpay.description,
+          order_id: res.razorpay.orderId,
+          prefill: {
+            name: studentName,
+            email,
+            contact: phone,
+          },
+          notes: {
+            enrollmentId: res.enrollment.id,
+            examRank: examRank || 'N/A',
+            category,
+          },
+          theme: {
+            color: '#2563EB',
+          },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+            },
+          },
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              setLoading(true);
+              await apiFetch(`/enrollments/${res.enrollment.id}/razorpay/verify`, {
+                method: 'POST',
+                body: JSON.stringify(response),
+              });
+              setPaymentId(response.razorpay_payment_id);
+              setIsAutoVerified(true);
+              setStep('done');
+            } catch (err) {
+              setError(
+                err instanceof Error
+                  ? err.message
+                  : 'Payment signature verification failed',
+              );
+            } finally {
+              setLoading(false);
+            }
+          },
+        });
+
+        rzp.on('payment.failed', (resp) => {
+          setError(resp?.error?.description ?? 'Payment failed. Please try again.');
+          setLoading(false);
+        });
+
+        rzp.open();
+        return;
+      }
+
       setStep('upi');
+      setLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start checkout');
-    } finally {
       setLoading(false);
     }
   };
@@ -72,6 +192,7 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
         method: 'PATCH',
         body: JSON.stringify({ utrNumber }),
       });
+      setIsAutoVerified(false);
       setStep('done');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit UTR');
@@ -105,7 +226,9 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
             <div>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                0% Fee Direct UPI Checkout
+                {razorpayReady
+                  ? 'Razorpay Instant Checkout • UPI / Cards / NetBanking'
+                  : 'Secure Direct Checkout'}
               </span>
               <h3 className="font-display mt-1 text-xl font-bold text-slate-900 dark:text-white">
                 {course.title}
@@ -119,6 +242,7 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
             </div>
             <button
               onClick={onClose}
+              aria-label="Close checkout"
               className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
             >
               <X className="h-4 w-4" />
@@ -205,9 +329,12 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
               <button
                 disabled={loading}
                 type="submit"
-                className="mt-2 w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 disabled:opacity-60"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 disabled:opacity-60"
               >
-                {loading ? 'Generating UPI QR...' : `Continue to Pay ₹${course.priceInr}`}
+                <CreditCard className="h-4 w-4" />
+                {loading
+                  ? 'Opening Secure Checkout...'
+                  : `Pay ₹${course.priceInr} & Enroll Instantly`}
               </button>
             </form>
           )}
@@ -274,17 +401,33 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
             <div className="mt-6 py-4 text-center">
               <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500 dark:text-emerald-400" />
               <h4 className="font-display mt-3 text-xl font-bold text-slate-900 dark:text-white">
-                Enrollment Submitted!
+                {isAutoVerified
+                  ? 'Payment Verified & Enrollment Confirmed!'
+                  : 'Enrollment Submitted!'}
               </h4>
               <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Reference{' '}
-                <strong className="text-blue-600 dark:text-cyan-300">
-                  {order.upi.reference}
-                </strong>{' '}
-                with UTR{' '}
-                <strong className="text-slate-900 dark:text-white">{utrNumber}</strong> is
-                queued for instant verification. Our mentor team will reach out on
-                WhatsApp shortly.
+                {isAutoVerified ? (
+                  <>
+                    Razorpay Payment ID{' '}
+                    <strong className="text-emerald-600 dark:text-emerald-400">
+                      {paymentId}
+                    </strong>{' '}
+                    for <strong className="text-slate-900 dark:text-white">{course.title}</strong> is
+                    instantly verified. Our counseling mentor will message you on
+                    WhatsApp shortly with your onboarding steps.
+                  </>
+                ) : (
+                  <>
+                    Reference{' '}
+                    <strong className="text-blue-600 dark:text-cyan-300">
+                      {order.upi.reference}
+                    </strong>{' '}
+                    with UTR{' '}
+                    <strong className="text-slate-900 dark:text-white">{utrNumber}</strong> is
+                    queued for verification. Our mentor team will reach out on WhatsApp
+                    shortly.
+                  </>
+                )}
               </p>
               <button
                 onClick={onClose}

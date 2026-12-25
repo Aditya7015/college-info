@@ -1,9 +1,88 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import * as crypto from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class EnrollmentsService {
+  private readonly logger = new Logger(EnrollmentsService.name);
+
   constructor(private readonly prisma: PrismaService) {}
+
+  private async resolveRazorpayCreds() {
+    const rows = await this.prisma.siteSetting.findMany({
+      where: {
+        key: {
+          in: ['razorpay_key_id', 'razorpay_key_secret', 'razorpay_webhook_secret'],
+        },
+      },
+    });
+    const map = Object.fromEntries(rows.map((r) => [r.key, r.value.trim()]));
+
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim() || map.razorpay_key_id || '';
+    const keySecret =
+      process.env.RAZORPAY_KEY_SECRET?.trim() || map.razorpay_key_secret || '';
+    const webhookSecret =
+      process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || map.razorpay_webhook_secret || '';
+
+    return {
+      keyId,
+      keySecret,
+      webhookSecret,
+      enabled: Boolean(keyId && keySecret),
+      mode: keyId.startsWith('rzp_live_') ? 'live' : keyId ? 'test' : 'upi',
+    };
+  }
+
+  async getPaymentConfig() {
+    const creds = await this.resolveRazorpayCreds();
+    return {
+      razorpayEnabled: creds.enabled,
+      mode: creds.mode,
+    };
+  }
+
+  private async createRazorpayOrder(params: {
+    keyId: string;
+    keySecret: string;
+    amountInr: number;
+    receipt: string;
+    notes: Record<string, string>;
+  }) {
+    const auth = Buffer.from(`${params.keyId}:${params.keySecret}`).toString('base64');
+    const res = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(12000),
+      body: JSON.stringify({
+        amount: Math.round(params.amountInr * 100),
+        currency: 'INR',
+        receipt: params.receipt,
+        notes: params.notes,
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.text();
+      this.logger.warn(`Razorpay order creation failed (${res.status}): ${errBody}`);
+      throw new BadRequestException('Failed to initialize Razorpay order');
+    }
+
+    return (await res.json()) as {
+      id: string;
+      amount: number;
+      currency: string;
+      receipt: string;
+    };
+  }
 
   async create(data: {
     studentName: string;
@@ -20,12 +99,11 @@ export class EnrollmentsService {
     });
     if (!course) throw new NotFoundException('Course not found');
 
-    const vpaSetting = await this.prisma.siteSetting.findUnique({
-      where: { key: 'upi_vpa' },
-    });
-    const nameSetting = await this.prisma.siteSetting.findUnique({
-      where: { key: 'upi_name' },
-    });
+    const [vpaSetting, nameSetting, rzp] = await Promise.all([
+      this.prisma.siteSetting.findUnique({ where: { key: 'upi_vpa' } }),
+      this.prisma.siteSetting.findUnique({ where: { key: 'upi_name' } }),
+      this.resolveRazorpayCreds(),
+    ]);
 
     const vpa = vpaSetting?.value ?? 'collegeinfo@upi';
     const merchantName = nameSetting?.value ?? 'College Info Counseling';
@@ -46,6 +124,50 @@ export class EnrollmentsService {
       include: { course: true },
     });
 
+    let razorpayOrder: {
+      orderId: string;
+      amount: number;
+      currency: string;
+      keyId: string;
+      name: string;
+      description: string;
+      mode: string;
+    } | null = null;
+
+    if (rzp.enabled) {
+      const order = await this.createRazorpayOrder({
+        keyId: rzp.keyId,
+        keySecret: rzp.keySecret,
+        amountInr: course.priceInr,
+        receipt: enrollment.id,
+        notes: {
+          enrollmentId: enrollment.id,
+          courseSlug: course.slug,
+          courseTitle: course.title,
+          studentName: data.studentName,
+          email: data.email,
+          phone: data.phone,
+        },
+      });
+
+      await this.prisma.enrollment.update({
+        where: { id: enrollment.id },
+        data: {
+          notes: [data.notes, `rzp_order:${order.id}`].filter(Boolean).join(' | '),
+        },
+      });
+
+      razorpayOrder = {
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: rzp.keyId,
+        name: 'College Info Counseling',
+        description: course.title,
+        mode: rzp.mode,
+      };
+    }
+
     const upiUri = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(
       merchantName,
     )}&am=${course.priceInr}&cu=INR&tn=${encodeURIComponent(
@@ -54,6 +176,8 @@ export class EnrollmentsService {
 
     return {
       enrollment,
+      paymentMethod: razorpayOrder ? 'razorpay' : 'upi',
+      razorpay: razorpayOrder,
       upi: {
         vpa,
         merchantName,
@@ -62,6 +186,102 @@ export class EnrollmentsService {
         reference: `CI-${enrollment.id.slice(-6).toUpperCase()}`,
       },
     };
+  }
+
+  async verifyRazorpayPayment(
+    id: string,
+    payload: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    },
+  ) {
+    const existing = await this.prisma.enrollment.findUnique({
+      where: { id },
+      include: { course: true },
+    });
+    if (!existing) throw new NotFoundException('Enrollment not found');
+
+    const creds = await this.resolveRazorpayCreds();
+    if (!creds.enabled) {
+      throw new BadRequestException('Razorpay is not configured on the server');
+    }
+
+    const expectedSig = crypto
+      .createHmac('sha256', creds.keySecret)
+      .update(`${payload.razorpay_order_id}|${payload.razorpay_payment_id}`)
+      .digest('hex');
+
+    const a = Buffer.from(expectedSig, 'utf8');
+    const b = Buffer.from(payload.razorpay_signature, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      throw new BadRequestException('Invalid Razorpay payment signature');
+    }
+
+    const updated = await this.prisma.enrollment.update({
+      where: { id },
+      data: {
+        paymentStatus: 'VERIFIED',
+        utrNumber: payload.razorpay_payment_id,
+        notes: [
+          existing.notes,
+          `rzp_paid:${payload.razorpay_payment_id}`,
+        ]
+          .filter(Boolean)
+          .join(' | '),
+      },
+      include: { course: true },
+    });
+
+    return { verified: true, enrollment: updated };
+  }
+
+  async handleRazorpayWebhook(signature: string | undefined, rawBody: string, body: any) {
+    const creds = await this.resolveRazorpayCreds();
+    const secret = creds.webhookSecret || creds.keySecret;
+    if (!secret || !signature) {
+      throw new UnauthorizedException('Missing Razorpay webhook signature');
+    }
+
+    const expected = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('hex');
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(signature, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      throw new UnauthorizedException('Invalid Razorpay webhook signature');
+    }
+
+    const event = body?.event as string | undefined;
+    const paymentEntity = body?.payload?.payment?.entity;
+    const orderEntity = body?.payload?.order?.entity;
+    const enrollmentId =
+      paymentEntity?.notes?.enrollmentId ||
+      orderEntity?.receipt ||
+      null;
+    const paymentId = paymentEntity?.id ?? null;
+
+    if (
+      enrollmentId &&
+      (event === 'payment.captured' || event === 'order.paid')
+    ) {
+      const existing = await this.prisma.enrollment.findUnique({
+        where: { id: enrollmentId },
+      });
+      if (existing) {
+        await this.prisma.enrollment.update({
+          where: { id: enrollmentId },
+          data: {
+            paymentStatus: 'VERIFIED',
+            utrNumber: paymentId ?? existing.utrNumber,
+          },
+        });
+        return { matched: true, enrollmentId };
+      }
+    }
+
+    return { matched: false, event };
   }
 
   async submitUtr(id: string, utrNumber: string) {
