@@ -35,7 +35,7 @@ export default function HomePage() {
   const [showVideoModal, setShowVideoModal] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FC] text-slate-900 transition-colors duration-300 dark:bg-[#060B18] dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8F9FC] text-slate-900 transition-colors duration-300 dark:bg-[#060B18] dark:text-slate-100">
       <Navbar
         subscribersCount={stats.subscribersCount}
         totalViews={stats.totalViews}
@@ -175,8 +175,8 @@ export default function HomePage() {
         linkedinUrl={socials.linkedinUrl}
       />
 
-      {/* Floating Quick-Action Dock (Left Side so AI Chatbot sits cleanly Bottom-Right) */}
-      <div className="fixed bottom-5 left-5 z-30 flex items-center gap-2">
+      {/* Floating Quick-Action Dock (Desktop/Tablet only so mobile stays uncluttered) */}
+      <div className="fixed bottom-5 left-5 z-30 hidden items-center gap-2 sm:flex">
         <a
           href="#courses"
           className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5"

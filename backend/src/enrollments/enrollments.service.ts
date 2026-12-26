@@ -214,7 +214,39 @@ export class EnrollmentsService {
 
     const a = Buffer.from(expectedSig, 'utf8');
     const b = Buffer.from(payload.razorpay_signature, 'utf8');
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    let signatureValid = a.length === b.length && crypto.timingSafeEqual(a, b);
+
+    // Fallback: if multiple Razorpay secrets exist under the same Key ID,
+    // verify the payment directly against Razorpay's Payments API.
+    if (!signatureValid) {
+      try {
+        const auth = Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64');
+        const res = await fetch(
+          `https://api.razorpay.com/v1/payments/${encodeURIComponent(payload.razorpay_payment_id)}`,
+          {
+            headers: { Authorization: `Basic ${auth}` },
+          },
+        );
+        if (res.ok) {
+          const payment = (await res.json()) as {
+            id?: string;
+            order_id?: string;
+            status?: string;
+          };
+          if (
+            payment.id === payload.razorpay_payment_id &&
+            payment.order_id === payload.razorpay_order_id &&
+            (payment.status === 'captured' || payment.status === 'authorized')
+          ) {
+            signatureValid = true;
+          }
+        }
+      } catch {
+        // fall through to BadRequestException below
+      }
+    }
+
+    if (!signatureValid) {
       throw new BadRequestException('Invalid Razorpay payment signature');
     }
 
