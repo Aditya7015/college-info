@@ -1,9 +1,12 @@
 import base64
 import os
 import sys
+import time
 import oci
 
 INSTANCE_NAME = "college-info-server"
+POLL_INTERVAL_SECONDS = 30
+MAX_POLL_CYCLES = 10  # ~5 minutes per GitHub Actions run
 
 CLOUD_INIT_SCRIPT = """#!/bin/bash
 set -e
@@ -124,46 +127,51 @@ def main() -> int:
         {"ocpus": 1.0, "memory_in_gbs": 6.0},
     ]
 
-    for ad in ads:
-        for spec in attempts:
-            print(
-                f"Trying AD={ad.name}, shape=VM.Standard.A1.Flex ({spec['ocpus']} OCPU, {spec['memory_in_gbs']} GB)..."
-            )
-            details = oci.core.models.LaunchInstanceDetails(
-                availability_domain=ad.name,
-                compartment_id=compartment_id,
-                display_name=INSTANCE_NAME,
-                shape="VM.Standard.A1.Flex",
-                shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
-                    ocpus=spec["ocpus"],
-                    memory_in_gbs=spec["memory_in_gbs"],
-                ),
-                source_details=oci.core.models.InstanceSourceViaImageDetails(
-                    source_type="image",
-                    image_id=ubuntu_arm_image.id,
-                    boot_volume_size_in_gbs=50,
-                ),
-                create_vnic_details=oci.core.models.CreateVnicDetails(
-                    subnet_id=subnet_id,
-                    assign_public_ip=True,
-                ),
-                metadata={
-                    "ssh_authorized_keys": ssh_pub_key,
-                    "user_data": user_data_b64,
-                },
-            )
-            try:
-                resp = compute.launch_instance(details)
+    for cycle in range(1, MAX_POLL_CYCLES + 1):
+        print(f"--- Poll cycle {cycle}/{MAX_POLL_CYCLES} ---")
+        for ad in ads:
+            for spec in attempts:
                 print(
-                    f"SUCCESS! Provisioned Always Free VM id={resp.data.id}, state={resp.data.lifecycle_state}"
+                    f"Trying AD={ad.name}, shape=VM.Standard.A1.Flex ({spec['ocpus']} OCPU, {spec['memory_in_gbs']} GB)..."
                 )
-                return 0
-            except oci.exceptions.ServiceError as exc:
-                msg = (exc.message or "").lower()
-                if exc.status == 500 or "out of" in msg or "capacity" in msg or "limit" in msg:
-                    print(f"Capacity unavailable right now ({exc.status}: {exc.message})")
-                    continue
-                raise
+                details = oci.core.models.LaunchInstanceDetails(
+                    availability_domain=ad.name,
+                    compartment_id=compartment_id,
+                    display_name=INSTANCE_NAME,
+                    shape="VM.Standard.A1.Flex",
+                    shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
+                        ocpus=spec["ocpus"],
+                        memory_in_gbs=spec["memory_in_gbs"],
+                    ),
+                    source_details=oci.core.models.InstanceSourceViaImageDetails(
+                        source_type="image",
+                        image_id=ubuntu_arm_image.id,
+                        boot_volume_size_in_gbs=50,
+                    ),
+                    create_vnic_details=oci.core.models.CreateVnicDetails(
+                        subnet_id=subnet_id,
+                        assign_public_ip=True,
+                    ),
+                    metadata={
+                        "ssh_authorized_keys": ssh_pub_key,
+                        "user_data": user_data_b64,
+                    },
+                )
+                try:
+                    resp = compute.launch_instance(details)
+                    print(
+                        f"SUCCESS! Provisioned Always Free VM id={resp.data.id}, state={resp.data.lifecycle_state}"
+                    )
+                    return 0
+                except oci.exceptions.ServiceError as exc:
+                    msg = (exc.message or "").lower()
+                    if exc.status == 500 or "out of" in msg or "capacity" in msg or "limit" in msg:
+                        print(f"Capacity unavailable right now ({exc.status}: {exc.message})")
+                        continue
+                    raise
+        if cycle < MAX_POLL_CYCLES:
+            print(f"Sleeping {POLL_INTERVAL_SECONDS}s before next capacity check...")
+            time.sleep(POLL_INTERVAL_SECONDS)
 
     print("Still waiting on Oracle Mumbai AD-1 Always Free capacity; next cron run will retry.")
     return 0
