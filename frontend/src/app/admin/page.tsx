@@ -59,8 +59,8 @@ type ChartRange = 'weekly' | 'monthly';
 export default function AdminPage() {
   const { theme, toggleTheme } = useTheme();
   const [token, setToken] = useState<string>('');
-  const [email, setEmail] = useState('admin@collegeinfo.in');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [chartRange, setChartRange] = useState<ChartRange>('monthly');
@@ -459,6 +459,8 @@ export default function AdminPage() {
               <input
                 type="email"
                 required
+                autoComplete="username"
+                placeholder="Enter admin email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
@@ -471,6 +473,8 @@ export default function AdminPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
+                placeholder="Enter admin password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"

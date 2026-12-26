@@ -5,13 +5,21 @@ import * as bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
+  const adminPasswordHash = await bcrypt.hash('Aditya@777777', 10);
+
+  await prisma.user.deleteMany({
+    where: { email: 'admin@collegeinfo.in' },
+  });
 
   await prisma.user.upsert({
-    where: { email: 'admin@collegeinfo.in' },
-    update: {},
+    where: { email: 'collegeinfo649@gmail.com' },
+    update: {
+      passwordHash: adminPasswordHash,
+      role: 'ADMIN',
+      name: 'College Info Admin',
+    },
     create: {
-      email: 'admin@collegeinfo.in',
+      email: 'collegeinfo649@gmail.com',
       name: 'College Info Admin',
       passwordHash: adminPasswordHash,
       role: 'ADMIN',
