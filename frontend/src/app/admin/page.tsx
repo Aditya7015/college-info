@@ -485,7 +485,7 @@ export default function AdminPage() {
           </form>
 
           <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-            <span>Default: admin@collegeinfo.in / Admin@123</span>
+            <span>Protected Admin Portal</span>
             <Link href="/" className="font-semibold text-blue-600 hover:underline dark:text-cyan-400">
               ← Back to Site
             </Link>

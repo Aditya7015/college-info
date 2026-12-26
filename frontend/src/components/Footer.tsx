@@ -204,13 +204,6 @@ export function Footer({
             <span className="font-semibold text-emerald-600 dark:text-emerald-400">
               Razorpay Secured
             </span>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-cyan-400"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Admin Portal
-            </Link>
           </div>
         </div>
       </div>

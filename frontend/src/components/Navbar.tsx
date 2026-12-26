@@ -201,15 +201,6 @@ export function Navbar({
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 
-          <Link
-            href="/admin"
-            title="Admin Dashboard"
-            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:text-cyan-300"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
-            <span className="hidden sm:inline">Admin</span>
-          </Link>
-
           {/* Mobile Drawer Trigger */}
           <button
             onClick={() => setMobileOpen((o) => !o)}
