@@ -5,8 +5,8 @@ import time
 import oci
 
 INSTANCE_NAME = "college-info-server"
-POLL_INTERVAL_SECONDS = 30
-MAX_POLL_CYCLES = 10  # ~5 minutes per GitHub Actions run
+POLL_INTERVAL_SECONDS = 65
+MAX_POLL_CYCLES = 4  # ~4.5 minutes per run, 1 launch call per 65s to avoid 429 TooManyRequests
 
 CLOUD_INIT_SCRIPT = """#!/bin/bash
 set -e
@@ -121,54 +121,58 @@ def main() -> int:
 
     user_data_b64 = base64.b64encode(CLOUD_INIT_SCRIPT.encode("utf-8")).decode("utf-8")
 
-    # Try Always Free Ampere configs from 2 OCPU / 12 GB down to 1 OCPU / 6 GB
+    # Alternate specs (1 launch attempt per cycle to stay strictly under OCI 429 rate limits)
     attempts = [
-        {"ocpus": 2.0, "memory_in_gbs": 12.0},
         {"ocpus": 1.0, "memory_in_gbs": 6.0},
+        {"ocpus": 2.0, "memory_in_gbs": 12.0},
     ]
 
     for cycle in range(1, MAX_POLL_CYCLES + 1):
-        print(f"--- Poll cycle {cycle}/{MAX_POLL_CYCLES} ---")
-        for ad in ads:
-            for spec in attempts:
-                print(
-                    f"Trying AD={ad.name}, shape=VM.Standard.A1.Flex ({spec['ocpus']} OCPU, {spec['memory_in_gbs']} GB)..."
-                )
-                details = oci.core.models.LaunchInstanceDetails(
-                    availability_domain=ad.name,
-                    compartment_id=compartment_id,
-                    display_name=INSTANCE_NAME,
-                    shape="VM.Standard.A1.Flex",
-                    shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
-                        ocpus=spec["ocpus"],
-                        memory_in_gbs=spec["memory_in_gbs"],
-                    ),
-                    source_details=oci.core.models.InstanceSourceViaImageDetails(
-                        source_type="image",
-                        image_id=ubuntu_arm_image.id,
-                        boot_volume_size_in_gbs=50,
-                    ),
-                    create_vnic_details=oci.core.models.CreateVnicDetails(
-                        subnet_id=subnet_id,
-                        assign_public_ip=True,
-                    ),
-                    metadata={
-                        "ssh_authorized_keys": ssh_pub_key,
-                        "user_data": user_data_b64,
-                    },
-                )
-                try:
-                    resp = compute.launch_instance(details)
-                    print(
-                        f"SUCCESS! Provisioned Always Free VM id={resp.data.id}, state={resp.data.lifecycle_state}"
-                    )
-                    return 0
-                except oci.exceptions.ServiceError as exc:
-                    msg = (exc.message or "").lower()
-                    if exc.status == 500 or "out of" in msg or "capacity" in msg or "limit" in msg:
-                        print(f"Capacity unavailable right now ({exc.status}: {exc.message})")
-                        continue
-                    raise
+        spec = attempts[(cycle - 1) % len(attempts)]
+        ad = ads[(cycle - 1) % len(ads)]
+        print(
+            f"--- Poll cycle {cycle}/{MAX_POLL_CYCLES}: AD={ad.name}, shape=VM.Standard.A1.Flex ({spec['ocpus']} OCPU, {spec['memory_in_gbs']} GB) ---"
+        )
+        details = oci.core.models.LaunchInstanceDetails(
+            availability_domain=ad.name,
+            compartment_id=compartment_id,
+            display_name=INSTANCE_NAME,
+            shape="VM.Standard.A1.Flex",
+            shape_config=oci.core.models.LaunchInstanceShapeConfigDetails(
+                ocpus=spec["ocpus"],
+                memory_in_gbs=spec["memory_in_gbs"],
+            ),
+            source_details=oci.core.models.InstanceSourceViaImageDetails(
+                source_type="image",
+                image_id=ubuntu_arm_image.id,
+                boot_volume_size_in_gbs=50,
+            ),
+            create_vnic_details=oci.core.models.CreateVnicDetails(
+                subnet_id=subnet_id,
+                assign_public_ip=True,
+            ),
+            metadata={
+                "ssh_authorized_keys": ssh_pub_key,
+                "user_data": user_data_b64,
+            },
+        )
+        try:
+            resp = compute.launch_instance(details)
+            print(
+                f"SUCCESS! Provisioned Always Free VM id={resp.data.id}, state={resp.data.lifecycle_state}"
+            )
+            return 0
+        except oci.exceptions.ServiceError as exc:
+            msg = (exc.message or "").lower()
+            if exc.status == 429 or "toomanyrequests" in (exc.code or "").lower() or "too many requests" in msg:
+                print(f"Rate limited by OCI ({exc.status}: {exc.message}). Backing off cleanly for 90s...")
+                if cycle < MAX_POLL_CYCLES:
+                    time.sleep(90)
+                continue
+            if exc.status == 500 or "out of" in msg or "capacity" in msg or "limit" in msg:
+                print(f"Capacity unavailable right now ({exc.status}: {exc.message})")
+            else:
+                raise
         if cycle < MAX_POLL_CYCLES:
             print(f"Sleeping {POLL_INTERVAL_SECONDS}s before next capacity check...")
             time.sleep(POLL_INTERVAL_SECONDS)
