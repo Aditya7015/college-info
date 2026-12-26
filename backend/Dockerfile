@@ -22,4 +22,4 @@ COPY --from=builder /app/prisma ./prisma
 RUN mkdir -p /app/data
 EXPOSE 4000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed && node dist/main"]
+CMD ["sh", "-c", "npx prisma db push && npx prisma db seed && node dist/main"]
