@@ -97,7 +97,9 @@ export class EnrollmentsService {
     const course = await this.prisma.course.findUnique({
       where: { id: data.courseId },
     });
-    if (!course) throw new NotFoundException('Course not found');
+    if (!course || !course.isActive) {
+      throw new NotFoundException('Course not found');
+    }
 
     const [vpaSetting, nameSetting, rzp] = await Promise.all([
       this.prisma.siteSetting.findUnique({ where: { key: 'upi_vpa' } }),
@@ -201,6 +203,19 @@ export class EnrollmentsService {
       include: { course: true },
     });
     if (!existing) throw new NotFoundException('Enrollment not found');
+    if (existing.paymentStatus === 'VERIFIED') {
+      if (existing.utrNumber === payload.razorpay_payment_id) {
+        return { verified: true, enrollment: existing };
+      }
+      throw new BadRequestException('Enrollment is already verified');
+    }
+
+    if (
+      existing.notes?.includes('rzp_order:') &&
+      !existing.notes.includes(`rzp_order:${payload.razorpay_order_id}`)
+    ) {
+      throw new BadRequestException('Razorpay order does not match this enrollment');
+    }
 
     const creds = await this.resolveRazorpayCreds();
     if (!creds.enabled) {
@@ -225,6 +240,7 @@ export class EnrollmentsService {
           `https://api.razorpay.com/v1/payments/${encodeURIComponent(payload.razorpay_payment_id)}`,
           {
             headers: { Authorization: `Basic ${auth}` },
+            signal: AbortSignal.timeout(10000),
           },
         );
         if (res.ok) {
@@ -232,10 +248,15 @@ export class EnrollmentsService {
             id?: string;
             order_id?: string;
             status?: string;
+            amount?: number;
+            currency?: string;
           };
+          const expectedPaise = Math.round(existing.amountPaidInr * 100);
           if (
             payment.id === payload.razorpay_payment_id &&
             payment.order_id === payload.razorpay_order_id &&
+            payment.amount === expectedPaise &&
+            payment.currency === 'INR' &&
             (payment.status === 'captured' || payment.status === 'authorized')
           ) {
             signatureValid = true;
@@ -301,7 +322,12 @@ export class EnrollmentsService {
       const existing = await this.prisma.enrollment.findUnique({
         where: { id: enrollmentId },
       });
-      if (existing) {
+      const paidAmount =
+        typeof paymentEntity?.amount === 'number'
+          ? paymentEntity.amount
+          : orderEntity?.amount_paid;
+      const expectedPaise = existing ? Math.round(existing.amountPaidInr * 100) : 0;
+      if (existing && (typeof paidAmount !== 'number' || paidAmount === expectedPaise)) {
         await this.prisma.enrollment.update({
           where: { id: enrollmentId },
           data: {
@@ -319,9 +345,16 @@ export class EnrollmentsService {
   async submitUtr(id: string, utrNumber: string) {
     const existing = await this.prisma.enrollment.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Enrollment not found');
+    if (existing.paymentStatus === 'VERIFIED') {
+      throw new BadRequestException('Enrollment is already verified');
+    }
+    const cleanUtr = utrNumber.trim();
+    if (cleanUtr.length < 6 || cleanUtr.length > 50) {
+      throw new BadRequestException('Invalid UTR reference number');
+    }
     return this.prisma.enrollment.update({
       where: { id },
-      data: { utrNumber, paymentStatus: 'PENDING' },
+      data: { utrNumber: cleanUtr, paymentStatus: 'PENDING' },
       include: { course: true },
     });
   }
@@ -329,10 +362,16 @@ export class EnrollmentsService {
   async getStatus(id: string) {
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id },
-      include: { course: true },
+      include: { course: { select: { title: true, slug: true } } },
     });
     if (!enrollment) throw new NotFoundException('Enrollment not found');
-    return enrollment;
+    return {
+      id: enrollment.id,
+      paymentStatus: enrollment.paymentStatus,
+      amountPaidInr: enrollment.amountPaidInr,
+      courseTitle: enrollment.course.title,
+      createdAt: enrollment.createdAt,
+    };
   }
 
   findAllAdmin() {

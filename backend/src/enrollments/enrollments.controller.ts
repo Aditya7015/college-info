@@ -10,29 +10,30 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { IsEmail, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import * as crypto from 'node:crypto';
 import { AdminGuard } from '../auth/admin.guard.js';
 import { EnrollmentsService } from './enrollments.service.js';
 
 class CreateEnrollmentDto {
-  @IsString() studentName!: string;
-  @IsEmail() email!: string;
-  @IsString() phone!: string;
-  @IsOptional() @IsString() examRank?: string;
-  @IsOptional() @IsString() category?: string;
-  @IsString() courseId!: string;
-  @IsOptional() @IsString() utrNumber?: string;
-  @IsOptional() @IsString() notes?: string;
+  @IsString() @MinLength(2) @MaxLength(120) studentName!: string;
+  @IsEmail() @MaxLength(120) email!: string;
+  @IsString() @MinLength(7) @MaxLength(25) phone!: string;
+  @IsOptional() @IsString() @MaxLength(40) examRank?: string;
+  @IsOptional() @IsString() @MaxLength(40) category?: string;
+  @IsString() @MaxLength(80) courseId!: string;
+  @IsOptional() @IsString() @MaxLength(60) utrNumber?: string;
+  @IsOptional() @IsString() @MaxLength(500) notes?: string;
 }
 
 class VerifyRazorpayDto {
-  @IsString() razorpay_order_id!: string;
-  @IsString() razorpay_payment_id!: string;
-  @IsString() razorpay_signature!: string;
+  @IsString() @MaxLength(80) razorpay_order_id!: string;
+  @IsString() @MaxLength(80) razorpay_payment_id!: string;
+  @IsString() @MaxLength(200) razorpay_signature!: string;
 }
 
 class SubmitUtrDto {
-  @IsString() utrNumber!: string;
+  @IsString() @MinLength(6) @MaxLength(50) utrNumber!: string;
 }
 
 class UpdateEnrollmentStatusDto {
@@ -89,9 +90,13 @@ export class EnrollmentsController {
     @Headers('x-upi-secret') secret: string | undefined,
     @Body() dto: UpiWebhookDto,
   ) {
-    const expected =
-      process.env.UPI_WEBHOOK_SECRET ?? 'college-info-upi-webhook-secret';
-    if (secret !== expected) {
+    const expected = process.env.UPI_WEBHOOK_SECRET?.trim();
+    if (!expected || !secret) {
+      throw new UnauthorizedException('Invalid webhook secret');
+    }
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(secret, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       throw new UnauthorizedException('Invalid webhook secret');
     }
     return this.enrollmentsService.handleUpiWebhook(dto.utrNumber, dto.status);

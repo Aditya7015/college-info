@@ -7,6 +7,25 @@ const SECRET_KEYS = new Set([
   'razorpay_webhook_secret',
 ]);
 
+const ALLOWED_SETTING_KEYS = new Set([
+  'upi_vpa',
+  'upi_name',
+  'support_whatsapp',
+  'support_email',
+  'youtube_url',
+  'instagram_url',
+  'facebook_url',
+  'linkedin_url',
+  'youtube_subscribers',
+  'youtube_views',
+  'mentored_students',
+  'years_experience',
+  'gemini_api_key',
+  'razorpay_key_id',
+  'razorpay_key_secret',
+  'razorpay_webhook_secret',
+]);
+
 @Injectable()
 export class SettingsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -74,10 +93,10 @@ export class SettingsService {
 
   async updateMany(updates: Record<string, string>) {
     for (const [key, value] of Object.entries(updates)) {
-      if (key === 'gemini_configured' || key === 'razorpay_configured' || key === 'razorpay_mode') {
+      if (!ALLOWED_SETTING_KEYS.has(key)) {
         continue;
       }
-      const strVal = String(value ?? '').trim();
+      const strVal = String(value ?? '').trim().slice(0, 2000);
       if (SECRET_KEYS.has(key) && strVal.includes('••••')) {
         continue;
       }

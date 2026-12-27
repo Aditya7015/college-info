@@ -1,10 +1,53 @@
 import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module.js';
+import { rateLimitMiddleware } from './common/rate-limit.middleware.js';
+
+function isAllowedOrigin(origin: string, extraOrigins: string[]): boolean {
+  if (
+    origin === 'http://localhost:3000' ||
+    origin === 'http://127.0.0.1:3000' ||
+    origin === 'https://collegeinfo.dpdns.org' ||
+    origin === 'https://www.collegeinfo.dpdns.org' ||
+    origin === 'https://college-info-sepia.vercel.app' ||
+    extraOrigins.includes(origin)
+  ) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(origin);
+    if (
+      parsed.protocol === 'https:' &&
+      parsed.hostname.endsWith('.vercel.app') &&
+      (parsed.hostname.startsWith('college-info') || parsed.hostname.startsWith('collegeinfo'))
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { rawBody: true });
+  const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.disable('x-powered-by');
+  expressApp.set('trust proxy', 1);
+
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
+  app.use(rateLimitMiddleware);
   app.setGlobalPrefix('api');
 
   const extraOrigins = (process.env.ALLOWED_ORIGINS ?? '')
@@ -18,12 +61,7 @@ async function bootstrap() {
       callback: (err: Error | null, allow?: boolean) => void,
     ) => {
       if (!origin) return callback(null, true);
-      if (
-        origin === 'http://localhost:3000' ||
-        origin === 'http://127.0.0.1:3000' ||
-        origin.endsWith('.vercel.app') ||
-        extraOrigins.includes(origin)
-      ) {
+      if (isAllowedOrigin(origin, extraOrigins)) {
         return callback(null, true);
       }
       return callback(null, false);

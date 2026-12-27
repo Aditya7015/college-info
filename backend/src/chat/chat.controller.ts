@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { IsArray, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { AdminGuard } from '../auth/admin.guard.js';
 import { ChatService, ChatTurn } from './chat.service.js';
 
 class SendChatDto {
@@ -22,6 +23,7 @@ export class ChatController {
     return this.chatService.getStatus();
   }
 
+  @UseGuards(AdminGuard)
   @Get('diagnose')
   diagnose() {
     return this.chatService.diagnose();

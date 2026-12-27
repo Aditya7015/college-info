@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { getJwtSecret } from './jwt-secret.js';
 
 @Injectable()
 export class AdminGuard implements CanActivate {
@@ -21,7 +22,7 @@ export class AdminGuard implements CanActivate {
     const token = authHeader.slice(7);
     try {
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_SECRET ?? 'college-info-super-secret-local-jwt-key-2026',
+        secret: getJwtSecret(),
       });
       if (payload.role !== 'ADMIN') {
         throw new ForbiddenException('Admin access required');

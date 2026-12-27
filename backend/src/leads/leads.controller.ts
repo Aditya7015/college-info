@@ -1,15 +1,15 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AdminGuard } from '../auth/admin.guard.js';
 import { LeadsService } from './leads.service.js';
 
 class CreateLeadDto {
-  @IsString() name!: string;
-  @IsString() phone!: string;
-  @IsOptional() @IsString() email?: string;
-  @IsOptional() @IsString() examRank?: string;
-  @IsString() targetCounseling!: string;
-  @IsOptional() @IsString() message?: string;
+  @IsString() @MinLength(2) @MaxLength(120) name!: string;
+  @IsString() @MinLength(7) @MaxLength(25) phone!: string;
+  @IsOptional() @IsEmail() @MaxLength(120) email?: string;
+  @IsOptional() @IsString() @MaxLength(40) examRank?: string;
+  @IsString() @MinLength(2) @MaxLength(100) targetCounseling!: string;
+  @IsOptional() @IsString() @MaxLength(1000) message?: string;
 }
 
 class UpdateLeadStatusDto {

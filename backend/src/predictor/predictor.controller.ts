@@ -28,9 +28,16 @@ export class PredictorController {
     @Query('pageSize') pageSize?: string,
     @Query('limit') limit?: string,
   ) {
+    const parsedRank = Math.min(2000000, Math.max(1, Number.parseInt(rank ?? '35000', 10) || 35000));
+    const parsedPage = Math.min(500, Math.max(1, Number.parseInt(page ?? '1', 10) || 1));
+    const parsedPageSize = pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(pageSize, 10) || 10))
+      : undefined;
+    const parsedLimit = Math.min(50, Math.max(1, Number.parseInt(limit ?? '12', 10) || 12));
+
     return this.predictorService.predict({
       counseling: counseling ?? 'JOSAA',
-      rank: Number.parseInt(rank ?? '35000', 10) || 35000,
+      rank: parsedRank,
       examType,
       category,
       homeState,
@@ -39,10 +46,10 @@ export class PredictorController {
       round: round ? Number.parseInt(round, 10) : undefined,
       instituteType,
       chanceFilter,
-      search,
-      page: page ? Number.parseInt(page, 10) : 1,
-      pageSize: pageSize ? Number.parseInt(pageSize, 10) : undefined,
-      limit: limit ? Number.parseInt(limit, 10) : 12,
+      search: search ? search.slice(0, 80) : undefined,
+      page: parsedPage,
+      pageSize: parsedPageSize,
+      limit: parsedLimit,
     });
   }
 }

@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { getJwtSecret } from './jwt-secret.js';
 
 @Injectable()
 export class AuthService {
@@ -31,7 +32,7 @@ export class AuthService {
 
     const payload = { sub: user.id, email: user.email, role: user.role, name: user.name };
     const accessToken = await this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_SECRET ?? 'college-info-super-secret-local-jwt-key-2026',
+      secret: getJwtSecret(),
       expiresIn: '7d',
     });
 
