@@ -1,39 +1,64 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-export interface JosaaPredictionQuery {
+export interface PredictorQuery {
+  counseling?: 'JOSAA' | 'CSAB' | 'AKTU' | 'ALL';
   rank: number;
   examType?: 'JEE_MAIN' | 'JEE_ADV' | 'ALL';
   category?: string;
   homeState?: string;
+  quotaFilter?: 'AUTO' | 'HS' | 'OS' | 'AI' | 'ALL';
   gender?: string;
   round?: number;
   instituteType?: string;
+  chanceFilter?: 'ALL' | 'Safe' | 'Moderate' | 'Ambitious';
   search?: string;
+  page?: number;
+  pageSize?: number;
   limit?: number;
 }
 
 const STATE_INSTITUTE_KEYWORDS: Record<string, string[]> = {
-  UP: ['Allahabad', 'Motilal Nehru'],
+  'Andhra Pradesh': ['Tadepalligudem', 'Andhra Pradesh'],
+  'Arunachal Pradesh': ['Arunachal'],
+  Assam: ['Silchar'],
+  Bihar: ['Patna'],
+  Chandigarh: ['Chandigarh', 'Punjab Engineering College'],
+  Chhattisgarh: ['Raipur'],
   Delhi: ['Delhi'],
-  MP: ['Bhopal', 'Maulana Azad'],
+  Goa: ['Goa'],
+  Gujarat: ['Surat', 'Sardar Vallabhbhai'],
   Haryana: ['Kurukshetra'],
-  Rajasthan: ['Jaipur', 'Malaviya'],
-  Maharashtra: ['Nagpur', 'Visvesvaraya'],
+  'Himachal Pradesh': ['Hamirpur'],
+  'Jammu & Kashmir': ['Srinagar'],
+  Jharkhand: ['Jamshedpur'],
   Karnataka: ['Surathkal'],
+  Kerala: ['Calicut'],
+  Ladakh: ['Srinagar'],
+  'Madhya Pradesh': ['Bhopal', 'Maulana Azad'],
+  MP: ['Bhopal', 'Maulana Azad'],
+  Maharashtra: ['Nagpur', 'Visvesvaraya'],
+  Manipur: ['Manipur'],
+  Meghalaya: ['Meghalaya'],
+  Mizoram: ['Mizoram'],
+  Nagaland: ['Nagaland'],
+  Odisha: ['Rourkela'],
+  Puducherry: ['Puducherry'],
+  Punjab: ['Jalandhar'],
+  Rajasthan: ['Jaipur', 'Malaviya'],
+  Sikkim: ['Sikkim'],
   'Tamil Nadu': ['Tiruchirappalli'],
   Telangana: ['Warangal'],
-  Odisha: ['Rourkela'],
-  'West Bengal': ['Durgapur'],
-  Punjab: ['Jalandhar'],
-  Bihar: ['Patna'],
-  Jharkhand: ['Jamshedpur'],
-  Gujarat: ['Surat', 'Sardar Vallabhbhai'],
-  Assam: ['Silchar'],
-  'Andhra Pradesh': ['Tadepalligudem'],
+  Tripura: ['Agartala'],
+  'Uttar Pradesh': ['Allahabad', 'Motilal Nehru'],
+  UP: ['Allahabad', 'Motilal Nehru'],
   Uttarakhand: ['Uttarakhand'],
-  'Himachal Pradesh': ['Hamirpur'],
-  Chhattisgarh: ['Raipur'],
+  'West Bengal': ['Durgapur'],
+  'Andaman & Nicobar': ['Puducherry'],
+  'Dadra & Nagar Haveli': ['Surat'],
+  Lakshadweep: ['Calicut'],
 };
 
 function parseCsvLine(line: string): string[] {
@@ -55,6 +80,28 @@ function parseCsvLine(line: string): string[] {
   return out;
 }
 
+function inferCsabInstituteType(institute: string): string {
+  const low = institute.toLowerCase();
+  if (low.includes('indian institute of information technology') || low.includes('iiit')) {
+    return 'IIIT';
+  }
+  if (low.includes('national institute of technology') || low.includes('nit ')) {
+    return 'NIT';
+  }
+  return 'GFTI';
+}
+
+function resolveAktuCsvPath(): string | null {
+  const candidates = [
+    path.resolve(process.cwd(), 'prisma/data/aktu-cutoffs.csv'),
+    path.resolve(process.cwd(), 'backend/prisma/data/aktu-cutoffs.csv'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
 @Injectable()
 export class PredictorService implements OnModuleInit {
   private readonly logger = new Logger(PredictorService.name);
@@ -63,110 +110,258 @@ export class PredictorService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService) {}
 
   onModuleInit() {
-    // Auto-ingest single-year JoSAA Rounds 1-5 in background if table is empty
     this.ensureSeeded().catch((err) => {
-      this.logger.warn(`Background JoSAA seed skipped/deferred: ${err?.message ?? err}`);
+      this.logger.warn(`Background cutoff seed deferred: ${err?.message ?? err}`);
     });
   }
 
   async ensureSeeded() {
     if (this.seeding) return;
-    const count = await this.prisma.josaaCutoff.count();
-    if (count > 0) return;
-
     this.seeding = true;
     try {
-      // Load Round 5 first so final-round predictions are available within seconds, then Rounds 1-4
-      const rounds = [5, 4, 3, 2, 1];
-      for (const r of rounds) {
-        const url = `https://raw.githubusercontent.com/pardhavmaradani/josaa-sql-interface/main/csv/josaa-2024-r${r}-all.csv`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(25000) });
-        if (!res.ok) continue;
-        const text = await res.text();
-        const lines = text.split(/\r?\n/).slice(1);
-        const batch: Array<{
-          year: number;
-          round: number;
-          institute: string;
-          instituteType: string;
-          program: string;
-          quota: string;
-          seatType: string;
-          gender: string;
-          openingRank: number;
-          closingRank: number;
-        }> = [];
+      const [josaaCount, csabCount, aktuCount] = await Promise.all([
+        this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'AKTU' } }),
+      ]);
 
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const cols = parseCsvLine(line);
-          if (cols.length < 10) continue;
-          const orank = Number.parseInt(cols[8].replace(/\D/g, ''), 10);
-          const crank = Number.parseInt(cols[9].replace(/\D/g, ''), 10);
-          if (!Number.isFinite(orank) || !Number.isFinite(crank)) continue;
-          batch.push({
-            year: Number.parseInt(cols[0], 10) || 2024,
-            round: Number.parseInt(cols[1], 10) || r,
-            instituteType: cols[2] || 'NIT',
-            institute: cols[3],
-            program: cols[4],
-            quota: cols[5] || 'OS',
-            seatType: cols[6] || 'OPEN',
-            gender: cols[7] || 'Gender-Neutral',
-            openingRank: orank,
-            closingRank: crank,
-          });
-        }
-
-        for (let i = 0; i < batch.length; i += 1000) {
-          await this.prisma.josaaCutoff.createMany({
-            data: batch.slice(i, i + 1000),
-          });
-        }
-        this.logger.log(`Ingested JoSAA 2024 Round ${r}: ${batch.length} rows`);
+      if (josaaCount === 0) {
+        await this.seedJosaa();
+      }
+      if (csabCount === 0) {
+        await this.seedCsab();
+      }
+      if (aktuCount === 0) {
+        await this.seedAktu();
       }
     } finally {
       this.seeding = false;
     }
   }
 
+  private async seedJosaa() {
+    const rounds = [5, 4, 3, 2, 1];
+    for (const r of rounds) {
+      const url = `https://raw.githubusercontent.com/pardhavmaradani/josaa-sql-interface/main/csv/josaa-2024-r${r}-all.csv`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(25000) });
+      if (!res.ok) continue;
+      const text = await res.text();
+      const lines = text.split(/\r?\n/).slice(1);
+      const batch: Array<{
+        counseling: string;
+        year: number;
+        round: number;
+        institute: string;
+        instituteType: string;
+        program: string;
+        quota: string;
+        seatType: string;
+        gender: string;
+        openingRank: number;
+        closingRank: number;
+      }> = [];
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const cols = parseCsvLine(line);
+        if (cols.length < 10) continue;
+        const orank = Number.parseInt(cols[8].replace(/\D/g, ''), 10);
+        const crank = Number.parseInt(cols[9].replace(/\D/g, ''), 10);
+        if (!Number.isFinite(orank) || !Number.isFinite(crank)) continue;
+        batch.push({
+          counseling: 'JOSAA',
+          year: Number.parseInt(cols[0], 10) || 2024,
+          round: Number.parseInt(cols[1], 10) || r,
+          instituteType: cols[2] || 'NIT',
+          institute: cols[3],
+          program: cols[4],
+          quota: cols[5] || 'OS',
+          seatType: cols[6] || 'OPEN',
+          gender: cols[7] || 'Gender-Neutral',
+          openingRank: orank,
+          closingRank: crank,
+        });
+      }
+
+      for (let i = 0; i < batch.length; i += 1000) {
+        await this.prisma.josaaCutoff.createMany({ data: batch.slice(i, i + 1000) });
+      }
+      this.logger.log(`Ingested JoSAA 2024 Round ${r}: ${batch.length} rows`);
+    }
+  }
+
+  private async seedCsab() {
+    const url =
+      'https://raw.githubusercontent.com/Harith-Y/JoSAA-CSAB-Closing-Rank-Predictor/main/data/csab_ranks_clean.csv';
+    const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) return;
+    const text = await res.text();
+    const lines = text.split(/\r?\n/).slice(1);
+    const batch: Array<{
+      counseling: string;
+      year: number;
+      round: number;
+      institute: string;
+      instituteType: string;
+      program: string;
+      quota: string;
+      seatType: string;
+      gender: string;
+      openingRank: number;
+      closingRank: number;
+    }> = [];
+
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const cols = parseCsvLine(line);
+      if (cols.length < 9) continue;
+      const year = Number.parseInt(cols[0], 10);
+      if (year !== 2024) continue; // Keep single latest year for fast lean Neon storage
+      const round = Number.parseInt(cols[1], 10) || 1;
+      const orank = Number.parseInt(cols[7].replace(/\D/g, ''), 10);
+      const crank = Number.parseInt(cols[8].replace(/\D/g, ''), 10);
+      if (!Number.isFinite(orank) || !Number.isFinite(crank) || crank <= 0) continue;
+
+      const rawGender = cols[6] || '';
+      const gender = rawGender.toLowerCase().includes('female')
+        ? 'Female-only'
+        : 'Gender-Neutral';
+
+      batch.push({
+        counseling: 'CSAB',
+        year: 2024,
+        round,
+        institute: cols[2],
+        instituteType: inferCsabInstituteType(cols[2]),
+        program: cols[3],
+        quota: cols[4] || 'AI',
+        seatType: cols[5] || 'OPEN',
+        gender,
+        openingRank: orank,
+        closingRank: crank,
+      });
+    }
+
+    for (let i = 0; i < batch.length; i += 1000) {
+      await this.prisma.josaaCutoff.createMany({ data: batch.slice(i, i + 1000) });
+    }
+    this.logger.log(`Ingested CSAB 2024 Special Rounds: ${batch.length} rows`);
+  }
+
+  private async seedAktu() {
+    const csvPath = resolveAktuCsvPath();
+    if (!csvPath) {
+      this.logger.warn('AKTU CSV not found on disk; skipping AKTU seed.');
+      return;
+    }
+    const text = fs.readFileSync(csvPath, 'utf8');
+    const lines = text.split(/\r?\n/).slice(1);
+    const batch: Array<{
+      counseling: string;
+      year: number;
+      round: number;
+      institute: string;
+      instituteType: string;
+      homeState: string;
+      program: string;
+      quota: string;
+      seatType: string;
+      gender: string;
+      openingRank: number;
+      closingRank: number;
+    }> = [];
+
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const cols = parseCsvLine(line);
+      if (cols.length < 8) continue;
+      const round = Number.parseInt(cols[0], 10) || 1;
+      const orank = Number.parseInt(cols[6].replace(/\D/g, ''), 10);
+      const crank = Number.parseInt(cols[7].replace(/\D/g, ''), 10);
+      if (!Number.isFinite(orank) || !Number.isFinite(crank) || crank <= 0) continue;
+
+      batch.push({
+        counseling: 'AKTU',
+        year: 2024,
+        round,
+        institute: cols[1],
+        instituteType: 'UPTAC',
+        homeState: 'Uttar Pradesh',
+        program: cols[2],
+        quota: cols[3] || 'HS',
+        seatType: cols[4] || 'OPEN',
+        gender: cols[5] || 'Gender-Neutral',
+        openingRank: orank,
+        closingRank: crank,
+      });
+    }
+
+    for (let i = 0; i < batch.length; i += 1000) {
+      await this.prisma.josaaCutoff.createMany({ data: batch.slice(i, i + 1000) });
+    }
+    this.logger.log(`Ingested AKTU / UPTAC Rounds 1-4: ${batch.length} rows`);
+  }
+
   async getStats() {
-    const total = await this.prisma.josaaCutoff.count();
+    const [josaa, csab, aktu] = await Promise.all([
+      this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'AKTU' } }),
+    ]);
     return {
-      counseling: 'JoSAA',
       year: 2024,
-      totalRows: total,
-      rounds: [1, 2, 3, 4, 5],
+      totalRows: josaa + csab + aktu,
+      boards: { josaa, csab, aktu },
       seeding: this.seeding,
     };
   }
 
-  async predictJosaa(query: JosaaPredictionQuery) {
+  async predict(query: PredictorQuery) {
+    const counseling = (query.counseling ?? 'JOSAA').toUpperCase() as
+      | 'JOSAA'
+      | 'CSAB'
+      | 'AKTU'
+      | 'ALL';
     const rank = Math.max(1, Math.round(query.rank || 35000));
-    const round = query.round && query.round >= 1 && query.round <= 5 ? query.round : 5;
     const rawCat = (query.category ?? 'OPEN').toUpperCase();
     const seatType = rawCat === 'GENERAL' ? 'OPEN' : rawCat;
     const gender = query.gender === 'Female-only' ? 'Female-only' : 'Gender-Neutral';
     const examType = query.examType ?? 'JEE_MAIN';
-    const homeState = query.homeState ?? 'UP';
-    const limit = Math.min(80, Math.max(10, query.limit ?? 40));
+    const homeState = query.homeState ?? 'Uttar Pradesh';
+    const quotaFilter = (query.quotaFilter ?? 'AUTO').toUpperCase();
+    const chanceFilter = query.chanceFilter ?? 'ALL';
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(50, Math.max(5, query.pageSize ?? query.limit ?? 12));
 
-    const minClosing = Math.max(1, Math.floor(rank * 0.55));
-    const maxClosing = Math.ceil(rank * 1.35);
+    const defaultRound = counseling === 'CSAB' ? 2 : counseling === 'AKTU' ? 4 : 5;
+    const round = query.round && query.round >= 1 && query.round <= 5 ? query.round : defaultRound;
+
+    const minClosing = Math.max(1, Math.floor(rank * 0.5));
+    const maxClosing = Math.ceil(rank * 1.45);
 
     const where: any = {
-      round,
       seatType,
       gender,
       closingRank: { gte: minClosing, lte: maxClosing },
     };
 
+    if (counseling !== 'ALL') {
+      where.counseling = counseling;
+      where.round = round;
+    }
+
+    if (quotaFilter === 'HS' || quotaFilter === 'OS' || quotaFilter === 'AI') {
+      where.quota = quotaFilter;
+    }
+
     if (query.instituteType && query.instituteType !== 'ALL') {
       where.instituteType = query.instituteType.toUpperCase();
-    } else if (examType === 'JEE_ADV') {
-      where.instituteType = 'IIT';
-    } else if (examType === 'JEE_MAIN') {
-      where.instituteType = { in: ['NIT', 'IIIT', 'GFTI'] };
+    } else if (counseling === 'JOSAA') {
+      if (examType === 'JEE_ADV') {
+        where.instituteType = 'IIT';
+      } else if (examType === 'JEE_MAIN') {
+        where.instituteType = { in: ['NIT', 'IIIT', 'GFTI'] };
+      }
     }
 
     if (query.search?.trim()) {
@@ -180,11 +375,17 @@ export class PredictorService implements OnModuleInit {
     const rows = await this.prisma.josaaCutoff.findMany({
       where,
       orderBy: { closingRank: 'asc' },
-      take: 240,
+      take: 800,
     });
 
+    const isUpHome = homeState === 'Uttar Pradesh' || homeState === 'UP';
     const hsKeywords = STATE_INSTITUTE_KEYWORDS[homeState] ?? [];
-    const filtered = rows.filter((row) => {
+
+    const quotaMatched = rows.filter((row) => {
+      if (quotaFilter !== 'AUTO') return true;
+      if (row.counseling === 'AKTU') {
+        return isUpHome ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+      }
       if (row.quota === 'AI') return true;
       const isHomeNit = hsKeywords.some((kw) =>
         row.institute.toLowerCase().includes(kw.toLowerCase()),
@@ -194,7 +395,7 @@ export class PredictorService implements OnModuleInit {
       return true;
     });
 
-    const results = filtered.slice(0, limit).map((row) => {
+    const classified = quotaMatched.map((row) => {
       let chance: 'Safe' | 'Moderate' | 'Ambitious' = 'Ambitious';
       let confidence = 35;
 
@@ -203,14 +404,27 @@ export class PredictorService implements OnModuleInit {
         confidence = Math.min(96, Math.max(82, Math.round(95 - (rank / row.closingRank) * 15)));
       } else if (rank <= row.closingRank * 1.05) {
         chance = 'Moderate';
-        confidence = Math.min(80, Math.max(54, Math.round(80 - ((rank - row.closingRank * 0.85) / (row.closingRank * 0.2)) * 25)));
+        confidence = Math.min(
+          80,
+          Math.max(
+            54,
+            Math.round(80 - ((rank - row.closingRank * 0.85) / (row.closingRank * 0.2)) * 25),
+          ),
+        );
       } else {
         chance = 'Ambitious';
-        confidence = Math.min(48, Math.max(20, Math.round(48 - ((rank - row.closingRank * 1.05) / (row.closingRank * 0.3)) * 26)));
+        confidence = Math.min(
+          48,
+          Math.max(
+            20,
+            Math.round(48 - ((rank - row.closingRank * 1.05) / (row.closingRank * 0.4)) * 26),
+          ),
+        );
       }
 
       return {
         id: row.id,
+        counseling: row.counseling,
         institute: row.institute,
         instituteType: row.instituteType,
         program: row.program,
@@ -226,19 +440,34 @@ export class PredictorService implements OnModuleInit {
       };
     });
 
-    const safeCount = results.filter((r) => r.chance === 'Safe').length;
-    const moderateCount = results.filter((r) => r.chance === 'Moderate').length;
-    const ambitiousCount = results.filter((r) => r.chance === 'Ambitious').length;
+    const safeCount = classified.filter((r) => r.chance === 'Safe').length;
+    const moderateCount = classified.filter((r) => r.chance === 'Moderate').length;
+    const ambitiousCount = classified.filter((r) => r.chance === 'Ambitious').length;
+
+    const finalFiltered =
+      chanceFilter === 'ALL'
+        ? classified
+        : classified.filter((r) => r.chance === chanceFilter);
+
+    const totalMatches = finalFiltered.length;
+    const totalPages = Math.max(1, Math.ceil(totalMatches / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * pageSize;
+    const results = finalFiltered.slice(start, start + pageSize);
 
     return {
-      counseling: 'JoSAA',
+      counseling,
       year: 2024,
       round,
       rank,
       seatType,
       homeState,
+      quotaFilter,
       gender,
-      totalMatches: results.length,
+      page: safePage,
+      pageSize,
+      totalMatches,
+      totalPages,
       summary: { safeCount, moderateCount, ambitiousCount },
       results,
     };

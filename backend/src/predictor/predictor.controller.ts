@@ -10,28 +10,38 @@ export class PredictorController {
     return this.predictorService.getStats();
   }
 
-  @Get('josaa')
-  predictJosaa(
+  @Get(['josaa', 'cutoffs'])
+  predictCutoffs(
+    @Query('counseling') counseling?: 'JOSAA' | 'CSAB' | 'AKTU' | 'ALL',
     @Query('rank') rank?: string,
     @Query('examType') examType?: 'JEE_MAIN' | 'JEE_ADV' | 'ALL',
     @Query('category') category?: string,
     @Query('homeState') homeState?: string,
+    @Query('quotaFilter') quotaFilter?: 'AUTO' | 'HS' | 'OS' | 'AI' | 'ALL',
     @Query('gender') gender?: string,
     @Query('round') round?: string,
     @Query('instituteType') instituteType?: string,
+    @Query('chanceFilter') chanceFilter?: 'ALL' | 'Safe' | 'Moderate' | 'Ambitious',
     @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.predictorService.predictJosaa({
+    return this.predictorService.predict({
+      counseling: counseling ?? 'JOSAA',
       rank: Number.parseInt(rank ?? '35000', 10) || 35000,
       examType,
       category,
       homeState,
+      quotaFilter,
       gender,
-      round: round ? Number.parseInt(round, 10) : 5,
+      round: round ? Number.parseInt(round, 10) : undefined,
       instituteType,
+      chanceFilter,
       search,
-      limit: limit ? Number.parseInt(limit, 10) : 40,
+      page: page ? Number.parseInt(page, 10) : 1,
+      pageSize: pageSize ? Number.parseInt(pageSize, 10) : undefined,
+      limit: limit ? Number.parseInt(limit, 10) : 12,
     });
   }
 }

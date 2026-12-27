@@ -103,11 +103,12 @@ model SocialHighlight {
 
 model JosaaCutoff {
   id            String   @id @default(cuid())
-  year          Int      @default(2025)
+  counseling    String   @default("JOSAA") // JOSAA | CSAB | AKTU
+  year          Int      @default(2024)
   round         Int
   institute     String
-  instituteType String   // IIT | NIT | IIIT | GFTI
-  homeState     String?  // State code/name for NIT HS quota (e.g. UP, Delhi, Tamil Nadu)
+  instituteType String   // IIT | NIT | IIIT | GFTI | UPTAC
+  homeState     String?  // State code/name for HS quota
   program       String
   quota         String   // AI | HS | OS
   seatType      String   // OPEN | EWS | OBC-NCL | SC | ST
@@ -116,6 +117,7 @@ model JosaaCutoff {
   closingRank   Int
   createdAt     DateTime @default(now())
 
+  @@index([counseling, round, seatType, quota, gender, closingRank])
   @@index([round, seatType, quota, gender, closingRank])
   @@index([instituteType, seatType, closingRank])
 }
