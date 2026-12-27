@@ -84,12 +84,7 @@ export function CourseCatalog({
       }
 
       if (!q) return true;
-      const displayedCourses = useMemo(
-    () => (maxItems ? filtered.slice(0, maxItems) : filtered),
-    [filtered, maxItems],
-  );
-
-  return (
+      return (
         c.title.toLowerCase().includes(q) ||
         c.subtitle.toLowerCase().includes(q) ||
         (c.platform?.shortTag ?? '').toLowerCase().includes(q)

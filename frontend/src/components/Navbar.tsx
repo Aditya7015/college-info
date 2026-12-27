@@ -78,8 +78,8 @@ export function Navbar({
             <ArrowRight className="h-3 w-3" />
           </Link>
           <a
-            href="/college-info.apk"
-            download="college-info.apk"
+            href="/college-info.apk?v=1.0.2"
+            download="college-info-v1.0.2.apk"
             className="hidden items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
           >
             <Download className="h-3 w-3" />
@@ -184,7 +184,7 @@ export function Navbar({
             onClick={toggleTheme}
             aria-label="Toggle light and dark mode"
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-amber-300 dark:hover:bg-white/10"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-white/15 dark:bg-white/5 dark:text-amber-300 dark:hover:bg-white/10"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" />
@@ -205,7 +205,7 @@ export function Navbar({
           <button
             onClick={() => setMobileOpen((o) => !o)}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 md:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 md:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

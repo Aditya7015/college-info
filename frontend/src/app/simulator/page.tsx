@@ -39,11 +39,10 @@ export default function SimulatorPage() {
             Free College Predictor & Rank Strategy
           </span>
           <h1 className="font-display mt-2 text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">
-            Simulate Your JEE Main Rank Across Boards
+            Predict Colleges Across 9 Counseling Boards
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-            Slide your CRL rank to preview realistic IIT/NIT/IIIT/DTU/State college zones,
-            then pick the matching counseling plan below.
+            Enter your rank, category, and home state to check real opening and closing cutoffs across JoSAA, CSAB, AKTU, MPDTE, JAC Delhi, JAC Chandigarh, IPU, WBJEE, and Rajasthan REAP.
           </p>
         </div>
       </section>

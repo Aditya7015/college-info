@@ -192,7 +192,7 @@ export function HeroSection({
               Backed by <strong className="text-slate-950 dark:text-white">{yearsExperience}</strong> of counseling expertise and{' '}
               <strong className="text-slate-950 dark:text-white">{subscribersCount}</strong> subscribers. Get personalized choice-filling lists & 1-on-1 mentorship for{' '}
               <span className="font-bold text-slate-950 dark:text-white">
-                JoSAA, CSAB, AKTU, JAC Delhi, IPU, MPDTE & HSTES
+                JoSAA, CSAB, AKTU, MPDTE, JAC Delhi, IPU, WBJEE & REAP
               </span>
               .
             </p>
@@ -212,8 +212,8 @@ export function HeroSection({
                 Free Rank Simulator
               </Link>
               <a
-                href="/college-info.apk"
-                download="college-info.apk"
+                href="/college-info.apk?v=1.0.2"
+                download="college-info-v1.0.2.apk"
                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50/90 px-4 py-3.5 text-sm font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
               >
                 <Download className="h-4 w-4" />
