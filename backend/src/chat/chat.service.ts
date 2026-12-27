@@ -1,12 +1,38 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { CacheService } from '../common/cache.service.js';
-import { PredictorService } from '../predictor/predictor.service.js';
+import { CounselingBoard, PredictorService } from '../predictor/predictor.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface ChatTurn {
   role: 'user' | 'model';
   text: string;
+}
+
+export interface ChatProfileInput {
+  rank?: number;
+  category?: string;
+  homeState?: string;
+  counseling?: string;
+}
+
+export interface PredictorInsightsInput {
+  rank: number;
+  category?: string;
+  homeState?: string;
+  counseling?: string;
+  round?: number;
+}
+
+export interface CollegeMatchCard {
+  id: string;
+  counseling: string;
+  institute: string;
+  program: string;
+  quota: string;
+  round: number;
+  closingRank: number;
+  chance: 'Safe' | 'Moderate' | 'Ambitious';
 }
 
 export interface SuggestedCourse {
@@ -15,6 +41,16 @@ export interface SuggestedCourse {
   priceInr: number;
   originalPriceInr: number;
   badge: string | null;
+}
+
+interface CourseRow {
+  slug: string;
+  title: string;
+  subtitle: string;
+  priceInr: number;
+  originalPriceInr: number;
+  badge: string | null;
+  isFeatured: boolean;
 }
 
 @Injectable()
@@ -106,15 +142,7 @@ export class ChatService {
 
   private pickRelevantCourses(
     message: string,
-    courses: Array<{
-      slug: string;
-      title: string;
-      subtitle: string;
-      priceInr: number;
-      originalPriceInr: number;
-      badge: string | null;
-      isFeatured: boolean;
-    }>,
+    courses: CourseRow[],
   ): SuggestedCourse[] {
     const q = message.toLowerCase();
     const matched = courses.filter((c) => {
@@ -127,6 +155,8 @@ export class ChatService {
       if ((q.includes('chandigarh') || q.includes('uiet')) && slug.includes('chandigarh')) return true;
       if ((q.includes('mpdte') || q.includes('sgsits') || q.includes('mp ')) && slug.includes('mpdte')) return true;
       if ((q.includes('hstes') || q.includes('haryana') || q.includes('ymca')) && slug.includes('hstes')) return true;
+      if ((q.includes('wbjee') || q.includes('west bengal')) && slug.includes('wbjee')) return true;
+      if ((q.includes('reap') || q.includes('rajasthan')) && slug.includes('reap')) return true;
       return false;
     });
 
@@ -143,6 +173,164 @@ export class ChatService {
       originalPriceInr: c.originalPriceInr,
       badge: c.badge,
     }));
+  }
+
+  private deriveRankBasedCounseling(
+    rank: number | null,
+    homeState: string | undefined,
+    matches: CollegeMatchCard[],
+    combinedText: string,
+    courses: CourseRow[],
+  ): { recommendedBoards: string[]; suggestedCourses: SuggestedCourse[] } {
+    if (!rank) {
+      return {
+        recommendedBoards: [],
+        suggestedCourses: this.pickRelevantCourses(combinedText, courses),
+      };
+    }
+
+    const boardTags = new Set<string>();
+    const state = (homeState ?? '').toLowerCase();
+
+    if (rank <= 25000) {
+      boardTags.add('JoSAA');
+      boardTags.add('CSAB');
+    } else if (rank <= 160000) {
+      boardTags.add('CSAB');
+      boardTags.add('JoSAA');
+    } else {
+      boardTags.add('CSAB');
+    }
+
+    if (state.includes('delhi')) {
+      boardTags.add('JAC Delhi');
+      boardTags.add('IPU');
+    } else if (state.includes('uttar pradesh') || state === 'up') {
+      boardTags.add('AKTU');
+    } else if (state.includes('madhya pradesh') || state === 'mp') {
+      boardTags.add('MPDTE');
+    } else if (state.includes('haryana')) {
+      boardTags.add('HSTES');
+    } else if (state.includes('chandigarh') || state.includes('punjab')) {
+      boardTags.add('JAC Chandigarh');
+    } else if (state.includes('west bengal')) {
+      boardTags.add('WBJEE');
+    } else if (state.includes('rajasthan')) {
+      boardTags.add('REAP');
+    } else if (rank > 50000) {
+      boardTags.add('IPU');
+      boardTags.add('AKTU');
+    }
+
+    for (const m of matches.slice(0, 6)) {
+      const label = m.counseling.replace(/_/g, ' ');
+      if (label) boardTags.add(label);
+    }
+
+    const recommendedBoards = Array.from(boardTags).slice(0, 4);
+
+    // Score courses strictly by rank tier, home state, and live matched boards
+    const scored = courses.map((c) => {
+      const slug = c.slug.toLowerCase();
+      let score = c.isFeatured ? 1 : 0;
+      if (rank >= 20000 && rank <= 170000 && slug.includes('josaa') && slug.includes('csab')) score += 8;
+      else if (rank < 20000 && slug.includes('josaa')) score += 7;
+      else if (rank > 170000 && slug.includes('csab')) score += 5;
+
+      if (state.includes('delhi') && (slug.includes('jac-delhi') || slug.includes('ipu'))) score += 8;
+      if ((state.includes('uttar pradesh') || state === 'up') && slug.includes('aktu')) score += 8;
+      if ((state.includes('madhya pradesh') || state === 'mp') && slug.includes('mpdte')) score += 8;
+      if (state.includes('haryana') && slug.includes('hstes')) score += 8;
+      if (state.includes('chandigarh') && slug.includes('chandigarh')) score += 8;
+      if (state.includes('west bengal') && slug.includes('wbjee')) score += 8;
+      if (state.includes('rajasthan') && slug.includes('reap')) score += 8;
+
+      for (const b of recommendedBoards) {
+        const key = b.toLowerCase().replace(/\s+/g, '-');
+        if (slug.includes(key) || slug.includes(b.toLowerCase().split(' ')[0])) {
+          score += 3;
+        }
+      }
+      if (slug.includes('combo') || slug.includes('all')) score += 2;
+      return { course: c, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const suggestedCourses = scored.slice(0, 2).map(({ course: c }) => ({
+      slug: c.slug,
+      title: c.title,
+      priceInr: c.priceInr,
+      originalPriceInr: c.originalPriceInr,
+      badge: c.badge,
+    }));
+
+    return { recommendedBoards, suggestedCourses };
+  }
+
+  private async runAiProviders(
+    systemPrompt: string,
+    history: ChatTurn[],
+    userMessage: string,
+    geminiKey: string,
+  ): Promise<string | null> {
+    const groqKey = process.env.GROQ_API_KEY?.trim() ?? '';
+    const cerebrasKey = process.env.CEREBRAS_API_KEY?.trim() ?? '';
+    if (!groqKey && !cerebrasKey && !geminiKey) return null;
+
+    const isComplex = userMessage.length > 220 || history.length > 2;
+    const providers: Array<() => Promise<string | null>> = isComplex
+      ? [
+          () =>
+            this.callOpenAICompatible(
+              'Cerebras',
+              'https://api.cerebras.ai/v1/chat/completions',
+              cerebrasKey,
+              'gpt-oss-120b',
+              systemPrompt,
+              history,
+              userMessage,
+            ),
+          () =>
+            this.callOpenAICompatible(
+              'Groq',
+              'https://api.groq.com/openai/v1/chat/completions',
+              groqKey,
+              'openai/gpt-oss-120b',
+              systemPrompt,
+              history,
+              userMessage,
+            ),
+          () => (geminiKey ? this.callGemini(geminiKey, systemPrompt, history, userMessage) : Promise.resolve(null)),
+        ]
+      : [
+          () =>
+            this.callOpenAICompatible(
+              'Groq',
+              'https://api.groq.com/openai/v1/chat/completions',
+              groqKey,
+              'openai/gpt-oss-120b',
+              systemPrompt,
+              history,
+              userMessage,
+            ),
+          () =>
+            this.callOpenAICompatible(
+              'Cerebras',
+              'https://api.cerebras.ai/v1/chat/completions',
+              cerebrasKey,
+              'qwen-3.8-27b',
+              systemPrompt,
+              history,
+              userMessage,
+            ),
+          () => (geminiKey ? this.callGemini(geminiKey, systemPrompt, history, userMessage) : Promise.resolve(null)),
+        ];
+
+    for (const tryProvider of providers) {
+      const aiReply = await tryProvider();
+      if (aiReply) return aiReply;
+    }
+    return null;
   }
 
   private buildFallbackReply(
@@ -346,22 +534,26 @@ export class ChatService {
     }
   }
 
-  async reply(message: string, history: ChatTurn[] = []) {
-    const normalizedMsg = message.trim().toLowerCase();
+  async reply(message: string, history: ChatTurn[] = [], profile?: ChatProfileInput) {
+    const profileKey = profile
+      ? `|r:${profile.rank ?? ''}|c:${profile.category ?? ''}|s:${profile.homeState ?? ''}|b:${profile.counseling ?? ''}`
+      : '';
+    const normalizedMsg = `${message.trim().toLowerCase()}${profileKey.toLowerCase()}`;
     const cacheKey =
       history.length === 0 && normalizedMsg
-        ? `chat:v1:${createHash('sha256').update(normalizedMsg).digest('hex').slice(0, 24)}`
+        ? `chat:v2:${createHash('sha256').update(normalizedMsg).digest('hex').slice(0, 24)}`
         : null;
 
     if (cacheKey) {
       const cached = await this.cache.get<{
         reply: string;
+        collegeMatches: CollegeMatchCard[];
+        recommendedBoards: string[];
         suggestedCourses: SuggestedCourse[];
+        detectedProfile: { rank: number | null; category: string; homeState?: string } | null;
         poweredBy: 'agent' | 'advisor';
       }>(cacheKey);
-      if (cached) {
-        return cached;
-      }
+      if (cached) return cached;
     }
 
     const [courses, platforms, settingsRows, apiKey] = await Promise.all([
@@ -381,128 +573,209 @@ export class ChatService {
     const supportWhatsapp = settings.support_whatsapp ?? '+91 98765 43210';
     const supportEmail = settings.support_email ?? 'support@collegeinfo.in';
     const combinedContext = `${history.map((h) => h.text).join(' ')} ${message}`;
-    const suggested = this.pickRelevantCourses(combinedContext, courses);
 
-    const groqKey = process.env.GROQ_API_KEY?.trim() ?? '';
-    const cerebrasKey = process.env.CEREBRAS_API_KEY?.trim() ?? '';
+    const parsed = this.extractRankContext(combinedContext);
+    const rank = profile?.rank ?? parsed.rank;
+    const category = profile?.category?.trim() || parsed.category;
+    const homeState = profile?.homeState?.trim() || parsed.homeState;
+    const counselingBoard = (profile?.counseling?.trim() || 'ALL') as CounselingBoard;
 
-    const { rank, category, homeState } = this.extractRankContext(combinedContext);
+    let collegeMatches: CollegeMatchCard[] = [];
     let cutoffContext = '';
+
     if (rank) {
       try {
         const pred = await this.predictor.predict({
-          counseling: 'ALL',
+          counseling: counselingBoard,
           rank,
           category,
           homeState,
           page: 1,
-          pageSize: 10,
+          pageSize: 12,
         });
         const items = (pred as { results?: Array<Record<string, unknown>> }).results ?? [];
-        if (items.length > 0) {
-          const lines = items.slice(0, 10).map(
-            (r) =>
-              `- ${r.institute} | ${r.academicProgram} (${r.counseling}, ${r.quota}, Round ${r.round}, Closing: ${r.closingRank}, Chance: ${r.chance})`,
+        const safe = items.filter((r) => r.chance === 'Safe').slice(0, 2);
+        const mod = items.filter((r) => r.chance === 'Moderate').slice(0, 2);
+        const amb = items.filter((r) => r.chance === 'Ambitious').slice(0, 2);
+        const curated = [...safe, ...mod, ...amb];
+        const finalItems = curated.length >= 4 ? curated : items.slice(0, 6);
+
+        collegeMatches = finalItems.map((r, idx) => ({
+          id: String(r.id ?? `m-${idx}`),
+          counseling: String(r.counseling ?? 'JOSAA'),
+          institute: String(r.institute ?? ''),
+          program: String(r.program ?? r.academicProgram ?? ''),
+          quota: String(r.quota ?? 'AI'),
+          round: Number(r.round ?? 1),
+          closingRank: Number(r.closingRank ?? 0),
+          chance: (r.chance as 'Safe' | 'Moderate' | 'Ambitious') ?? 'Moderate',
+        }));
+
+        if (collegeMatches.length > 0) {
+          const lines = collegeMatches.map(
+            (m) =>
+              `- ${m.institute} | ${m.program} (${m.counseling}, ${m.quota}, R${m.round}, Close: ${m.closingRank}, ${m.chance})`,
           );
-          cutoffContext = `\n\nLive Cutoff Matches from College Info Database (Rank: ${rank}, Category: ${category}${homeState ? `, Home State: ${homeState}` : ''}):\n${lines.join('\n')}`;
+          cutoffContext = `\n\nVerified Cutoff Matches (Rank: ${rank}, Category: ${category}${homeState ? `, Home State: ${homeState}` : ''}):\n${lines.join('\n')}`;
         }
       } catch (err) {
         this.logger.warn(`Predictor lookup in chat failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 
-    if (groqKey || cerebrasKey || apiKey) {
-      const courseLines = courses
-        .map(
-          (c) =>
-            `- ${c.title} (/courses/${c.slug}): ₹${c.priceInr} (MRP ₹${c.originalPriceInr}) — ${c.subtitle}`,
-        )
-        .join('\n');
-      const boardLines = platforms
-        .map((p) => `- ${p.name} (${p.shortTag}): ${p.badgeText} | Eligibility: ${p.eligibility}`)
-        .join('\n');
+    const { recommendedBoards, suggestedCourses } = this.deriveRankBasedCounseling(
+      rank,
+      homeState,
+      collegeMatches,
+      combinedContext,
+      courses,
+    );
 
-      const systemPrompt =
-        `You are the official **College Info Counseling Agent** — a personalized engineering admission advisor speaking in first person on behalf of College Info.\n` +
-        `NEVER mention Gemini, Google, Groq, Cerebras, AI models, or being an LLM. Always respond as College Info's own dedicated admission mentor & seat predictor.\n\n` +
-        `Brand Proof: 5,000+ students mentored to dream colleges, 6 Lakh+ views across YouTube & socials, 15,400+ YouTube subscribers, 5+ years of counseling experience, 0% gateway-fee Direct UPI QR checkout, WhatsApp ${supportWhatsapp}, email ${supportEmail}.\n\n` +
-        `Active Counseling Boards Covered:\n${boardLines}\n\n` +
-        `Active Counseling Plans (recommend the exact best match with price):\n${courseLines}\n\n` +
-        `How to Help Every Student:\n` +
-        `1. **Predict & Guide Based on Student Inputs:** Use any JEE Main rank/percentile, category (General/EWS/OBC-NCL/SC/ST), home state (e.g., Delhi 85% quota vs Outside, UP, MP, Haryana, Chandigarh), and preferred branch (CSE/ECE/IT/Core) shared in this message or conversation history.\n` +
-        `2. **Ask for Missing Details When Needed:** If the student asks for college prediction without sharing their rank/percentile, category, or home state, give a helpful brief orientation AND ask for the missing details in 1 short question so you can predict exact target colleges and rounds in the next reply.\n` +
-        `3. **Actionable Counseling Strategy:** Predict realistic institute tiers & counseling rounds (JoSAA Rounds 1-5, CSAB Special vacant seats, JAC Delhi DTU/NSUT/IIIT-D, IPU USICT/MAIT, AKTU IET/KNIT/BIET, JAC CHD, MPDTE, HSTES), warn against common Freeze/Float/Slide mistakes, and recommend the best-fitting College Info plan with its exact INR price (e.g., JoSAA + CSAB Super Combo ₹1499 for 20k-1.5L rankers).\n` +
-        `4. **Style:** Concise (90-150 words), warm, bulleted where helpful, accurate without inventing exact closing ranks you aren't sure of, and point to /simulator when useful.${cutoffContext}`;
+    const detectedProfile = rank ? { rank, category, homeState } : null;
 
-      const isComplex = message.length > 220 || history.length > 2;
-      const providers: Array<() => Promise<string | null>> = isComplex
-        ? [
-            () =>
-              this.callOpenAICompatible(
-                'Cerebras',
-                'https://api.cerebras.ai/v1/chat/completions',
-                cerebrasKey,
-                'gpt-oss-120b',
-                systemPrompt,
-                history,
-                message,
-              ),
-            () =>
-              this.callOpenAICompatible(
-                'Groq',
-                'https://api.groq.com/openai/v1/chat/completions',
-                groqKey,
-                'openai/gpt-oss-120b',
-                systemPrompt,
-                history,
-                message,
-              ),
-            () => (apiKey ? this.callGemini(apiKey, systemPrompt, history, message) : Promise.resolve(null)),
-          ]
-        : [
-            () =>
-              this.callOpenAICompatible(
-                'Groq',
-                'https://api.groq.com/openai/v1/chat/completions',
-                groqKey,
-                'openai/gpt-oss-120b',
-                systemPrompt,
-                history,
-                message,
-              ),
-            () =>
-              this.callOpenAICompatible(
-                'Cerebras',
-                'https://api.cerebras.ai/v1/chat/completions',
-                cerebrasKey,
-                'qwen-3.8-27b',
-                systemPrompt,
-                history,
-                message,
-              ),
-            () => (apiKey ? this.callGemini(apiKey, systemPrompt, history, message) : Promise.resolve(null)),
-          ];
+    const courseLines = courses
+      .map((c) => `- ${c.title} (/courses/${c.slug}): ₹${c.priceInr} — ${c.subtitle}`)
+      .join('\n');
+    const boardLines = platforms
+      .map((p) => `- ${p.name} (${p.shortTag}): ${p.badgeText}`)
+      .join('\n');
 
-      for (const tryProvider of providers) {
-        const aiReply = await tryProvider();
-        if (aiReply) {
-          const result = {
-            reply: aiReply,
-            suggestedCourses: suggested,
-            poweredBy: 'agent' as const,
-          };
-          if (cacheKey) {
-            await this.cache.set(cacheKey, result, 3600);
-          }
-          return result;
-        }
+    const systemPrompt =
+      `You are the official **College Info Counseling Agent** speaking in first person on behalf of College Info.\n` +
+      `NEVER mention Gemini, Google, Groq, Cerebras, or being an AI model.\n` +
+      `Brand Proof: 5,000+ students mentored, 6 Lakh+ views, Direct UPI QR (0% fee), WhatsApp ${supportWhatsapp}, email ${supportEmail}.\n\n` +
+      `Boards: ${boardLines}\nPlans:\n${courseLines}\n` +
+      (recommendedBoards.length > 0
+        ? `Priority Boards For This Rank & State: ${recommendedBoards.join(', ')}\nTop Matching Plan: ${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})\n`
+        : '') +
+      `\nFormat Rules (IMPORTANT — clean, scannable output):\n` +
+      `Use 3 short sections with clear bold headings and tight bullet points (max 120 words total):\n` +
+      `**1. Best Counseling Path**\n- Recommend ONLY the counseling boards suited to their rank & home state.\n` +
+      `**2. Top College Strategy**\n- Highlight the best Safe vs Moderate/Dream options from the Verified Cutoff Matches (if provided) or ask 1 short question for missing rank/category/state.\n` +
+      `**3. Recommended Next Step**\n- Explain why **${suggestedCourses[0]?.title ?? 'our matching plan'}** fits this exact rank.${cutoffContext}`;
+
+    const aiReply = await this.runAiProviders(systemPrompt, history, message, apiKey);
+    if (aiReply) {
+      const result = {
+        reply: aiReply,
+        collegeMatches,
+        recommendedBoards,
+        suggestedCourses,
+        detectedProfile,
+        poweredBy: 'agent' as const,
+      };
+      if (cacheKey) {
+        await this.cache.set(cacheKey, result, 3600);
       }
+      return result;
     }
 
     return {
-      reply: this.buildFallbackReply(message, suggested, supportWhatsapp),
-      suggestedCourses: suggested,
+      reply: this.buildFallbackReply(message, suggestedCourses, supportWhatsapp),
+      collegeMatches,
+      recommendedBoards,
+      suggestedCourses,
+      detectedProfile,
       poweredBy: 'advisor' as const,
     };
+  }
+
+  async getPredictorInsights(input: PredictorInsightsInput) {
+    const rank = Math.max(1, input.rank);
+    const rankBucket = Math.round(rank / 500) * 500;
+    const category = input.category?.trim() || 'OPEN';
+    const homeState = input.homeState?.trim() || 'Uttar Pradesh';
+    const counseling = (input.counseling?.trim() || 'ALL') as CounselingBoard;
+
+    const cacheKey = `insights:v1:${createHash('sha256')
+      .update(`${rankBucket}|${category}|${homeState}|${counseling}|${input.round ?? ''}`.toLowerCase())
+      .digest('hex')
+      .slice(0, 24)}`;
+
+    const cached = await this.cache.get<{
+      insights: string;
+      topPicks: CollegeMatchCard[];
+      recommendedBoards: string[];
+      suggestedCourses: SuggestedCourse[];
+      poweredBy: 'agent' | 'advisor';
+    }>(cacheKey);
+    if (cached) return cached;
+
+    const [pred, courses, apiKey] = await Promise.all([
+      this.predictor.predict({
+        counseling,
+        rank,
+        category,
+        homeState,
+        round: input.round,
+        page: 1,
+        pageSize: 12,
+      }),
+      this.prisma.course.findMany({
+        where: { isActive: true },
+        orderBy: [{ isFeatured: 'desc' }, { sortOrder: 'asc' }],
+      }),
+      this.resolveGeminiKey(),
+    ]);
+
+    const items = (pred as { results?: Array<Record<string, unknown>> }).results ?? [];
+    const safe = items.filter((r) => r.chance === 'Safe').slice(0, 2);
+    const mod = items.filter((r) => r.chance === 'Moderate').slice(0, 2);
+    const amb = items.filter((r) => r.chance === 'Ambitious').slice(0, 1);
+    const pickedRaw = [...safe, ...mod, ...amb].length >= 3 ? [...safe, ...mod, ...amb] : items.slice(0, 5);
+
+    const topPicks: CollegeMatchCard[] = pickedRaw.map((r, idx) => ({
+      id: String(r.id ?? `ins-${idx}`),
+      counseling: String(r.counseling ?? counseling),
+      institute: String(r.institute ?? ''),
+      program: String(r.program ?? r.academicProgram ?? ''),
+      quota: String(r.quota ?? 'AI'),
+      round: Number(r.round ?? 1),
+      closingRank: Number(r.closingRank ?? 0),
+      chance: (r.chance as 'Safe' | 'Moderate' | 'Ambitious') ?? 'Moderate',
+    }));
+
+    const { recommendedBoards, suggestedCourses } = this.deriveRankBasedCounseling(
+      rank,
+      homeState,
+      topPicks,
+      `${counseling} ${homeState}`,
+      courses,
+    );
+
+    const pickLines = topPicks
+      .map((m) => `- ${m.institute} | ${m.program} (${m.counseling}, Close: ${m.closingRank}, ${m.chance})`)
+      .join('\n');
+
+    const prompt =
+      `Candidate Rank: ${rank}, Category: ${category}, Home State: ${homeState}, Board Filter: ${counseling}.\n` +
+      `Priority Boards: ${recommendedBoards.join(', ')}\n` +
+      `Best Matching Plan: ${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})\n` +
+      `Top Cutoff Matches:\n${pickLines || 'No direct matches in selected filter; advise broader state + CSAB rounds.'}`;
+
+    const systemPrompt =
+      `You are the **College Info AI Insights Engine**. Give a crisp, high-value analysis of these rank predictor results (max 110 words).\n` +
+      `Format strictly with 3 short bulleted points:\n` +
+      `- **Best Pick & Branch ROI:** Which matched institute + branch is strongest and why.\n` +
+      `- **Counseling Strategy:** Which priority boards (${recommendedBoards.join(', ')}) to participate in and Freeze/Float advice.\n` +
+      `- **Recommended Counseling Pass:** Recommend **${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})** tailored to this rank.`;
+
+    const aiReply = await this.runAiProviders(systemPrompt, [], prompt, apiKey);
+    const insightsText =
+      aiReply ??
+      `**Best Pick & Branch ROI:** At rank ${rank.toLocaleString('en-IN')} (${category}, ${homeState}), prioritize ${topPicks[0]?.institute ?? 'top NIT/IIIT & State Government options'} in ${topPicks[0]?.program ?? 'CSE/ECE'}.\n` +
+        `**Counseling Strategy:** Actively participate in **${recommendedBoards.join(' + ') || 'JoSAA + CSAB'}** using Float in early rounds to capture late-round upgrades.\n` +
+        `**Recommended Counseling Pass:** **${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})** locks your full preference order.`;
+
+    const response = {
+      insights: insightsText,
+      topPicks,
+      recommendedBoards,
+      suggestedCourses,
+      poweredBy: aiReply ? ('agent' as const) : ('advisor' as const),
+    };
+
+    await this.cache.set(cacheKey, response, 7200);
+    return response;
   }
 }

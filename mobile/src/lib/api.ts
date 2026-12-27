@@ -107,6 +107,17 @@ export interface SuggestedCourse {
   badge: string | null;
 }
 
+export interface CollegeMatchCard {
+  id: string;
+  counseling: string;
+  institute: string;
+  program: string;
+  quota: string;
+  round: number;
+  closingRank: number;
+  chance: 'Safe' | 'Moderate' | 'Ambitious';
+}
+
 export interface EnrollmentOrderResponse {
   enrollment: { id: string; paymentStatus: string };
   paymentMethod?: 'razorpay' | 'upi';

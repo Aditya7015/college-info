@@ -15,7 +15,7 @@ import {
 import { CourseCard } from '../components/CourseCard';
 import { SpringPressable } from '../components/MotionComponents';
 import { BANNER_PREDICTOR_VIBRANT } from '../data/content';
-import { apiFetch, Course } from '../lib/api';
+import { apiFetch, Course, SuggestedCourse } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
@@ -148,6 +148,43 @@ export function SimulatorScreen({
   const [data, setData] = useState<PredictorResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState('');
+  const [insightsData, setInsightsData] = useState<{
+    insights: string;
+    recommendedBoards: string[];
+    suggestedCourses: SuggestedCourse[];
+  } | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+
+  useEffect(() => {
+    setInsightsData(null);
+  }, [counseling, rank, category, homeState, round]);
+
+  const fetchAiInsights = async () => {
+    if (insightsLoading) return;
+    const numericRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    setInsightsLoading(true);
+    try {
+      const res = await apiFetch<{
+        insights: string;
+        recommendedBoards: string[];
+        suggestedCourses: SuggestedCourse[];
+      }>('/chat/insights', {
+        method: 'POST',
+        body: JSON.stringify({
+          rank: numericRank,
+          category,
+          homeState,
+          counseling,
+          round,
+        }),
+      });
+      setInsightsData(res);
+    } catch {
+      setInsightsData(null);
+    } finally {
+      setInsightsLoading(false);
+    }
+  };
 
   const activeBoard = BOARDS.find((b) => b.key === counseling) ?? BOARDS[0];
 
@@ -537,6 +574,91 @@ export function SimulatorScreen({
           </>
         )}
 
+        {/* AI College Insights Card */}
+        <View style={[styles.insightsCard, { backgroundColor: colors.card, borderColor: colors.primarySoft }]}>
+          <View style={styles.insightsHead}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.primary, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.6 }}>
+                ✨ AI COLLEGE INSIGHTS
+              </Text>
+              <Text style={{ color: colors.text, fontSize: 15, fontWeight: '900', marginTop: 2 }}>
+                Smart Strategy &amp; Rank-Matched Counseling
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={fetchAiInsights}
+              disabled={insightsLoading}
+              style={[styles.insightsBtn, { backgroundColor: colors.primary }]}
+            >
+              {insightsLoading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' }}>
+                  {insightsData ? 'Refresh' : 'Get Insights'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {insightsData && (
+            <View style={{ marginTop: 12, gap: 10 }}>
+              {insightsData.recommendedBoards.length > 0 && (
+                <View style={styles.chipRow}>
+                  {insightsData.recommendedBoards.map((board) => (
+                    <View key={board} style={[styles.boardChip, { backgroundColor: colors.primarySoft }]}>
+                      <Text style={{ color: colors.primary, fontSize: 10.5, fontWeight: '800' }}>
+                        {board}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <View style={[styles.insightsBodyBox, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
+                {insightsData.insights
+                  .split('\n')
+                  .filter((l) => l.trim())
+                  .map((line, idx) => {
+                    const clean = line.trim().replace(/^[-•*]\s+/, '');
+                    const parts = clean.split(/(\*\*[^*]+\*\*)/g);
+                    return (
+                      <Text key={idx} style={{ color: colors.text, fontSize: 12.5, lineHeight: 19 }}>
+                        {parts.map((part, pIdx) =>
+                          part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                            <Text key={pIdx} style={{ fontWeight: '800', color: colors.text }}>
+                              {part.slice(2, -2)}
+                            </Text>
+                          ) : (
+                            <Text key={pIdx}>{part}</Text>
+                          ),
+                        )}
+                      </Text>
+                    );
+                  })}
+              </View>
+              {insightsData.suggestedCourses.slice(0, 2).map((sc) => {
+                const matchedCourse = courses.find((c) => c.slug === sc.slug);
+                return (
+                  <TouchableOpacity
+                    key={sc.slug}
+                    onPress={() => matchedCourse && onEnroll(matchedCourse)}
+                    style={[styles.insightPlanRow, { backgroundColor: colors.cardAlt, borderColor: colors.primarySoft }]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: colors.text, fontSize: 13, fontWeight: '800' }} numberOfLines={1}>
+                        {sc.title}
+                      </Text>
+                      <Text style={{ color: colors.emerald, fontSize: 11.5, fontWeight: '800' }}>
+                        ₹{sc.priceInr} • Recommended for your rank
+                      </Text>
+                    </View>
+                    <Ionicons name="arrow-forward-circle" size={20} color={colors.primary} />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+        </View>
+
         <SpringPressable onPress={onOpenAgent} style={{ marginTop: 14 }}>
           <LinearGradient
             colors={['#2563EB', '#0891B2']}
@@ -649,6 +771,12 @@ const styles = StyleSheet.create({
   resetBtn: { marginTop: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   pageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, marginTop: 4, borderTopWidth: 1 },
   pageBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 7 },
+  insightsCard: { marginTop: 16, borderWidth: 1.5, borderRadius: 18, padding: 14 },
+  insightsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  insightsBtn: { borderRadius: 11, paddingHorizontal: 12, paddingVertical: 8 },
+  boardChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  insightsBodyBox: { borderWidth: 1, borderRadius: 12, padding: 11, gap: 6 },
+  insightPlanRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, padding: 10 },
   agentBanner: { borderRadius: 18, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 12 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(2,6,23,0.68)', justifyContent: 'flex-end' },
   modalSheet: { height: '72%', borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },

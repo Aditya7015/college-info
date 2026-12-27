@@ -2,12 +2,15 @@
 
 import { apiFetch } from '@/lib/api';
 import {
+  ArrowUpRight,
   Calculator,
   ChevronLeft,
   ChevronRight,
   Loader2,
   Search,
+  Sparkles,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 type CounselingBoard =
@@ -44,6 +47,18 @@ interface PredictorResponse {
   totalPages: number;
   summary: { safeCount: number; moderateCount: number; ambitiousCount: number };
   results: CutoffMatch[];
+}
+
+interface InsightsResponse {
+  insights: string;
+  recommendedBoards: string[];
+  suggestedCourses: Array<{
+    slug: string;
+    title: string;
+    priceInr: number;
+    originalPriceInr: number;
+    badge: string | null;
+  }>;
 }
 
 const COUNSELING_BOARDS: Array<{ key: CounselingBoard; label: string; rounds: number[] }> = [
@@ -120,6 +135,35 @@ export function RankSimulator() {
   const [page, setPage] = useState<number>(1);
   const [data, setData] = useState<PredictorResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [insightsData, setInsightsData] = useState<InsightsResponse | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    setInsightsData(null);
+  }, [counseling, rank, category, homeState, round]);
+
+  const fetchAiInsights = async () => {
+    if (insightsLoading) return;
+    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    setInsightsLoading(true);
+    try {
+      const res = await apiFetch<InsightsResponse>('/chat/insights', {
+        method: 'POST',
+        body: JSON.stringify({
+          rank: numRank,
+          category,
+          homeState,
+          counseling,
+          round,
+        }),
+      });
+      setInsightsData(res);
+    } catch {
+      setInsightsData(null);
+    } finally {
+      setInsightsLoading(false);
+    }
+  };
 
   useEffect(() => {
     setPage(1);
@@ -458,6 +502,101 @@ export function RankSimulator() {
             </div>
           </>
         )}
+
+        {/* AI College Insights Section */}
+        <div className="mt-6 rounded-2xl border border-blue-500/25 bg-gradient-to-br from-blue-50/90 via-white to-cyan-50/70 p-4 dark:border-cyan-500/25 dark:from-[#0E1B33] dark:via-[#0B1221] dark:to-[#091828] sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-cyan-300">
+                <Sparkles className="h-3.5 w-3.5" /> AI College Insights
+              </p>
+              <h3 className="mt-0.5 font-display text-base font-extrabold text-slate-900 dark:text-white">
+                Smart Branch Strategy &amp; Rank-Matched Counseling
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={fetchAiInsights}
+              disabled={insightsLoading}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
+            >
+              {insightsLoading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" /> {insightsData ? 'Refresh AI Insights' : 'Get AI Insights'}
+                </>
+              )}
+            </button>
+          </div>
+
+          {insightsData && (
+            <div className="mt-4 space-y-3 border-t border-blue-500/15 pt-3.5 dark:border-white/10">
+              {insightsData.recommendedBoards.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    Recommended Counselings:
+                  </span>
+                  {insightsData.recommendedBoards.map((board) => (
+                    <span
+                      key={board}
+                      className="rounded-full bg-blue-600/10 px-2.5 py-0.5 text-[11px] font-extrabold text-blue-700 dark:bg-cyan-400/15 dark:text-cyan-300"
+                    >
+                      {board}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-white/80 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-[#0B1221]/80 dark:text-slate-200">
+                {insightsData.insights
+                  .split('\n')
+                  .filter((l) => l.trim())
+                  .map((line, idx) => {
+                    const clean = line.trim().replace(/^[-•*]\s+/, '');
+                    const parts = clean.split(/(\*\*[^*]+\*\*)/g);
+                    return (
+                      <p key={idx} className="leading-relaxed">
+                        {parts.map((part, pIdx) =>
+                          part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                            <strong key={pIdx} className="font-bold text-slate-950 dark:text-white">
+                              {part.slice(2, -2)}
+                            </strong>
+                          ) : (
+                            <span key={pIdx}>{part}</span>
+                          ),
+                        )}
+                      </p>
+                    );
+                  })}
+              </div>
+
+              {insightsData.suggestedCourses.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {insightsData.suggestedCourses.slice(0, 2).map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/courses/${c.slug}`}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-blue-500/25 bg-white px-3.5 py-2.5 text-xs transition hover:border-blue-500 dark:border-cyan-500/25 dark:bg-[#0E172A]"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-extrabold text-slate-900 dark:text-white">
+                          {c.title}
+                        </p>
+                        <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                          ₹{c.priceInr} • Recommended for your rank
+                        </p>
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-blue-600 dark:text-cyan-400" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

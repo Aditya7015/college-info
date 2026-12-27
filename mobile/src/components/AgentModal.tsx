@@ -14,13 +14,15 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { apiFetch, Course, SuggestedCourse } from '../lib/api';
+import { apiFetch, CollegeMatchCard, Course, SuggestedCourse } from '../lib/api';
 import { useTheme } from '../lib/theme';
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
+  collegeMatches?: CollegeMatchCard[];
+  recommendedBoards?: string[];
   suggestedCourses?: SuggestedCourse[];
 }
 
@@ -32,26 +34,53 @@ interface AgentModalProps {
 }
 
 const STARTER_PROMPTS = [
-  'Predict colleges for 42,000 JEE rank',
+  'Best colleges & counseling for my rank',
   'JoSAA + CSAB vs State counseling?',
-  'Best plan for Delhi / UP / MP',
+  'Safe NIT / IIIT options right now',
+];
+
+const QUICK_CATEGORIES = ['OPEN', 'OBC-NCL', 'EWS', 'SC', 'ST'];
+const QUICK_STATES = [
+  'Uttar Pradesh',
+  'Delhi',
+  'Madhya Pradesh',
+  'Haryana',
+  'Rajasthan',
+  'West Bengal',
+  'Chandigarh',
+  'Maharashtra',
+  'Bihar',
+  'Punjab',
+  'Karnataka',
+  'Gujarat',
+  'Odisha',
 ];
 
 function renderFormattedText(text: string, textColor: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const lines = text.split('\n').filter((l) => l.trim().length > 0);
   return (
-    <Text style={{ color: textColor, fontSize: 13.5, lineHeight: 20 }}>
-      {parts.map((part, idx) => {
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-          return (
-            <Text key={idx} style={{ fontWeight: '800', color: textColor }}>
-              {part.slice(2, -2)}
-            </Text>
-          );
-        }
-        return <Text key={idx}>{part}</Text>;
+    <View style={{ gap: 5 }}>
+      {lines.map((line, lIdx) => {
+        const clean = line.trim().replace(/^[-•*]\s+/, '');
+        const isBullet = /^[-•*]\s+/.test(line.trim());
+        const parts = clean.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <Text key={lIdx} style={{ color: textColor, fontSize: 13, lineHeight: 19 }}>
+            {isBullet ? '• ' : ''}
+            {parts.map((part, idx) => {
+              if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+                return (
+                  <Text key={idx} style={{ fontWeight: '800', color: textColor }}>
+                    {part.slice(2, -2)}
+                  </Text>
+                );
+              }
+              return <Text key={idx}>{part}</Text>;
+            })}
+          </Text>
+        );
       })}
-    </Text>
+    </View>
   );
 }
 
@@ -66,6 +95,10 @@ export function AgentModal({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [showProfileBar, setShowProfileBar] = useState(true);
+  const [rankInput, setRankInput] = useState('42000');
+  const [categoryInput, setCategoryInput] = useState('OPEN');
+  const [stateInput, setStateInput] = useState('Uttar Pradesh');
   const [kbHeight, setKbHeight] = useState(0);
   const [kbTop, setKbTop] = useState<number | null>(null);
 
@@ -91,15 +124,19 @@ export function AgentModal({
       s2.remove();
     };
   }, [winHeight]);
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'model',
-      text: 'Hi! I am your personal College Info Counseling Agent. Share your JEE Main rank, category, and home state — I will predict your best college & counseling options!',
+      text: '**Welcome to College Info Agent!**\nPick your Rank, Category & Home State above (or type a question below) for verified college matches & rank-matched counseling plans.',
     },
   ]);
 
-  const sendMessage = async (override?: string) => {
+  const sendMessage = async (
+    override?: string,
+    profileOverride?: { rank?: number; category?: string; homeState?: string },
+  ) => {
     const content = (override ?? input).trim();
     if (!content || sending) return;
 
@@ -117,10 +154,16 @@ export function AgentModal({
     try {
       const res = await apiFetch<{
         reply: string;
+        collegeMatches?: CollegeMatchCard[];
+        recommendedBoards?: string[];
         suggestedCourses?: SuggestedCourse[];
       }>('/chat', {
         method: 'POST',
-        body: JSON.stringify({ message: content, history }),
+        body: JSON.stringify({
+          message: content,
+          history,
+          ...(profileOverride ? { profile: profileOverride } : {}),
+        }),
       });
 
       setMessages((prev) => [
@@ -129,9 +172,14 @@ export function AgentModal({
           id: `m-${Date.now()}`,
           role: 'model',
           text: res.reply,
+          collegeMatches: res.collegeMatches,
+          recommendedBoards: res.recommendedBoards,
           suggestedCourses: res.suggestedCourses,
         },
       ]);
+      if (profileOverride) {
+        setShowProfileBar(false);
+      }
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -147,10 +195,21 @@ export function AgentModal({
     }
   };
 
+  const handlePredictFromBar = () => {
+    const numericRank = Math.max(1, Number(rankInput.replace(/\D/g, '')) || 42000);
+    const label = `Predict colleges & counseling for Rank ${numericRank.toLocaleString('en-IN')}, ${categoryInput}, Home State: ${stateInput}`;
+    Keyboard.dismiss();
+    sendMessage(label, {
+      rank: numericRank,
+      category: categoryInput,
+      homeState: stateInput,
+    });
+  };
+
   const sheetHeight =
     kbHeight > 0
       ? Math.max(250, (kbTop ?? winHeight - kbHeight) - 36)
-      : Math.round(winHeight * 0.86);
+      : Math.round(winHeight * 0.88);
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -177,24 +236,34 @@ export function AgentModal({
                   College Info Agent
                 </Text>
                 <Text style={[styles.agentSub, { color: colors.emerald }]}>
-                  ● Online • Personal Counseling Advisor
+                  ● Online • 9-Board Rank Advisor
                 </Text>
               </View>
             </View>
             <View style={styles.headerActions}>
               <TouchableOpacity
-                onPress={() =>
+                onPress={() => setShowProfileBar((v) => !v)}
+                style={[styles.profileToggleBtn, { backgroundColor: colors.primarySoft }]}
+              >
+                <Ionicons name="options-outline" size={14} color={colors.primary} />
+                <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '800' }}>
+                  Profile
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setShowProfileBar(true);
                   setMessages([
                     {
                       id: 'welcome',
                       role: 'model',
-                      text: 'Hi! I am your personal College Info Counseling Agent. Share your JEE Main rank, category, and home state — I will predict your best college & counseling options!',
+                      text: '**Welcome to College Info Agent!**\nPick your Rank, Category & Home State above (or type a question below) for verified college matches & rank-matched counseling plans.',
                     },
-                  ])
-                }
+                  ]);
+                }}
                 style={[styles.iconBtn, { backgroundColor: colors.cardAlt }]}
               >
-                <Ionicons name="refresh" size={18} color={colors.textMuted} />
+                <Ionicons name="refresh" size={17} color={colors.textMuted} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={onClose}
@@ -204,6 +273,94 @@ export function AgentModal({
               </TouchableOpacity>
             </View>
           </View>
+
+          {/* Guided Rank Profile Bar */}
+          {showProfileBar && (
+            <View style={[styles.profileBar, { backgroundColor: colors.cardAlt, borderBottomColor: colors.border }]}>
+              <View style={styles.profileTopRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.profileLabel, { color: colors.textSubtle }]}>JEE RANK</Text>
+                  <TextInput
+                    value={rankInput}
+                    onChangeText={setRankInput}
+                    keyboardType="numeric"
+                    placeholder="42000"
+                    placeholderTextColor={colors.textSubtle}
+                    style={[
+                      styles.rankMiniInput,
+                      { color: colors.text, backgroundColor: colors.card, borderColor: colors.border },
+                    ]}
+                  />
+                </View>
+                <View style={{ flex: 1.8 }}>
+                  <Text style={[styles.profileLabel, { color: colors.textSubtle }]}>CATEGORY</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                    {QUICK_CATEGORIES.map((cat) => (
+                      <TouchableOpacity
+                        key={cat}
+                        onPress={() => setCategoryInput(cat)}
+                        style={[
+                          styles.miniChip,
+                          {
+                            backgroundColor: categoryInput === cat ? colors.primary : colors.card,
+                            borderColor: categoryInput === cat ? colors.primary : colors.border,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            color: categoryInput === cat ? '#FFFFFF' : colors.textMuted,
+                            fontSize: 11,
+                            fontWeight: '700',
+                          }}
+                        >
+                          {cat}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              </View>
+
+              <Text style={[styles.profileLabel, { color: colors.textSubtle, marginTop: 8 }]}>HOME STATE</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                {QUICK_STATES.map((st) => (
+                  <TouchableOpacity
+                    key={st}
+                    onPress={() => setStateInput(st)}
+                    style={[
+                      styles.miniChip,
+                      {
+                        backgroundColor: stateInput === st ? colors.primary : colors.card,
+                        borderColor: stateInput === st ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: stateInput === st ? '#FFFFFF' : colors.textMuted,
+                        fontSize: 11,
+                        fontWeight: '700',
+                      }}
+                    >
+                      {st}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
+              <TouchableOpacity
+                onPress={handlePredictFromBar}
+                disabled={sending}
+                style={[styles.predictActionBtn, { backgroundColor: colors.primary }]}
+              >
+                <Ionicons name="sparkles" size={14} color="#FFFFFF" />
+                <Text style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '800' }}>
+                  Predict Colleges &amp; Best Counseling
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           <ScrollView
             ref={scrollRef}
@@ -234,8 +391,83 @@ export function AgentModal({
                     renderFormattedText(msg.text, colors.text)
                   )}
 
+                  {msg.recommendedBoards && msg.recommendedBoards.length > 0 && (
+                    <View style={styles.boardsRow}>
+                      <Text style={{ color: colors.textSubtle, fontSize: 10.5, fontWeight: '800' }}>
+                        Priority:
+                      </Text>
+                      {msg.recommendedBoards.map((b) => (
+                        <View
+                          key={b}
+                          style={[styles.boardPill, { backgroundColor: colors.primarySoft }]}
+                        >
+                          <Text style={{ color: colors.primary, fontSize: 10, fontWeight: '800' }}>
+                            {b}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                  {msg.collegeMatches && msg.collegeMatches.length > 0 && (
+                    <View style={styles.matchesWrap}>
+                      {msg.collegeMatches.slice(0, 4).map((m) => (
+                        <View
+                          key={m.id}
+                          style={[
+                            styles.matchCard,
+                            { backgroundColor: colors.card, borderColor: colors.border },
+                          ]}
+                        >
+                          <View style={styles.matchTop}>
+                            <Text style={{ color: colors.primary, fontSize: 10, fontWeight: '800' }}>
+                              {m.counseling.replace('_', ' ')} • {m.quota} • R{m.round}
+                            </Text>
+                            <View
+                              style={[
+                                styles.chancePill,
+                                {
+                                  backgroundColor:
+                                    m.chance === 'Safe'
+                                      ? colors.emeraldSoft
+                                      : m.chance === 'Moderate'
+                                      ? colors.amberSoft
+                                      : colors.primarySoft,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={{
+                                  color:
+                                    m.chance === 'Safe'
+                                      ? colors.emerald
+                                      : m.chance === 'Moderate'
+                                      ? colors.amber
+                                      : colors.primary,
+                                  fontSize: 9.5,
+                                  fontWeight: '800',
+                                }}
+                              >
+                                {m.chance === 'Ambitious' ? 'Dream' : m.chance}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800', marginTop: 3 }}>
+                            {m.institute}
+                          </Text>
+                          <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 1 }} numberOfLines={1}>
+                            {m.program} • Close {m.closingRank.toLocaleString('en-IN')}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
                   {msg.suggestedCourses && msg.suggestedCourses.length > 0 && (
                     <View style={styles.suggestedWrap}>
+                      <Text style={{ color: colors.textSubtle, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' }}>
+                        Recommended Plan For Your Rank
+                      </Text>
                       {msg.suggestedCourses.map((sc) => {
                         const matched = courses.find((c) => c.slug === sc.slug);
                         return (
@@ -249,7 +481,7 @@ export function AgentModal({
                             }}
                             style={[
                               styles.suggestedCard,
-                              { backgroundColor: colors.card, borderColor: colors.border },
+                              { backgroundColor: colors.card, borderColor: colors.primarySoft },
                             ]}
                           >
                             <View style={{ flex: 1 }}>
@@ -307,7 +539,7 @@ export function AgentModal({
               value={input}
               onChangeText={setInput}
               onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120)}
-              placeholder="Ask rank, JoSAA, CSAB, AKTU..."
+              placeholder="Ask follow-up (e.g. CSE options in UP)..."
               placeholderTextColor={colors.textSubtle}
               onSubmitEditing={() => sendMessage()}
               style={[
@@ -345,14 +577,14 @@ const styles = StyleSheet.create({
   sheet: {
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
-    height: '86%',
+    height: '88%',
     overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
+    padding: 14,
     borderBottomWidth: 1,
   },
   titleRow: {
@@ -361,37 +593,84 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   botAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   agentTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
   },
   agentSub: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600',
   },
   headerActions: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    gap: 6,
+  },
+  profileToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 12,
   },
   iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  profileBar: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+  },
+  profileTopRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  profileLabel: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    marginBottom: 4,
+  },
+  rankMiniInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  miniChip: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6.5,
+  },
+  predictActionBtn: {
+    marginTop: 9,
+    borderRadius: 12,
+    paddingVertical: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   chatBody: {
-    padding: 16,
+    padding: 14,
     gap: 10,
   },
   bubble: {
-    maxWidth: '88%',
+    maxWidth: '92%',
     padding: 12,
     borderRadius: 16,
   },
@@ -404,9 +683,40 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
     borderWidth: 1,
   },
+  boardsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 8,
+  },
+  boardPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  matchesWrap: {
+    marginTop: 8,
+    gap: 6,
+  },
+  matchCard: {
+    borderWidth: 1,
+    borderRadius: 11,
+    padding: 9,
+  },
+  matchTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  chancePill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
   suggestedWrap: {
     marginTop: 10,
-    gap: 8,
+    gap: 6,
   },
   suggestedCard: {
     flexDirection: 'row',
