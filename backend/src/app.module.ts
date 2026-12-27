@@ -7,6 +7,7 @@ import { CoursesModule } from './courses/courses.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PlatformsModule } from './platforms/platforms.module.js';
+import { PredictorModule } from './predictor/predictor.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { SocialModule } from './social/social.module.js';
@@ -16,6 +17,7 @@ import { SocialModule } from './social/social.module.js';
     PrismaModule,
     AuthModule,
     PlatformsModule,
+    PredictorModule,
     CoursesModule,
     EnrollmentsModule,
     LeadsModule,

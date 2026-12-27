@@ -100,3 +100,22 @@ model SocialHighlight {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 }
+
+model JosaaCutoff {
+  id            String   @id @default(cuid())
+  year          Int      @default(2025)
+  round         Int
+  institute     String
+  instituteType String   // IIT | NIT | IIIT | GFTI
+  homeState     String?  // State code/name for NIT HS quota (e.g. UP, Delhi, Tamil Nadu)
+  program       String
+  quota         String   // AI | HS | OS
+  seatType      String   // OPEN | EWS | OBC-NCL | SC | ST
+  gender        String   @default("Gender-Neutral")
+  openingRank   Int
+  closingRank   Int
+  createdAt     DateTime @default(now())
+
+  @@index([round, seatType, quota, gender, closingRank])
+  @@index([instituteType, seatType, closingRank])
+}

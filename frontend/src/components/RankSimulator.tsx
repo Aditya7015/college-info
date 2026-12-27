@@ -1,8 +1,23 @@
 'use client';
 
+import { apiFetch } from '@/lib/api';
 import { motion } from 'framer-motion';
-import { Calculator, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Calculator, Loader2, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+
+interface JosaaMatch {
+  id: string;
+  institute: string;
+  instituteType: string;
+  program: string;
+  quota: string;
+  seatType: string;
+  round: number;
+  openingRank: number;
+  closingRank: number;
+  chance: 'Safe' | 'Moderate' | 'Ambitious';
+  confidence: number;
+}
 
 interface Prediction {
   board: string;
@@ -15,6 +30,38 @@ export function RankSimulator() {
   const [rank, setRank] = useState<string>('35000');
   const [category, setCategory] = useState<string>('GENERAL');
   const [domicile, setDomicile] = useState<string>('UP');
+  const [examType, setExamType] = useState<'JEE_MAIN' | 'JEE_ADV'>('JEE_MAIN');
+  const [josaaRound, setJosaaRound] = useState<number>(5);
+  const [instFilter, setInstFilter] = useState<string>('ALL');
+  const [josaaMatches, setJosaaMatches] = useState<JosaaMatch[]>([]);
+  const [josaaLoading, setJosaaLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    const timer = setTimeout(async () => {
+      setJosaaLoading(true);
+      try {
+        const params = new URLSearchParams({
+          rank: String(numRank),
+          examType,
+          category,
+          homeState: domicile,
+          round: String(josaaRound),
+          instituteType: instFilter,
+          limit: '18',
+        });
+        const res = await apiFetch<{ results?: JosaaMatch[] }>(
+          `/predictor/josaa?${params.toString()}`,
+        );
+        setJosaaMatches(res.results ?? []);
+      } catch {
+        setJosaaMatches([]);
+      } finally {
+        setJosaaLoading(false);
+      }
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [rank, category, domicile, examType, josaaRound, instFilter]);
 
   const predictions = useMemo<Prediction[]>(() => {
     const parsed = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
@@ -221,6 +268,99 @@ export function RankSimulator() {
               );
             })}
           </div>
+        </div>
+
+        {/* Live JoSAA Cutoffs College & Branch List */}
+        <div className="mt-8 border-t border-slate-200 pt-6 dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-blue-600 dark:text-cyan-400">
+                OFFICIAL JoSAA 2024 CUTOFFS • ROUND {josaaRound}
+              </span>
+              <h3 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+                Predicted JoSAA Colleges & Branches ({josaaMatches.length})
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(['JEE_MAIN', 'JEE_ADV'] as const).map((et) => (
+                <button
+                  key={et}
+                  type="button"
+                  onClick={() => {
+                    setExamType(et);
+                    setInstFilter('ALL');
+                  }}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    examType === et
+                      ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
+                      : 'border border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300'
+                  }`}
+                >
+                  {et === 'JEE_MAIN' ? 'JEE Main (NIT/IIIT/GFTI)' : 'JEE Adv (IITs)'}
+                </button>
+              ))}
+              <select
+                value={josaaRound}
+                onChange={(e) => setJosaaRound(Number(e.target.value))}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-[#090F1D] dark:text-white"
+              >
+                {[5, 4, 3, 2, 1].map((r) => (
+                  <option key={r} value={r}>
+                    Round {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {josaaLoading ? (
+            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-cyan-400" />
+              Matching your rank against JoSAA Round {josaaRound} cutoffs...
+            </div>
+          ) : josaaMatches.length === 0 ? (
+            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+              Adjust your rank, category, or exam mode to view matching JoSAA institutes.
+            </p>
+          ) : (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {josaaMatches.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-700 dark:text-cyan-300">
+                      {m.instituteType} • {m.quota}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        m.chance === 'Safe'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : m.chance === 'Moderate'
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {m.chance} ({m.confidence}%)
+                    </span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 dark:text-white">
+                    {m.institute}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
+                    {m.program}
+                  </p>
+                  <p className="mt-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    OR: {m.openingRank.toLocaleString('en-IN')} • CR:{' '}
+                    <strong className="text-slate-900 dark:text-white">
+                      {m.closingRank.toLocaleString('en-IN')}
+                    </strong>
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

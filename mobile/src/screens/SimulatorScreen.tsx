@@ -2,6 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Image,
   ScrollView,
@@ -18,9 +19,21 @@ import {
   computeRankPredictions,
   PredictionResult,
 } from '../data/content';
-import { Course } from '../lib/api';
+import { apiFetch, Course } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { useKeyboardScroll } from '../lib/useKeyboardScroll';
+
+interface JosaaMatch {
+  id: string;
+  institute: string;
+  instituteType: string;
+  program: string;
+  quota: string;
+  openingRank: number;
+  closingRank: number;
+  chance: 'Safe' | 'Moderate' | 'Ambitious';
+  confidence: number;
+}
 
 interface SimulatorScreenProps {
   courses: Course[];
@@ -113,6 +126,34 @@ export function SimulatorScreen({
   const [rank, setRank] = useState('35000');
   const [category, setCategory] = useState('GENERAL');
   const [domicile, setDomicile] = useState('UP');
+  const [josaaMatches, setJosaaMatches] = useState<JosaaMatch[]>([]);
+  const [josaaLoading, setJosaaLoading] = useState(false);
+
+  useEffect(() => {
+    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    const timer = setTimeout(async () => {
+      setJosaaLoading(true);
+      try {
+        const params = new URLSearchParams({
+          rank: String(numRank),
+          examType: 'JEE_MAIN',
+          category,
+          homeState: domicile,
+          round: '5',
+          limit: '12',
+        });
+        const res = await apiFetch<{ results?: JosaaMatch[] }>(
+          `/predictor/josaa?${params.toString()}`,
+        );
+        setJosaaMatches(res.results ?? []);
+      } catch {
+        setJosaaMatches([]);
+      } finally {
+        setJosaaLoading(false);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [rank, category, domicile]);
 
   const { effectiveRank, predictions } = useMemo(
     () => computeRankPredictions(rank, category, domicile),
@@ -288,6 +329,66 @@ export function SimulatorScreen({
       {predictions.map((pred, idx) => (
         <AnimatedPredictionCard key={idx} pred={pred} />
       ))}
+
+      <Text style={[styles.sectionHeading, { color: colors.text, marginTop: 18 }]}>
+        Live JoSAA Colleges (Round 5 Cutoffs)
+      </Text>
+      {josaaLoading ? (
+        <ActivityIndicator color={colors.primary} style={{ marginVertical: 14 }} />
+      ) : (
+        josaaMatches.map((m) => (
+          <View
+            key={m.id}
+            style={[
+              styles.predCard,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <View style={styles.predTop}>
+              <Text style={[styles.predBoard, { color: colors.primary }]}>
+                {m.instituteType} • {m.quota}
+              </Text>
+              <View
+                style={[
+                  styles.chanceBadge,
+                  {
+                    backgroundColor:
+                      m.chance === 'Safe'
+                        ? colors.emeraldSoft
+                        : m.chance === 'Moderate'
+                        ? colors.amberSoft
+                        : colors.primarySoft,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color:
+                      m.chance === 'Safe'
+                        ? colors.emerald
+                        : m.chance === 'Moderate'
+                        ? colors.amber
+                        : colors.primary,
+                    fontSize: 11,
+                    fontWeight: '800',
+                  }}
+                >
+                  {m.chance} ({m.confidence}%)
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.predTarget, { color: colors.text }]}>
+              {m.institute}
+            </Text>
+            <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>
+              {m.program}
+            </Text>
+            <Text style={{ color: colors.textSubtle, fontSize: 11, marginTop: 4 }}>
+              OR: {m.openingRank.toLocaleString('en-IN')} • CR: {m.closingRank.toLocaleString('en-IN')}
+            </Text>
+          </View>
+        ))
+      )}
 
       <SpringPressable onPress={onOpenAgent} style={{ marginTop: 10 }}>
         <LinearGradient
