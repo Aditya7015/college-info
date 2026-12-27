@@ -63,24 +63,25 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-[#060B18]/90">
       {/* Slim Brand Promo Strip */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-600 px-4 py-1.5 text-center text-[11px] font-semibold text-white dark:from-blue-900 dark:via-indigo-900 dark:to-cyan-800">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-cyan-600 px-3 py-2 text-center text-[11px] font-semibold text-white dark:from-blue-900 dark:via-indigo-900 dark:to-cyan-800 sm:px-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
           <span className="inline-flex items-center gap-1.5">
-            <Flame className="h-3.5 w-3.5 text-amber-300" />
-            <strong>{mentoredCount} Students Mentored</strong> to Dream Colleges •{' '}
-            <strong>{totalViews} Views</strong> across YouTube & Socials
+            <Flame className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            <span>
+              <strong>{mentoredCount} Mentored</strong> • <strong>{totalViews} Views</strong>
+            </span>
           </span>
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-blue-700"
+            className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-blue-700"
           >
-            Explore Counseling Plans (50% OFF)
+            Plans (50% OFF)
             <ArrowRight className="h-3 w-3" />
           </Link>
           <a
             href="/college-info.apk?v=1.0.3"
             download="college-info-v1.0.3.apk"
-            className="hidden items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
+            className="hidden min-h-[28px] items-center gap-1 rounded-full bg-emerald-400/25 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
           >
             <Download className="h-3 w-3" />
             Get Android App
@@ -122,7 +123,7 @@ export function Navbar({
         {/* Multi-Route Center Pill Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/75 p-1 text-xs font-bold dark:border-white/10 dark:bg-white/[0.04] md:flex"
+          className="hidden items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/75 p-1 text-xs font-bold dark:border-white/10 dark:bg-white/[0.04] lg:flex"
         >
           {NAV_ROUTES.map((item) => {
             const active = isActive(item.href);
@@ -130,7 +131,7 @@ export function Navbar({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-2 transition ${
+                className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 transition ${
                   active
                     ? 'bg-white text-blue-700 shadow-sm dark:bg-[#0B1221] dark:text-cyan-300'
                     : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -201,20 +202,20 @@ export function Navbar({
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 
-          {/* Mobile Drawer Trigger */}
+          {/* Mobile/Tablet Drawer Trigger */}
           <button
             onClick={() => setMobileOpen((o) => !o)}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 md:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden dark:border-white/15 dark:bg-white/5 dark:text-white"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Multi-Route Navigation Menu */}
+      {/* Mobile & Tablet Multi-Route Navigation Menu */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-white/10 dark:bg-[#0B1221]">
+        <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden dark:border-white/10 dark:bg-[#0B1221]">
           <div className="grid gap-1.5">
             {NAV_ROUTES.map((item) => {
               const active = isActive(item.href);
@@ -223,7 +224,7 @@ export function Navbar({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold ${
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold ${
                     active
                       ? 'bg-blue-50 text-blue-700 dark:bg-cyan-500/10 dark:text-cyan-300'
                       : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5'
@@ -239,10 +240,10 @@ export function Navbar({
               );
             })}
             <a
-              href="/college-info.apk"
-              download="college-info.apk"
+              href="/college-info.apk?v=1.0.3"
+              download="college-info-v1.0.3.apk"
               onClick={() => setMobileOpen(false)}
-              className="mt-1 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+              className="mt-1 flex min-h-[44px] items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
             >
               <span className="inline-flex items-center gap-2">
                 <Download className="h-4 w-4" />

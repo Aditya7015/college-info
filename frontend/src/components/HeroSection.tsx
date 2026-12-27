@@ -197,28 +197,30 @@ export function HeroSection({
               .
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#courses"
-                className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-600/25 transition hover:scale-[1.02] hover:shadow-blue-600/40"
+                className="group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-blue-600/25 transition hover:scale-[1.02] hover:shadow-blue-600/40 sm:w-auto"
               >
                 Explore Counseling Courses
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
-              <Link
-                href="/simulator"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/85 px-5 py-3.5 text-sm font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
-              >
-                Free Rank Simulator
-              </Link>
-              <a
-                href="/college-info.apk?v=1.0.3"
-                download="college-info-v1.0.3.apk"
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50/90 px-4 py-3.5 text-sm font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
-              >
-                <Download className="h-4 w-4" />
-                Android App
-              </a>
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
+                <Link
+                  href="/simulator"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/85 px-4 py-3 text-xs font-bold text-slate-800 shadow-sm backdrop-blur transition hover:bg-white dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 sm:px-5 sm:text-sm"
+                >
+                  Free Rank Simulator
+                </Link>
+                <a
+                  href="/college-info.apk?v=1.0.3"
+                  download="college-info-v1.0.3.apk"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50/90 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 sm:text-sm"
+                >
+                  <Download className="h-4 w-4 shrink-0" />
+                  Android App
+                </a>
+              </div>
             </div>
 
             {/* Proof Metrics */}
@@ -409,12 +411,12 @@ export function HeroSection({
               </div>
 
               {/* Interactive Campus Gallery Switcher Pills */}
-              <div className="mt-2.5 flex flex-wrap gap-1.5 px-1">
+              <div className="no-scrollbar mt-2.5 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
                 {HERO_BACKDROPS.map((item, idx) => (
                   <button
                     key={item.short}
                     onClick={() => setBgIndex(idx)}
-                    className={`rounded-lg px-2.5 py-1 text-[10px] font-bold transition ${
+                    className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-bold transition ${
                       idx === bgIndex
                         ? 'bg-blue-600 text-white shadow-sm dark:bg-cyan-400 dark:text-slate-950'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10'
@@ -442,9 +444,9 @@ export function HeroSection({
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
-              className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0B1221]"
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-white/15 dark:bg-[#0B1221] sm:p-6"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/10">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-white/10">
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                     How College Info Mentorship Works
@@ -455,7 +457,8 @@ export function HeroSection({
                 </div>
                 <button
                   onClick={() => setShowVideoModal(false)}
-                  className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
+                  aria-label="Close walkthrough modal"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -466,7 +469,7 @@ export function HeroSection({
                   <div
                     key={ch.title}
                     onClick={() => setReelIndex(idx)}
-                    className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-3.5 transition ${
+                    className={`flex cursor-pointer items-start gap-3.5 rounded-2xl border p-3.5 transition sm:items-center sm:gap-4 ${
                       reelIndex === idx
                         ? 'border-blue-500/50 bg-blue-50 dark:border-cyan-400/50 dark:bg-cyan-500/10'
                         : 'border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-white/[0.05]'
@@ -475,14 +478,14 @@ export function HeroSection({
                     <img
                       src={ch.image}
                       alt={ch.title}
-                      className="h-14 w-20 shrink-0 rounded-xl object-cover"
+                      className="h-14 w-16 shrink-0 rounded-xl object-cover sm:w-20"
                     />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                         <span className="text-sm font-bold text-slate-900 dark:text-white">
                           {ch.title}
                         </span>
-                        <span className="text-xs font-bold text-amber-600 dark:text-amber-300">
+                        <span className="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-300 sm:text-xs">
                           {ch.metric}
                         </span>
                       </div>
@@ -494,17 +497,17 @@ export function HeroSection({
                 ))}
               </div>
 
-              <div className="mt-6 flex justify-end gap-3">
+              <div className="mt-6 flex flex-wrap justify-end gap-3">
                 <button
                   onClick={() => setShowVideoModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/10"
+                  className="min-h-[40px] rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/10"
                 >
                   Close
                 </button>
                 <a
                   href="#courses"
                   onClick={() => setShowVideoModal(false)}
-                  className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-xs font-bold text-white"
+                  className="inline-flex min-h-[40px] items-center rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-xs font-bold text-white"
                 >
                   View Counseling Plans
                 </a>

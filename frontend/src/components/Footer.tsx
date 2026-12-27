@@ -28,7 +28,7 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer className="border-t border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-[#040711] dark:text-slate-400">
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 sm:pb-14 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6 sm:pb-20 lg:px-8 lg:pb-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">
@@ -179,7 +179,7 @@ export function Footer({
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-300"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-300"
                 >
                   {s.label}
                   <ArrowUpRight className="h-3 w-3" />
@@ -189,24 +189,24 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs dark:border-white/10 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs dark:border-white/10 sm:flex-row sm:pr-16 lg:pr-0">
           <p>
             © 2026 <strong className="text-slate-900 dark:text-white">College Info</strong>. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/terms" className="hover:text-blue-600 dark:hover:text-cyan-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link href="/terms" className="inline-flex min-h-[36px] items-center hover:text-blue-600 dark:hover:text-cyan-400">
               Terms
             </Link>
-            <Link href="/privacy" className="hover:text-blue-600 dark:hover:text-cyan-400">
+            <Link href="/privacy" className="inline-flex min-h-[36px] items-center hover:text-blue-600 dark:hover:text-cyan-400">
               Privacy
             </Link>
-            <Link href="/refund-policy" className="hover:text-blue-600 dark:hover:text-cyan-400">
+            <Link href="/refund-policy" className="inline-flex min-h-[36px] items-center hover:text-blue-600 dark:hover:text-cyan-400">
               Refund Policy
             </Link>
-            <Link href="/contact" className="hover:text-blue-600 dark:hover:text-cyan-400">
+            <Link href="/contact" className="inline-flex min-h-[36px] items-center hover:text-blue-600 dark:hover:text-cyan-400">
               Contact
             </Link>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex min-h-[36px] items-center font-semibold text-emerald-600 dark:text-emerald-400">
               Razorpay Secured
             </span>
           </div>

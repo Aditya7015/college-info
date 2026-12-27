@@ -180,13 +180,13 @@ export function RankSimulator() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {counseling === 'JOSAA' && (
-                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-white/10 dark:bg-[#060B18]">
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-[#060B18]">
                   {(['JEE_MAIN', 'JEE_ADV'] as const).map((et) => (
                     <button
                       key={et}
                       type="button"
                       onClick={() => setExamType(et)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                      className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                         examType === et
                           ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
                           : 'text-slate-600 dark:text-slate-300'
@@ -200,7 +200,7 @@ export function RankSimulator() {
               <select
                 value={gender}
                 onChange={(e) => setGender(e.target.value as 'Gender-Neutral' | 'Female-only')}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none dark:border-white/10 dark:bg-[#060B18] dark:text-white"
+                className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 outline-none dark:border-white/10 dark:bg-[#060B18] dark:text-white"
               >
                 <option value="Gender-Neutral">Gender-Neutral</option>
                 <option value="Female-only">Female-only</option>
@@ -209,7 +209,7 @@ export function RankSimulator() {
                 <select
                   value={round}
                   onChange={(e) => setRound(Number(e.target.value))}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none dark:border-white/10 dark:bg-[#060B18] dark:text-white"
+                  className="min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 outline-none dark:border-white/10 dark:bg-[#060B18] dark:text-white"
                 >
                   {activeBoard.rounds.map((r) => (
                     <option key={r} value={r}>
@@ -221,13 +221,13 @@ export function RankSimulator() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {COUNSELING_BOARDS.map((b) => (
               <button
                 key={b.key}
                 type="button"
                 onClick={() => handleCounselingChange(b.key)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
                   counseling === b.key
                     ? 'border-blue-600 bg-blue-600 text-white shadow-sm dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
                     : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 dark:border-white/10 dark:bg-[#060B18] dark:text-slate-300'
@@ -266,7 +266,7 @@ export function RankSimulator() {
                   key={cat.key}
                   type="button"
                   onClick={() => setCategory(cat.key)}
-                  className={`rounded-lg border px-2.5 py-2 text-[11px] font-bold transition ${
+                  className={`min-h-[40px] min-w-[44px] rounded-lg border px-3 py-2 text-xs font-bold transition ${
                     category === cat.key
                       ? 'border-blue-600 bg-blue-600 text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
                       : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-[#060B18] dark:text-slate-300'
@@ -285,7 +285,7 @@ export function RankSimulator() {
             <select
               value={homeState}
               onChange={(e) => setHomeState(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-[#060B18] dark:text-white"
+              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-[#060B18] dark:text-white"
             >
               {INDIAN_STATES.map((st) => (
                 <option key={st} value={st}>
@@ -312,7 +312,7 @@ export function RankSimulator() {
                   key={q.key}
                   type="button"
                   onClick={() => setQuotaFilter(q.key)}
-                  className={`rounded-lg border px-2 py-2 text-[11px] font-bold transition ${
+                  className={`min-h-[40px] rounded-lg border px-2.5 py-2 text-xs font-bold transition ${
                     quotaFilter === q.key
                       ? 'border-blue-600 bg-blue-600 text-white dark:border-cyan-500 dark:bg-cyan-500 dark:text-slate-950'
                       : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-[#060B18] dark:text-slate-300'
@@ -326,18 +326,18 @@ export function RankSimulator() {
         </div>
 
         {/* Search + Chance Pills */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-white/10">
-          <div className="relative min-w-[220px] flex-1">
+        <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search college or branch (e.g. DTU, UIET, CSE, Indore)..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#060B18] dark:text-white"
+              placeholder="Search college or branch (e.g. DTU, CSE)..."
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#060B18] dark:text-white"
             />
           </div>
 
-          <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-white/10 dark:bg-[#060B18]">
+          <div className="no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-[#060B18] sm:inline-flex sm:flex-wrap sm:overflow-visible">
             {(
               [
                 { key: 'ALL', label: `All (${data?.totalMatches ?? 0})` },
@@ -350,7 +350,7 @@ export function RankSimulator() {
                 key={f.key}
                 type="button"
                 onClick={() => setChanceFilter(f.key)}
-                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   chanceFilter === f.key
                     ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
                     : 'text-slate-600 dark:text-slate-300'
@@ -442,7 +442,7 @@ export function RankSimulator() {
                   type="button"
                   disabled={data.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/15 dark:text-slate-200"
+                  className="inline-flex min-h-[40px] min-w-[84px] items-center justify-center gap-1 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/15 dark:text-slate-200"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" /> Prev
                 </button>
@@ -450,7 +450,7 @@ export function RankSimulator() {
                   type="button"
                   disabled={data.page >= data.totalPages}
                   onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/15 dark:text-slate-200"
+                  className="inline-flex min-h-[40px] min-w-[84px] items-center justify-center gap-1 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 disabled:opacity-40 dark:border-white/15 dark:text-slate-200"
                 >
                   Next <ChevronRight className="h-3.5 w-3.5" />
                 </button>

@@ -146,8 +146,8 @@ export function CourseCatalog({
       </div>
 
       {/* Filter Pills + Optional Search & Sort */}
-      <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-center">
-        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="mb-8 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+        <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-white/[0.03] sm:flex-wrap sm:overflow-visible">
           {[
             { id: 'all', label: `All Plans (${courses.length})` },
             { id: 'combo', label: 'Popular & Combos' },
@@ -156,16 +156,11 @@ export function CourseCatalog({
             { id: 'state', label: 'State Boards' },
           ].map((tab) => {
             const active = filter === tab.id;
-            const displayedCourses = useMemo(
-    () => (maxItems ? filtered.slice(0, maxItems) : filtered),
-    [filtered, maxItems],
-  );
-
-  return (
+            return (
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id as typeof filter)}
-                className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   active
                     ? 'text-white dark:text-slate-950'
                     : 'text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -185,21 +180,21 @@ export function CourseCatalog({
         </div>
 
         {showControls && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-60">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search JoSAA, CSAB, AKTU..."
-                className="rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs font-medium text-slate-900 shadow-sm outline-none focus:border-blue-500 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs font-medium text-slate-900 shadow-sm outline-none focus:border-blue-500 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
               />
             </div>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort courses"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none dark:border-white/15 dark:bg-[#0B1221] dark:text-slate-200"
+              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none dark:border-white/15 dark:bg-[#0B1221] dark:text-slate-200 sm:w-auto"
             >
               <option value="popular">Sort: Recommended</option>
               <option value="price-asc">Price: Low to High</option>
@@ -292,10 +287,10 @@ export function CourseCatalog({
                           onClick={() => onToggleSave(course.id)}
                           aria-label={`Shortlist ${course.title}`}
                           title={isSaved ? 'Remove from shortlist' : 'Shortlist plan'}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/65"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition hover:bg-black/70"
                         >
                           <Heart
-                            className={`h-3.5 w-3.5 transition ${
+                            className={`h-4 w-4 transition ${
                               isSaved
                                 ? 'scale-110 fill-rose-500 text-rose-500'
                                 : 'text-white'
@@ -382,7 +377,7 @@ export function CourseCatalog({
 
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-xl border border-slate-200/80 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-cyan-300"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl border border-slate-200/80 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-blue-600 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-cyan-300"
                       >
                         View Plan Syllabus & Timeline
                         <ArrowRight className="h-3.5 w-3.5" />

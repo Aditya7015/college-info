@@ -130,7 +130,7 @@ export function AiChatbotWidget() {
   return (
     <>
       {/* Simple Circular Bot Icon Launcher */}
-      <div className="fixed bottom-5 right-5 z-40">
+      <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
         <AnimatePresence>
           {!open && (
             <motion.button
@@ -142,9 +142,9 @@ export function AiChatbotWidget() {
               onClick={() => setOpen(true)}
               aria-label="Open College Info Counseling Agent"
               title="College Info Counseling Agent"
-              className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-600/35 ring-2 ring-white transition dark:ring-slate-900"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-600/35 ring-2 ring-white transition dark:ring-slate-900 sm:h-14 sm:w-14"
             >
-              <Bot className="h-6 w-6" />
+              <Bot className="h-5 w-5 sm:h-6 sm:w-6" />
               <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400 dark:border-slate-900" />
             </motion.button>
           )}
@@ -159,7 +159,7 @@ export function AiChatbotWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-5 right-5 z-50 flex h-[480px] max-h-[82vh] w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0B1221] sm:w-[370px]"
+            className="fixed bottom-4 right-4 z-50 flex h-[480px] max-h-[82vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0B1221] sm:bottom-5 sm:right-5 sm:w-[370px]"
           >
             {/* Branded College Info Header (No Third-Party AI Badge) */}
             <div className="flex items-center justify-between bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-white">
