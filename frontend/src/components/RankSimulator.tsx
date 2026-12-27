@@ -337,7 +337,7 @@ export function RankSimulator() {
             />
           </div>
 
-          <div className="no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-[#060B18] sm:inline-flex sm:flex-wrap sm:overflow-visible">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-[#060B18] sm:inline-flex sm:flex-wrap">
             {(
               [
                 { key: 'ALL', label: `All (${data?.totalMatches ?? 0})` },
@@ -350,7 +350,7 @@ export function RankSimulator() {
                 key={f.key}
                 type="button"
                 onClick={() => setChanceFilter(f.key)}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                className={`min-h-[40px] whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   chanceFilter === f.key
                     ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
                     : 'text-slate-600 dark:text-slate-300'

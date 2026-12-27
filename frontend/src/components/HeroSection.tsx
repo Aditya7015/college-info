@@ -174,7 +174,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-6"
+            className="min-w-0 lg:col-span-6"
           >
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/15 px-3.5 py-1.5 text-xs font-bold text-amber-800 backdrop-blur-md dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
@@ -269,7 +269,7 @@ export function HeroSection({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="relative lg:col-span-6"
+            className="relative min-w-0 lg:col-span-6"
           >
             <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-3 shadow-2xl shadow-slate-900/15 backdrop-blur-xl dark:border-white/15 dark:bg-[#0B1221]/90 dark:shadow-blue-950/60">
               {/* Top Window Bar */}

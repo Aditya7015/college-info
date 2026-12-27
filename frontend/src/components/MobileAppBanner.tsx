@@ -66,7 +66,7 @@ export function MobileAppBanner() {
 
         <div className="relative grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Copy & 1-Click Download CTA */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-blue-200 bg-white/90 px-3.5 py-2 text-xs font-bold text-blue-700 shadow-sm dark:border-cyan-400/30 dark:bg-white/10 dark:text-cyan-300 sm:rounded-full sm:py-1.5">
               <Smartphone className="h-3.5 w-3.5 shrink-0" />
               <span>College Info Android App • v1.0.3 (40.7 MB)</span>
@@ -122,7 +122,7 @@ export function MobileAppBanner() {
                 className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-blue-600/25 transition hover:brightness-110 sm:w-auto sm:px-6"
               >
                 <Download className="h-5 w-5 shrink-0" />
-                <span className="whitespace-nowrap">Download Android App (.apk)</span>
+                <span>Download Android App (.apk)</span>
                 <span className="shrink-0 whitespace-nowrap rounded-lg bg-white/20 px-2 py-0.5 text-[10px] font-bold">
                   40.7 MB
                 </span>
@@ -165,7 +165,7 @@ export function MobileAppBanner() {
           </div>
 
           {/* Right Branded QR & Phone Preview Card */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="mx-auto max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-white/15 dark:bg-[#060B18]">
               <div className="mx-auto flex items-center justify-center gap-2.5">
                 <img
