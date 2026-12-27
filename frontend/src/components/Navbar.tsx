@@ -78,8 +78,8 @@ export function Navbar({
             <ArrowRight className="h-3 w-3" />
           </Link>
           <a
-            href="/college-info.apk?v=1.0.2"
-            download="college-info-v1.0.2.apk"
+            href="/college-info.apk?v=1.0.3"
+            download="college-info-v1.0.3.apk"
             className="hidden items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
           >
             <Download className="h-3 w-3" />

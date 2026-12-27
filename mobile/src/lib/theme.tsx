@@ -24,7 +24,7 @@ export interface Palette {
 }
 
 const LIGHT_PALETTE: Palette = {
-  bg: '#F8F9FC',
+  bg: '#F8FAFC',
   card: '#FFFFFF',
   cardAlt: '#F1F5F9',
   surface: '#EFF6FF',

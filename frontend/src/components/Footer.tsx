@@ -87,8 +87,8 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="/college-info.apk"
-                  download="college-info.apk"
+                  href="/college-info.apk?v=1.0.3"
+                  download="college-info-v1.0.3.apk"
                   className="font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                 >
                   Download Android App
@@ -104,18 +104,23 @@ export function Footer({
             </h4>
             <ul className="mt-3.5 grid grid-cols-2 gap-2 text-xs font-medium">
               <li>
-                <Link href="/counselings" className="hover:text-blue-600 dark:hover:text-cyan-400">
+                <Link href="/simulator" className="hover:text-blue-600 dark:hover:text-cyan-400">
                   JoSAA (IIT / NIT)
                 </Link>
               </li>
               <li>
-                <Link href="/counselings" className="hover:text-blue-600 dark:hover:text-cyan-400">
+                <Link href="/simulator" className="hover:text-blue-600 dark:hover:text-cyan-400">
                   CSAB Special
                 </Link>
               </li>
               <li>
-                <Link href="/counselings" className="hover:text-blue-600 dark:hover:text-cyan-400">
+                <Link href="/simulator" className="hover:text-blue-600 dark:hover:text-cyan-400">
                   AKTU (UPTAC)
+                </Link>
+              </li>
+              <li>
+                <Link href="/simulator" className="hover:text-blue-600 dark:hover:text-cyan-400">
+                  WBJEE &amp; REAP
                 </Link>
               </li>
               <li>

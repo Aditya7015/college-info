@@ -1,6 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -37,12 +37,14 @@ type CounselingBoard =
   | 'JAC_CHD'
   | 'IPU'
   | 'WBJEE'
-  | 'REAP';
+  | 'REAP'
+  | 'ALL';
 
 interface CutoffMatch {
   id: string;
   counseling: string;
   institute: string;
+  instituteType: string;
   program: string;
   quota: string;
   round: number;
@@ -55,22 +57,31 @@ interface PredictorResponse {
   page: number;
   totalPages: number;
   totalMatches: number;
+  summary: { safeCount: number; moderateCount: number; ambitiousCount: number };
   results: CutoffMatch[];
 }
 
-const BOARDS: Array<{ key: CounselingBoard; label: string }> = [
-  { key: 'JOSAA', label: 'JoSAA' },
-  { key: 'CSAB', label: 'CSAB' },
-  { key: 'AKTU', label: 'AKTU' },
-  { key: 'MPDTE', label: 'MPDTE' },
-  { key: 'JAC_DELHI', label: 'JAC Delhi' },
-  { key: 'JAC_CHD', label: 'JAC Chd' },
-  { key: 'IPU', label: 'IPU' },
-  { key: 'WBJEE', label: 'WBJEE' },
-  { key: 'REAP', label: 'REAP (Raj)' },
+const BOARDS: Array<{ key: CounselingBoard; label: string; rounds: number[] }> = [
+  { key: 'JOSAA', label: 'JoSAA', rounds: [5, 4, 3, 2, 1] },
+  { key: 'CSAB', label: 'CSAB', rounds: [2, 1] },
+  { key: 'AKTU', label: 'AKTU', rounds: [1, 2, 3, 4] },
+  { key: 'MPDTE', label: 'MPDTE', rounds: [3] },
+  { key: 'JAC_DELHI', label: 'JAC Delhi', rounds: [1] },
+  { key: 'JAC_CHD', label: 'JAC Chd', rounds: [3, 2, 1] },
+  { key: 'IPU', label: 'IPU', rounds: [2, 1] },
+  { key: 'WBJEE', label: 'WBJEE', rounds: [2, 1] },
+  { key: 'REAP', label: 'REAP (Raj)', rounds: [3, 2, 1] },
+  { key: 'ALL', label: 'All Boards', rounds: [1] },
 ];
 
-const CATEGORIES = ['OPEN', 'OBC-NCL', 'EWS', 'SC', 'ST'];
+const CATEGORIES = [
+  { key: 'OPEN', label: 'General' },
+  { key: 'OBC-NCL', label: 'OBC-NCL' },
+  { key: 'EWS', label: 'EWS' },
+  { key: 'SC', label: 'SC' },
+  { key: 'ST', label: 'ST' },
+];
+
 const INDIAN_STATES = [
   'Andhra Pradesh',
   'Arunachal Pradesh',
@@ -121,49 +132,73 @@ export function SimulatorScreen({
   const { colors } = useTheme();
   const { contentPaddingBottom, scrollProps, handleInputFocus } =
     useKeyboardScroll(112);
+
   const [counseling, setCounseling] = useState<CounselingBoard>('JOSAA');
   const [rank, setRank] = useState('35000');
   const [category, setCategory] = useState('OPEN');
   const [homeState, setHomeState] = useState('Uttar Pradesh');
-  const [quotaFilter, setQuotaFilter] = useState<'AUTO' | 'HS' | 'OS'>('AUTO');
+  const [quotaFilter, setQuotaFilter] = useState<'AUTO' | 'HS' | 'OS' | 'AI'>('AUTO');
+  const [gender, setGender] = useState<'Gender-Neutral' | 'Female-only'>('Gender-Neutral');
+  const [examType, setExamType] = useState<'JEE_MAIN' | 'JEE_ADV'>('JEE_MAIN');
+  const [round, setRound] = useState(5);
   const [chanceFilter, setChanceFilter] = useState<'ALL' | 'Safe' | 'Moderate' | 'Ambitious'>('ALL');
+  const [search, setSearch] = useState('');
   const [stateModalOpen, setStateModalOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PredictorResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState('');
+
+  const activeBoard = BOARDS.find((b) => b.key === counseling) ?? BOARDS[0];
+
+  const handleSelectBoard = (next: CounselingBoard) => {
+    setCounseling(next);
+    const found = BOARDS.find((b) => b.key === next);
+    setRound(found?.rounds[0] ?? 1);
+  };
 
   useEffect(() => {
     setPage(1);
-  }, [counseling, rank, category, homeState, quotaFilter, chanceFilter]);
+  }, [counseling, rank, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search]);
+
+  const fetchPredictions = useCallback(async () => {
+    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    setLoading(true);
+    setFetchError('');
+    try {
+      const params = new URLSearchParams({
+        counseling,
+        rank: String(numRank),
+        examType: counseling === 'JOSAA' ? examType : 'JEE_MAIN',
+        category,
+        homeState,
+        quotaFilter,
+        gender,
+        round: String(round),
+        chanceFilter,
+        search: search.trim(),
+        page: String(page),
+        pageSize: '8',
+      });
+      const res = await apiFetch<PredictorResponse>(
+        `/predictor/cutoffs?${params.toString()}`,
+        { timeoutMs: 30000 },
+      );
+      setData(res);
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : 'Unable to reach server');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [counseling, rank, examType, category, homeState, quotaFilter, gender, round, chanceFilter, search, page]);
 
   useEffect(() => {
-    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams({
-          counseling,
-          rank: String(numRank),
-          examType: 'JEE_MAIN',
-          category,
-          homeState,
-          quotaFilter,
-          chanceFilter,
-          page: String(page),
-          pageSize: '8',
-        });
-        const res = await apiFetch<PredictorResponse>(
-          `/predictor/cutoffs?${params.toString()}`,
-        );
-        setData(res);
-      } catch {
-        setData(null);
-      } finally {
-        setLoading(false);
-      }
-    }, 300);
+    const timer = setTimeout(() => {
+      fetchPredictions();
+    }, 280);
     return () => clearTimeout(timer);
-  }, [counseling, rank, category, homeState, quotaFilter, chanceFilter, page]);
+  }, [fetchPredictions]);
 
   const recommended = useMemo(() => courses.slice(0, 3), [courses]);
 
@@ -181,31 +216,35 @@ export function SimulatorScreen({
           College Rank Predictor
         </Text>
 
+        {/* Compact Banner */}
         <View style={styles.indexBannerWrap}>
           <Image source={BANNER_PREDICTOR_VIBRANT} style={styles.indexBannerBg} resizeMode="cover" />
           <LinearGradient
-            colors={['rgba(4, 120, 87, 0.72)', 'rgba(6, 78, 59, 0.56)']}
+            colors={['rgba(4, 120, 87, 0.78)', 'rgba(6, 78, 59, 0.62)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.indexBanner}
           >
-            <Text style={styles.indexEyebrow}>{counseling.replace('_', ' ')} CUTOFF ENGINE</Text>
+            <Text style={styles.indexEyebrow}>
+              {counseling.replace('_', ' ')} • {counseling === 'ALL' ? 'ALL ROUNDS' : `ROUND ${round}`}
+            </Text>
             <Text style={styles.indexNumber}>
               Rank {Number(rank.replace(/\D/g, '') || 35000).toLocaleString('en-IN')}
             </Text>
             <Text style={styles.indexSub}>
-              {category} • {homeState}
+              {category === 'OPEN' ? 'General' : category} • {homeState} • {gender}
             </Text>
           </LinearGradient>
         </View>
 
+        {/* Structured Controls */}
         <View style={[styles.panel, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.label, { color: colors.textMuted }]}>Counseling Board</Text>
+          <Text style={[styles.label, { color: colors.textMuted }]}>1. Counseling Board</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
             {BOARDS.map((b) => (
               <TouchableOpacity
                 key={b.key}
-                onPress={() => setCounseling(b.key)}
+                onPress={() => handleSelectBoard(b.key)}
                 style={[
                   styles.smallChip,
                   {
@@ -222,7 +261,7 @@ export function SimulatorScreen({
           </ScrollView>
 
           <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>
-            {counseling === 'WBJEE' ? 'WBJEE GMR Rank' : 'Your Rank'}
+            2. {counseling === 'WBJEE' ? 'WBJEE GMR Rank' : 'Your JEE / State Rank'}
           </Text>
           <TextInput
             value={rank}
@@ -237,29 +276,82 @@ export function SimulatorScreen({
             ]}
           />
 
-          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>Category</Text>
+          {/* Exam / Gender / Round */}
+          <View style={[styles.chipRow, { marginTop: 10 }]}>
+            {counseling === 'JOSAA' &&
+              (['JEE_MAIN', 'JEE_ADV'] as const).map((et) => (
+                <TouchableOpacity
+                  key={et}
+                  onPress={() => setExamType(et)}
+                  style={[
+                    styles.smallChip,
+                    {
+                      backgroundColor: examType === et ? colors.primarySoft : colors.cardAlt,
+                      borderColor: examType === et ? colors.primary : colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: examType === et ? colors.primary : colors.textMuted }}>
+                    {et === 'JEE_MAIN' ? 'JEE Main' : 'JEE Adv (IIT)'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+
+            <TouchableOpacity
+              onPress={() => setGender((g) => (g === 'Gender-Neutral' ? 'Female-only' : 'Gender-Neutral'))}
+              style={[styles.smallChip, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
+            >
+              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.text }}>
+                Pool: {gender === 'Gender-Neutral' ? 'Neutral' : 'Female'}
+              </Text>
+            </TouchableOpacity>
+
+            {counseling !== 'ALL' && activeBoard.rounds.length > 1 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+                {activeBoard.rounds.map((r) => (
+                  <TouchableOpacity
+                    key={r}
+                    onPress={() => setRound(r)}
+                    style={[
+                      styles.smallChip,
+                      {
+                        backgroundColor: round === r ? colors.primary : colors.cardAlt,
+                        borderColor: round === r ? colors.primary : colors.border,
+                      },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: round === r ? '#FFFFFF' : colors.textMuted }}>
+                      R{r}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+
+          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>3. Category</Text>
           <View style={styles.chipRow}>
             {CATEGORIES.map((c) => (
               <TouchableOpacity
-                key={c}
-                onPress={() => setCategory(c)}
+                key={c.key}
+                onPress={() => setCategory(c.key)}
                 style={[
                   styles.smallChip,
                   {
-                    backgroundColor: category === c ? colors.primary : colors.cardAlt,
-                    borderColor: category === c ? colors.primary : colors.border,
+                    backgroundColor: category === c.key ? colors.primary : colors.cardAlt,
+                    borderColor: category === c.key ? colors.primary : colors.border,
                   },
                 ]}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: category === c ? '#FFFFFF' : colors.textMuted }}>
-                  {c}
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: category === c.key ? '#FFFFFF' : colors.textMuted }}>
+                  {c.label}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
           <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>
-            Home State & Quota
+            4. Home State &amp; Quota
           </Text>
           <TouchableOpacity
             onPress={() => setStateModalOpen(true)}
@@ -275,6 +367,7 @@ export function SimulatorScreen({
                 { key: 'AUTO', label: 'Auto' },
                 { key: 'HS', label: 'Home (HS)' },
                 { key: 'OS', label: 'Other (OS)' },
+                { key: 'AI', label: 'All India' },
               ] as const
             ).map((q) => (
               <TouchableOpacity
@@ -296,25 +389,51 @@ export function SimulatorScreen({
           </View>
         </View>
 
+        {/* Search & Chance Filter */}
         <View style={styles.resultsHead}>
+          <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Ionicons name="search" size={16} color={colors.textSubtle} />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              onFocus={handleInputFocus}
+              placeholder="Search college or branch..."
+              placeholderTextColor={colors.textSubtle}
+              style={{ flex: 1, color: colors.text, fontSize: 13, paddingVertical: 0 }}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity onPress={() => setSearch('')}>
+                <Ionicons name="close-circle" size={16} color={colors.textSubtle} />
+              </TouchableOpacity>
+            )}
+          </View>
+
           <Text style={[styles.sectionHeading, { color: colors.text }]}>
             Colleges ({data?.totalMatches ?? 0})
           </Text>
+
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            {(['ALL', 'Safe', 'Moderate', 'Ambitious'] as const).map((cf) => (
+            {(
+              [
+                { key: 'ALL', label: `All (${data?.totalMatches ?? 0})` },
+                { key: 'Safe', label: `Safe (${data?.summary?.safeCount ?? 0})` },
+                { key: 'Moderate', label: `Moderate (${data?.summary?.moderateCount ?? 0})` },
+                { key: 'Ambitious', label: `Dream (${data?.summary?.ambitiousCount ?? 0})` },
+              ] as const
+            ).map((cf) => (
               <TouchableOpacity
-                key={cf}
-                onPress={() => setChanceFilter(cf)}
+                key={cf.key}
+                onPress={() => setChanceFilter(cf.key)}
                 style={[
                   styles.smallChip,
                   {
-                    backgroundColor: chanceFilter === cf ? colors.primary : colors.card,
-                    borderColor: chanceFilter === cf ? colors.primary : colors.border,
+                    backgroundColor: chanceFilter === cf.key ? colors.primary : colors.card,
+                    borderColor: chanceFilter === cf.key ? colors.primary : colors.border,
                   },
                 ]}
               >
-                <Text style={{ fontSize: 11, fontWeight: '700', color: chanceFilter === cf ? '#FFFFFF' : colors.textMuted }}>
-                  {cf === 'Ambitious' ? 'Dream' : cf}
+                <Text style={{ fontSize: 11, fontWeight: '700', color: chanceFilter === cf.key ? '#FFFFFF' : colors.textMuted }}>
+                  {cf.label}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -322,12 +441,31 @@ export function SimulatorScreen({
         </View>
 
         {loading ? (
-          <ActivityIndicator color={colors.primary} style={{ marginVertical: 18 }} />
+          <ActivityIndicator color={colors.primary} style={{ marginVertical: 20 }} />
+        ) : fetchError ? (
+          <TouchableOpacity
+            onPress={fetchPredictions}
+            style={[styles.predCard, { backgroundColor: colors.card, borderColor: colors.rose, alignItems: 'center', padding: 16 }]}
+          >
+            <Text style={{ color: colors.rose, fontSize: 12.5, fontWeight: '700' }}>
+              {fetchError} — Tap to retry
+            </Text>
+          </TouchableOpacity>
         ) : !data || data.results.length === 0 ? (
-          <View style={[styles.predCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={{ color: colors.textMuted, fontSize: 12.5 }}>
+          <View style={[styles.predCard, { backgroundColor: colors.card, borderColor: colors.border, alignItems: 'center', padding: 16 }]}>
+            <Text style={{ color: colors.textMuted, fontSize: 12.5, textAlign: 'center' }}>
               No matches for these filters. Try Auto quota or adjusting Rank/Category.
             </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setQuotaFilter('AUTO');
+                setChanceFilter('ALL');
+                setSearch('');
+              }}
+              style={[styles.resetBtn, { backgroundColor: colors.primary }]}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>Reset Filters</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <>
@@ -412,7 +550,7 @@ export function SimulatorScreen({
                 Ask College Info Agent
               </Text>
               <Text style={{ color: 'rgba(255,255,255,0.88)', fontSize: 11.5 }}>
-                Get branch & choice-filling guidance for your rank
+                Get branch &amp; choice-filling guidance for your rank
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
@@ -500,13 +638,15 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   smallChip: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 11, paddingVertical: 6.5 },
   statePickerBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 11 },
-  resultsHead: { marginTop: 18, marginBottom: 10, gap: 8 },
-  sectionHeading: { fontSize: 17, fontWeight: '900', marginBottom: 6 },
-  predCard: { borderWidth: 1, borderRadius: 16, padding: 13, marginBottom: 10 },
+  resultsHead: { marginTop: 18, marginBottom: 10, gap: 10 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
+  sectionHeading: { fontSize: 17, fontWeight: '900' },
+  predCard: { borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 10 },
   predTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   predBoard: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
   chanceBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   predTarget: { fontSize: 14, fontWeight: '800', marginTop: 5 },
+  resetBtn: { marginTop: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
   pageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, marginTop: 4, borderTopWidth: 1 },
   pageBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 7 },
   agentBanner: { borderRadius: 18, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 12 },

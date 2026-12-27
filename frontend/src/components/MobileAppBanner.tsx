@@ -16,7 +16,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 
-const DIRECT_APK_URL = 'https://collegeinfo.dpdns.org/college-info.apk?v=1.0.2';
+const DIRECT_APK_URL = 'https://collegeinfo.dpdns.org/college-info.apk?v=1.0.3';
 
 const APP_HIGHLIGHTS = [
   {
@@ -69,7 +69,7 @@ export function MobileAppBanner() {
           <div className="lg:col-span-7">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm dark:border-cyan-400/30 dark:bg-white/10 dark:text-cyan-300">
               <Smartphone className="h-3.5 w-3.5" />
-              Official College Info Android App • v1.0.2 (40.7 MB)
+              Official College Info Android App • v1.0.3 (40.7 MB)
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 Free Download
               </span>
@@ -117,8 +117,8 @@ export function MobileAppBanner() {
               <motion.a
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                href="/college-info.apk?v=1.0.2"
-                download="college-info-v1.0.2.apk"
+                href="/college-info.apk?v=1.0.3"
+                download="college-info-v1.0.3.apk"
                 className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 px-6 py-4 text-sm font-extrabold text-white shadow-xl shadow-blue-600/25 transition hover:brightness-110"
               >
                 <Download className="h-5 w-5" />

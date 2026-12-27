@@ -4,7 +4,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), var(--font-jakarta), sans-serif;
+  --font-display: var(--font-outfit), var(--font-jakarta), sans-serif;
 }
 
 @keyframes marquee-left {
@@ -36,6 +36,18 @@
 .marquee-track:hover .animate-marquee-left,
 .marquee-track:hover .animate-marquee-right {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
+}
+
+button,
+a {
+  cursor: pointer;
 }
 
 @layer utilities {
