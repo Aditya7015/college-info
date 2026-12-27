@@ -365,9 +365,9 @@ export class PredictorService implements OnModuleInit {
       case 'AKTU':
         return 1;
       case 'MPDTE':
-        return 2;
-      case 'JAC_DELHI':
         return 3;
+      case 'JAC_DELHI':
+        return 1;
       case 'JAC_CHD':
         return 3;
       case 'IPU':
