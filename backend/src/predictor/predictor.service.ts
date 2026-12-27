@@ -119,10 +119,12 @@ export class PredictorService implements OnModuleInit {
     if (this.seeding) return;
     this.seeding = true;
     try {
-      const [josaaCount, csabCount, aktuCount] = await Promise.all([
+      const [josaaCount, csabCount, aktuGnCount] = await Promise.all([
         this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
         this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
-        this.prisma.josaaCutoff.count({ where: { counseling: 'AKTU' } }),
+        this.prisma.josaaCutoff.count({
+          where: { counseling: 'AKTU', gender: 'Gender-Neutral' },
+        }),
       ]);
 
       if (josaaCount === 0) {
@@ -131,7 +133,8 @@ export class PredictorService implements OnModuleInit {
       if (csabCount === 0) {
         await this.seedCsab();
       }
-      if (aktuCount === 0) {
+      if (aktuGnCount === 0) {
+        await this.prisma.josaaCutoff.deleteMany({ where: { counseling: 'AKTU' } });
         await this.seedAktu();
       }
     } finally {
@@ -333,7 +336,7 @@ export class PredictorService implements OnModuleInit {
     const page = Math.max(1, query.page ?? 1);
     const pageSize = Math.min(50, Math.max(5, query.pageSize ?? query.limit ?? 12));
 
-    const defaultRound = counseling === 'CSAB' ? 2 : counseling === 'AKTU' ? 4 : 5;
+    const defaultRound = counseling === 'CSAB' ? 2 : counseling === 'AKTU' ? 1 : 5;
     const round = query.round && query.round >= 1 && query.round <= 5 ? query.round : defaultRound;
 
     const minClosing = Math.max(1, Math.floor(rank * 0.5));

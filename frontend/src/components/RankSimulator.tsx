@@ -136,7 +136,7 @@ export function RankSimulator() {
 
   const handleCounselingChange = (next: 'JOSAA' | 'CSAB' | 'AKTU' | 'ALL') => {
     setCounseling(next);
-    setRound(next === 'CSAB' ? 2 : next === 'AKTU' ? 4 : 5);
+    setRound(next === 'CSAB' ? 2 : next === 'AKTU' ? 1 : 5);
   };
 
   return (
