@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   ScrollView,
@@ -14,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { apiFetch, Enrollment, Lead } from '../lib/api';
+import { apiFetch, Course, Enrollment, Lead } from '../lib/api';
 import { useTheme } from '../lib/theme';
 import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
@@ -41,6 +42,10 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
   const [tab, setTab] = useState<'overview' | 'leads' | 'create'>('overview');
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [orderFilter, setOrderFilter] = useState<'ALL' | 'VERIFIED' | 'NOT_ENROLLED'>('ALL');
+  const [counselingFilter, setCounselingFilter] = useState<string>('ALL');
+  const [orderQuery, setOrderQuery] = useState('');
 
   // New Course fields
   const [newTitle, setNewTitle] = useState('');
@@ -56,12 +61,14 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
     setLoading(true);
     setDataError('');
     try {
-      const [enr, lds] = await Promise.all([
+      const [enr, lds, crs] = await Promise.all([
         apiFetch<Enrollment[]>('/enrollments', { token: authToken, timeoutMs: 35000 }),
         apiFetch<Lead[]>('/leads', { token: authToken, timeoutMs: 35000 }),
+        apiFetch<Course[]>('/courses', { timeoutMs: 35000 }).catch(() => [] as Course[]),
       ]);
       setEnrollments(enr);
       setLeads(lds);
+      setCourses(crs);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to load dashboard';
       if (/401|unauthorized|invalid token|jwt/i.test(msg)) {
@@ -161,9 +168,72 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
   };
 
   const verifiedCount = enrollments.filter((e) => e.paymentStatus === 'VERIFIED').length;
+  const notEnrolledCount = enrollments.length - verifiedCount;
   const revenueInr = enrollments
     .filter((e) => e.paymentStatus === 'VERIFIED')
     .reduce((sum, e) => sum + e.amountPaidInr, 0);
+
+  const counselingFilterOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of courses) {
+      map.set(c.id, c.platform?.shortTag ? `${c.platform.shortTag} • ${c.title}` : c.title);
+    }
+    for (const en of enrollments) {
+      if (en.course?.id && !map.has(en.course.id)) {
+        map.set(
+          en.course.id,
+          en.course.platform?.shortTag ? `${en.course.platform.shortTag} • ${en.course.title}` : en.course.title,
+        );
+      }
+    }
+    return Array.from(map.entries()).map(([id, label]) => ({ id, label }));
+  }, [courses, enrollments]);
+
+  const filteredEnrollments = useMemo(() => {
+    const q = orderQuery.trim().toLowerCase();
+    return enrollments.filter((en) => {
+      if (orderFilter === 'VERIFIED' && en.paymentStatus !== 'VERIFIED') return false;
+      if (orderFilter === 'NOT_ENROLLED' && en.paymentStatus === 'VERIFIED') return false;
+      if (counselingFilter !== 'ALL' && en.courseId !== counselingFilter) return false;
+      if (!q) return true;
+      const hay = [
+        en.studentName,
+        en.phone,
+        en.email,
+        en.examRank ?? '',
+        en.category,
+        en.utrNumber ?? '',
+        en.course?.title ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [enrollments, orderFilter, counselingFilter, orderQuery]);
+
+  const handleMarkPaid = async (enId: string, status: 'VERIFIED' | 'REJECTED') => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      await apiFetch(`/enrollments/${enId}/status`, {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({ paymentStatus: status }),
+      });
+      await loadAdminData(token);
+    } catch (err) {
+      Alert.alert('Update Failed', err instanceof Error ? err.message : 'Unable to update status');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openWhatsApp = (phoneRaw: string, msg: string) => {
+    const digits = phoneRaw.replace(/\D/g, '');
+    const waPhone = digits.length === 10 ? `91${digits}` : digits;
+    if (!waPhone) return;
+    Linking.openURL(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`).catch(() => {});
+  };
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -342,38 +412,219 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                       </Text>
                     </View>
                     <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                      <Text style={{ color: colors.textSubtle, fontSize: 11.5 }}>Paid Enrollments</Text>
-                      <Text style={{ color: colors.primary, fontSize: 22, fontWeight: '900', marginTop: 4 }}>
-                        {verifiedCount} / {enrollments.length}
+                      <Text style={{ color: colors.textSubtle, fontSize: 11.5 }}>Paid vs Quit</Text>
+                      <Text style={{ color: colors.primary, fontSize: 20, fontWeight: '900', marginTop: 4 }}>
+                        {verifiedCount} Paid • {notEnrolledCount} Quit
                       </Text>
                     </View>
                   </View>
 
-                  <Text style={[styles.subTitle, { color: colors.text }]}>Recent Enrollments</Text>
-                  {enrollments.map((en) => (
-                    <View
-                      key={en.id}
-                      style={[styles.rowCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  <TextInput
+                    value={orderQuery}
+                    onChangeText={setOrderQuery}
+                    onFocus={handleInputFocus}
+                    placeholder="Search candidate name, phone, email, rank..."
+                    placeholderTextColor={colors.textSubtle}
+                    style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
+                  />
+
+                  {/* Enrollment Status Filter: All / Enrolled / Quit Checkout */}
+                  <View style={styles.filterRow}>
+                    {(
+                      [
+                        { key: 'ALL', label: `All (${enrollments.length})` },
+                        { key: 'VERIFIED', label: `Enrolled (${verifiedCount})` },
+                        { key: 'NOT_ENROLLED', label: `Quit / Unpaid (${notEnrolledCount})` },
+                      ] as const
+                    ).map((f) => {
+                      const active = orderFilter === f.key;
+                      return (
+                        <TouchableOpacity
+                          key={f.key}
+                          onPress={() => setOrderFilter(f.key)}
+                          style={[
+                            styles.filterChip,
+                            {
+                              backgroundColor: active ? colors.primary : colors.card,
+                              borderColor: active ? colors.primary : colors.border,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              color: active ? '#FFFFFF' : colors.textMuted,
+                              fontSize: 11.5,
+                              fontWeight: '800',
+                            }}
+                          >
+                            {f.label}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  {/* Counseling Service Filter */}
+                  {counselingFilterOptions.length > 0 && (
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.counselingChipRow}
                     >
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Text style={{ color: colors.text, fontWeight: '800', fontSize: 14 }}>
-                          {en.studentName}
-                        </Text>
+                      <TouchableOpacity
+                        onPress={() => setCounselingFilter('ALL')}
+                        style={[
+                          styles.boardChip,
+                          {
+                            backgroundColor: counselingFilter === 'ALL' ? colors.primarySoft : colors.card,
+                            borderColor: counselingFilter === 'ALL' ? colors.primary : colors.border,
+                          },
+                        ]}
+                      >
                         <Text
                           style={{
-                            color: en.paymentStatus === 'VERIFIED' ? colors.emerald : colors.amber,
-                            fontWeight: '800',
+                            color: counselingFilter === 'ALL' ? colors.primary : colors.textMuted,
                             fontSize: 11.5,
+                            fontWeight: '800',
                           }}
                         >
-                          {en.paymentStatus} • ₹{en.amountPaidInr}
+                          All Services
                         </Text>
-                      </View>
-                      <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
-                        {en.course?.title ?? en.courseId} • {en.phone}
+                      </TouchableOpacity>
+                      {counselingFilterOptions.map((opt) => {
+                        const active = counselingFilter === opt.id;
+                        return (
+                          <TouchableOpacity
+                            key={opt.id}
+                            onPress={() => setCounselingFilter(opt.id)}
+                            style={[
+                              styles.boardChip,
+                              {
+                                backgroundColor: active ? colors.primarySoft : colors.card,
+                                borderColor: active ? colors.primary : colors.border,
+                              },
+                            ]}
+                          >
+                            <Text
+                              numberOfLines={1}
+                              style={{
+                                color: active ? colors.primary : colors.textMuted,
+                                fontSize: 11.5,
+                                fontWeight: '700',
+                                maxWidth: 180,
+                              }}
+                            >
+                              {opt.label}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  )}
+
+                  <Text style={[styles.subTitle, { color: colors.text }]}>
+                    Candidates ({filteredEnrollments.length})
+                  </Text>
+                  {filteredEnrollments.length === 0 ? (
+                    <View style={[styles.rowCard, { backgroundColor: colors.card, borderColor: colors.border, alignItems: 'center', padding: 20 }]}>
+                      <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+                        No candidates match this filter.
                       </Text>
                     </View>
-                  ))}
+                  ) : (
+                    filteredEnrollments.map((en) => {
+                      const isPaid = en.paymentStatus === 'VERIFIED';
+                      const statusColor = isPaid
+                        ? colors.emerald
+                        : en.paymentStatus === 'REJECTED'
+                        ? colors.rose
+                        : colors.amber;
+                      const statusLabel = isPaid
+                        ? 'ENROLLED • PAID'
+                        : en.paymentStatus === 'REJECTED'
+                        ? 'FAILED / REJECTED'
+                        : 'QUIT / NOT PAID';
+                      const dateLabel = en.createdAt
+                        ? new Date(en.createdAt).toLocaleString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : '';
+
+                      return (
+                        <View
+                          key={en.id}
+                          style={[styles.rowCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+                        >
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <Text style={{ color: colors.text, fontWeight: '900', fontSize: 14.5, flex: 1 }}>
+                              {en.studentName}
+                            </Text>
+                            <View style={{ backgroundColor: isPaid ? colors.emeraldSoft : en.paymentStatus === 'REJECTED' ? colors.roseSoft : colors.amberSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
+                              <Text style={{ color: statusColor, fontWeight: '800', fontSize: 10 }}>
+                                {statusLabel} • ₹{en.amountPaidInr}
+                              </Text>
+                            </View>
+                          </View>
+
+                          <Text style={{ color: colors.primary, fontSize: 12.5, fontWeight: '700', marginTop: 4 }}>
+                            {en.course?.platform?.shortTag ? `[${en.course.platform.shortTag}] ` : ''}
+                            {en.course?.title ?? en.courseId}
+                          </Text>
+
+                          <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 4 }}>
+                            Phone: {en.phone} • Rank: {en.examRank || 'N/A'} • {en.category}
+                          </Text>
+                          <Text style={{ color: colors.textSubtle, fontSize: 11.5, marginTop: 2 }}>
+                            Email: {en.email}{dateLabel ? ` • ${dateLabel}` : ''}
+                          </Text>
+                          <Text style={{ color: colors.textSubtle, fontSize: 11, marginTop: 2 }}>
+                            Ref: {en.utrNumber || 'Exited before completing payment'}
+                          </Text>
+
+                          <View style={styles.actionRow}>
+                            <TouchableOpacity
+                              onPress={() =>
+                                openWhatsApp(
+                                  en.phone,
+                                  `Hi ${en.studentName}, this is College Info regarding your ${en.course?.title ?? 'counseling'} request.`,
+                                )
+                              }
+                              style={[styles.actionBtn, { backgroundColor: '#10B981' }]}
+                            >
+                              <Ionicons name="logo-whatsapp" size={13} color="#FFFFFF" />
+                              <Text style={styles.actionBtnTextLight}>WhatsApp</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => Linking.openURL(`tel:${en.phone}`).catch(() => {})}
+                              style={[styles.actionBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border, borderWidth: 1 }]}
+                            >
+                              <Ionicons name="call" size={13} color={colors.text} />
+                              <Text style={{ color: colors.text, fontSize: 11.5, fontWeight: '700' }}>Call</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => Linking.openURL(`mailto:${en.email}`).catch(() => {})}
+                              style={[styles.actionBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border, borderWidth: 1 }]}
+                            >
+                              <Ionicons name="mail" size={13} color={colors.text} />
+                              <Text style={{ color: colors.text, fontSize: 11.5, fontWeight: '700' }}>Email</Text>
+                            </TouchableOpacity>
+                            {!isPaid && (
+                              <TouchableOpacity
+                                onPress={() => handleMarkPaid(en.id, 'VERIFIED')}
+                                style={[styles.actionBtn, { backgroundColor: colors.primarySoft }]}
+                              >
+                                <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
+                                <Text style={{ color: colors.primary, fontSize: 11.5, fontWeight: '800' }}>Mark Paid</Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        </View>
+                      );
+                    })
+                  )}
                 </>
               )}
 
@@ -394,6 +645,27 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                     <Text style={{ color: colors.textMuted, fontSize: 12.5, marginTop: 4 }}>
                       {ld.targetCounseling} • Rank: {ld.examRank || 'N/A'}
                     </Text>
+                    <View style={styles.actionRow}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          openWhatsApp(
+                            ld.phone,
+                            `Hi ${ld.name}, this is College Info following up on your ${ld.targetCounseling} callback request.`,
+                          )
+                        }
+                        style={[styles.actionBtn, { backgroundColor: '#10B981' }]}
+                      >
+                        <Ionicons name="logo-whatsapp" size={13} color="#FFFFFF" />
+                        <Text style={styles.actionBtnTextLight}>WhatsApp</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => Linking.openURL(`tel:${ld.phone}`).catch(() => {})}
+                        style={[styles.actionBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border, borderWidth: 1 }]}
+                      >
+                        <Ionicons name="call" size={13} color={colors.text} />
+                        <Text style={{ color: colors.text, fontSize: 11.5, fontWeight: '700' }}>Call</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 ))}
 
@@ -588,5 +860,46 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 13,
     marginBottom: 10,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 10,
+  },
+  filterChip: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 11,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  counselingChipRow: {
+    gap: 8,
+    paddingBottom: 14,
+  },
+  boardChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6.5,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 10,
+  },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6.5,
+    borderRadius: 9,
+  },
+  actionBtnTextLight: {
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontWeight: '800',
   },
 });

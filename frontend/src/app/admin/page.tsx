@@ -26,8 +26,11 @@ import {
   IndianRupee,
   Layers,
   LogOut,
+  Mail,
+  MessageCircle,
   Moon,
   Pencil,
+  Phone,
   Plus,
   RefreshCw,
   Search,
@@ -84,7 +87,9 @@ export default function AdminPage() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
   // Order & Lead Filters
-  const [orderFilter, setOrderFilter] = useState<'ALL' | 'VERIFIED' | 'PENDING' | 'REJECTED'>('ALL');
+  const [orderFilter, setOrderFilter] = useState<'ALL' | 'VERIFIED' | 'NOT_ENROLLED' | 'PENDING' | 'REJECTED'>('ALL');
+  const [orderCounselingFilter, setOrderCounselingFilter] = useState<string>('ALL');
+  const [orderQuery, setOrderQuery] = useState<string>('');
   const [leadFilter, setLeadFilter] = useState<'ALL' | 'NEW' | 'CONTACTED' | 'CONVERTED'>('ALL');
 
   const [sPlatform, setSPlatform] = useState<'INSTAGRAM' | 'LINKEDIN' | 'YOUTUBE'>('INSTAGRAM');
@@ -349,10 +354,60 @@ export default function AdminPage() {
     });
   }, [courses, courseQuery, courseFilter]);
 
+  const orderCounselingOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of courses) {
+      map.set(c.id, c.title);
+    }
+    for (const en of enrollments) {
+      if (en.course?.id && en.course?.title) {
+        map.set(en.course.id, en.course.title);
+      }
+    }
+    return Array.from(map.entries()).map(([id, title]) => ({ id, title }));
+  }, [courses, enrollments]);
+
+  const notEnrolledCount = useMemo(
+    () => enrollments.filter((e) => e.paymentStatus !== 'VERIFIED').length,
+    [enrollments],
+  );
+
   const filteredOrders = useMemo(() => {
-    if (orderFilter === 'ALL') return enrollments;
-    return enrollments.filter((e) => e.paymentStatus === orderFilter);
-  }, [enrollments, orderFilter]);
+    const q = orderQuery.trim().toLowerCase();
+    return enrollments.filter((e) => {
+      if (orderFilter === 'VERIFIED' && e.paymentStatus !== 'VERIFIED') return false;
+      if (orderFilter === 'NOT_ENROLLED' && e.paymentStatus === 'VERIFIED') return false;
+      if (orderFilter === 'PENDING' && e.paymentStatus !== 'PENDING') return false;
+      if (orderFilter === 'REJECTED' && e.paymentStatus !== 'REJECTED') return false;
+
+      if (orderCounselingFilter !== 'ALL') {
+        if (orderCounselingFilter.startsWith('platform:')) {
+          const pid = orderCounselingFilter.replace('platform:', '');
+          const coursePid =
+            e.course?.platformId ??
+            courses.find((c) => c.id === e.courseId)?.platformId ??
+            null;
+          if (coursePid !== pid) return false;
+        } else if (e.courseId !== orderCounselingFilter) {
+          return false;
+        }
+      }
+
+      if (!q) return true;
+      const haystack = [
+        e.studentName,
+        e.phone,
+        e.email,
+        e.examRank ?? '',
+        e.category,
+        e.utrNumber ?? '',
+        e.course?.title ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [enrollments, courses, orderFilter, orderCounselingFilter, orderQuery]);
 
   const filteredLeads = useMemo(() => {
     if (leadFilter === 'ALL') return leads;
@@ -1185,72 +1240,195 @@ export default function AdminPage() {
           {activeTab === 'enrollments' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                  Orders & Payment Verification ({filteredOrders.length})
-                </h2>
-                <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
-                  {(['ALL', 'VERIFIED', 'PENDING', 'REJECTED'] as const).map((f) => (
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                    Candidate Enrollments & Checkout Funnel ({filteredOrders.length})
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Track paid candidates and checkout drop-offs, filter by counseling plan, and reach out via WhatsApp, Call, or Email.
+                  </p>
+                </div>
+                <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
+                  {(
+                    [
+                      { key: 'ALL', label: `All (${enrollments.length})` },
+                      { key: 'VERIFIED', label: `Enrolled • Paid (${enrollments.length - notEnrolledCount})` },
+                      { key: 'NOT_ENROLLED', label: `Not Paid / Quit (${notEnrolledCount})` },
+                      { key: 'PENDING', label: `Pending (${pendingCount})` },
+                      { key: 'REJECTED', label: 'Rejected' },
+                    ] as const
+                  ).map((f) => (
                     <button
-                      key={f}
-                      onClick={() => setOrderFilter(f)}
+                      key={f.key}
+                      onClick={() => setOrderFilter(f.key)}
                       className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-                        orderFilter === f
+                        orderFilter === f.key
                           ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
                           : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {f}
+                      {f.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {filteredOrders.map((en) => (
-                <div
-                  key={en.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">
-                      {en.studentName}{' '}
-                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                        ({en.phone} • Rank: {en.examRank || 'N/A'})
-                      </span>
-                    </p>
-                    <p className="text-xs text-blue-600 dark:text-cyan-300">
-                      {en.course?.title} — ₹{en.amountPaidInr} • Ref/UTR:{' '}
-                      <strong className="text-slate-900 dark:text-white">
-                        {en.utrNumber || 'Razorpay / Pending'}
-                      </strong>
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                        en.paymentStatus === 'VERIFIED'
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                          : en.paymentStatus === 'REJECTED'
-                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      }`}
-                    >
-                      {en.paymentStatus}
-                    </span>
-                    <button
-                      onClick={() => handleEnrollmentStatus(en.id, 'VERIFIED')}
-                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Verify
-                    </button>
-                    <button
-                      onClick={() => handleEnrollmentStatus(en.id, 'REJECTED')}
-                      className="inline-flex items-center gap-1 rounded-xl bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-500/25 dark:text-rose-300"
-                    >
-                      <XCircle className="h-3.5 w-3.5" /> Reject
-                    </button>
-                  </div>
+              {/* Search + Counseling Service Filter */}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative min-w-[240px] flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    value={orderQuery}
+                    onChange={(e) => setOrderQuery(e.target.value)}
+                    placeholder="Search candidate name, phone, email, JEE rank, or UTR..."
+                    className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#0B1221] dark:text-white dark:focus:border-cyan-400"
+                  />
                 </div>
-              ))}
+                <select
+                  value={orderCounselingFilter}
+                  onChange={(e) => setOrderCounselingFilter(e.target.value)}
+                  className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#0B1221] dark:text-white dark:focus:border-cyan-400"
+                >
+                  <option value="ALL">All Counseling Services ({enrollments.length})</option>
+                  {platforms.length > 0 && (
+                    <optgroup label="By Counseling Board">
+                      {platforms.map((p) => (
+                        <option key={p.id} value={`platform:${p.id}`}>
+                          Board: {p.shortTag} — {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="By Counseling Pass / Course">
+                    {orderCounselingOptions.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+
+              {filteredOrders.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs font-medium text-slate-500 dark:border-white/15 dark:bg-[#0B1221] dark:text-slate-400">
+                  No candidate enrollments match the selected filters.
+                </div>
+              ) : (
+                filteredOrders.map((en) => {
+                  const cleanDigits = en.phone.replace(/\D/g, '');
+                  const waPhone = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
+                  const waText = encodeURIComponent(
+                    `Hi ${en.studentName}, this is the College Info team regarding your ${en.course?.title ?? 'Counseling'} enrollment.`,
+                  );
+                  const createdLabel = en.createdAt
+                    ? new Date(en.createdAt).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : '';
+
+                  return (
+                    <div
+                      key={en.id}
+                      className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221] lg:flex-row lg:items-center"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-display text-base font-extrabold text-slate-900 dark:text-white">
+                            {en.studentName}
+                          </p>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                              en.paymentStatus === 'VERIFIED'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : en.paymentStatus === 'REJECTED'
+                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            }`}
+                          >
+                            {en.paymentStatus === 'VERIFIED'
+                              ? 'ENROLLED • PAID'
+                              : en.paymentStatus === 'REJECTED'
+                              ? 'FAILED / REJECTED'
+                              : 'NOT PAID / QUIT CHECKOUT'}
+                          </span>
+                          {en.course?.platform?.shortTag && (
+                            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-cyan-300">
+                              {en.course.platform.shortTag}
+                            </span>
+                          )}
+                          {createdLabel && (
+                            <span className="text-[11px] text-slate-400">
+                              • {createdLabel}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs font-semibold text-blue-600 dark:text-cyan-300">
+                          {en.course?.title ?? 'Counseling Plan'} — ₹{en.amountPaidInr} • Ref/ID:{' '}
+                          <strong className="text-slate-900 dark:text-white">
+                            {en.utrNumber || 'Not paid / Exited modal'}
+                          </strong>
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                          <span>
+                            Phone / WhatsApp: <strong>{en.phone}</strong>
+                          </span>
+                          <span>
+                            Email: <strong>{en.email}</strong>
+                          </span>
+                          <span>
+                            JEE Rank: <strong>{en.examRank || 'Not provided'}</strong>
+                          </span>
+                          <span>
+                            Category: <strong>{en.category}</strong>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {waPhone && (
+                          <a
+                            href={`https://wa.me/${waPhone}?text=${waText}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                          </a>
+                        )}
+                        <a
+                          href={`tel:${en.phone}`}
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+                        >
+                          <Phone className="h-3.5 w-3.5" /> Call
+                        </a>
+                        <a
+                          href={`mailto:${en.email}`}
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Email
+                        </a>
+                        <button
+                          onClick={() => handleEnrollmentStatus(en.id, 'VERIFIED')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Verify
+                        </button>
+                        <button
+                          onClick={() => handleEnrollmentStatus(en.id, 'REJECTED')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-500/25 dark:text-rose-300"
+                        >
+                          <XCircle className="h-3.5 w-3.5" /> Reject
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           )}
 

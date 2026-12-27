@@ -338,7 +338,7 @@ export class EnrollmentsService {
   findAllAdmin() {
     return this.prisma.enrollment.findMany({
       orderBy: { createdAt: 'desc' },
-      include: { course: true },
+      include: { course: { include: { platform: true } } },
     });
   }
 
