@@ -11,6 +11,8 @@ export type CounselingBoard =
   | 'JAC_DELHI'
   | 'JAC_CHD'
   | 'IPU'
+  | 'WBJEE'
+  | 'REAP'
   | 'ALL';
 
 export interface PredictorQuery {
@@ -137,6 +139,8 @@ export class PredictorService implements OnModuleInit {
         jacDelhiCount,
         jacChdCount,
         ipuCount,
+        wbjeeCount,
+        reapCount,
       ] = await Promise.all([
         this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
         this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
@@ -147,6 +151,8 @@ export class PredictorService implements OnModuleInit {
         this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_DELHI' } }),
         this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_CHD' } }),
         this.prisma.josaaCutoff.count({ where: { counseling: 'IPU' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'WBJEE' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'REAP' } }),
       ]);
 
       if (josaaCount === 0) await this.seedJosaa();
@@ -166,6 +172,12 @@ export class PredictorService implements OnModuleInit {
       }
       if (ipuCount === 0) {
         await this.seedLocalCsv('IPU', 'IPU', 'Delhi', 'ipu-cutoffs.csv', 2024);
+      }
+      if (wbjeeCount === 0) {
+        await this.seedLocalCsv('WBJEE', 'WBJEE', 'West Bengal', 'wbjee-cutoffs.csv', 2025);
+      }
+      if (reapCount === 0) {
+        await this.seedLocalCsv('REAP', 'REAP', 'Rajasthan', 'reap-cutoffs.csv', 2024);
       }
     } finally {
       this.seeding = false;
@@ -342,7 +354,7 @@ export class PredictorService implements OnModuleInit {
   }
 
   async getStats() {
-    const [josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu] = await Promise.all([
+    const [josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu, wbjee, reap] = await Promise.all([
       this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'AKTU' } }),
@@ -350,10 +362,12 @@ export class PredictorService implements OnModuleInit {
       this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_DELHI' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_CHD' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'IPU' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'WBJEE' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'REAP' } }),
     ]);
     return {
-      totalRows: josaa + csab + aktu + mpdte + jac_delhi + jac_chd + ipu,
-      boards: { josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu },
+      totalRows: josaa + csab + aktu + mpdte + jac_delhi + jac_chd + ipu + wbjee + reap,
+      boards: { josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu, wbjee, reap },
       seeding: this.seeding,
     };
   }
@@ -372,6 +386,10 @@ export class PredictorService implements OnModuleInit {
         return 3;
       case 'IPU':
         return 2;
+      case 'WBJEE':
+        return 2;
+      case 'REAP':
+        return 3;
       default:
         return 5;
     }
@@ -437,6 +455,8 @@ export class PredictorService implements OnModuleInit {
     const isMp = homeState === 'Madhya Pradesh' || homeState === 'MP';
     const isDelhi = homeState === 'Delhi';
     const isChd = homeState === 'Chandigarh';
+    const isWb = homeState === 'West Bengal' || homeState === 'WB';
+    const isRaj = homeState === 'Rajasthan';
     const hsKeywords = STATE_INSTITUTE_KEYWORDS[homeState] ?? [];
 
     const quotaMatched = rows.filter((row) => {
@@ -446,6 +466,12 @@ export class PredictorService implements OnModuleInit {
       }
       if (row.counseling === 'MPDTE') {
         return isMp ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+      }
+      if (row.counseling === 'WBJEE') {
+        return isWb ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+      }
+      if (row.counseling === 'REAP') {
+        return isRaj ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'OS' || row.quota === 'AI';
       }
       if (row.counseling === 'JAC_DELHI' || row.counseling === 'IPU') {
         return isDelhi ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'OS' || row.quota === 'AI';

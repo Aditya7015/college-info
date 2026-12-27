@@ -18,6 +18,8 @@ type CounselingBoard =
   | 'JAC_DELHI'
   | 'JAC_CHD'
   | 'IPU'
+  | 'WBJEE'
+  | 'REAP'
   | 'ALL';
 
 interface CutoffMatch {
@@ -52,6 +54,8 @@ const COUNSELING_BOARDS: Array<{ key: CounselingBoard; label: string; rounds: nu
   { key: 'JAC_DELHI', label: 'JAC Delhi', rounds: [1] },
   { key: 'JAC_CHD', label: 'JAC Chandigarh', rounds: [3, 2, 1] },
   { key: 'IPU', label: 'IPU', rounds: [2, 1] },
+  { key: 'WBJEE', label: 'WBJEE', rounds: [2, 1] },
+  { key: 'REAP', label: 'Rajasthan (REAP)', rounds: [3, 2, 1] },
   { key: 'ALL', label: 'All Boards', rounds: [1] },
 ];
 
@@ -168,7 +172,7 @@ export function RankSimulator() {
             <div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-blue-600 dark:text-cyan-400">
                 <Calculator className="h-3.5 w-3.5" />
-                7 Counseling Boards • Live Cutoff Engine
+                9 Counseling Boards • Live Cutoff Engine
               </span>
               <h2 className="font-display mt-0.5 text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
                 College & Branch Rank Predictor
@@ -239,7 +243,7 @@ export function RankSimulator() {
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              1. Your Rank
+              1. {counseling === 'WBJEE' ? 'WBJEE GMR Rank' : 'Your JEE / State Rank'}
             </label>
             <input
               type="number"
@@ -366,7 +370,18 @@ export function RankSimulator() {
           </div>
         ) : !data || data.results.length === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-slate-300 p-7 text-center text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">
-            No matches for this combination. Try switching Quota to Auto or adjusting Rank/Category.
+            <p>No matches for this combination. Try switching Quota to Auto or adjusting Rank/Category.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuotaFilter('AUTO');
+                setChanceFilter('ALL');
+                setSearch('');
+              }}
+              className="mt-3 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white dark:bg-cyan-500 dark:text-slate-950"
+            >
+              Reset Filters
+            </button>
           </div>
         ) : (
           <>

@@ -35,7 +35,9 @@ type CounselingBoard =
   | 'MPDTE'
   | 'JAC_DELHI'
   | 'JAC_CHD'
-  | 'IPU';
+  | 'IPU'
+  | 'WBJEE'
+  | 'REAP';
 
 interface CutoffMatch {
   id: string;
@@ -64,6 +66,8 @@ const BOARDS: Array<{ key: CounselingBoard; label: string }> = [
   { key: 'JAC_DELHI', label: 'JAC Delhi' },
   { key: 'JAC_CHD', label: 'JAC Chd' },
   { key: 'IPU', label: 'IPU' },
+  { key: 'WBJEE', label: 'WBJEE' },
+  { key: 'REAP', label: 'REAP (Raj)' },
 ];
 
 const CATEGORIES = ['OPEN', 'OBC-NCL', 'EWS', 'SC', 'ST'];
@@ -171,7 +175,7 @@ export function SimulatorScreen({
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.eyebrow, { color: colors.primary }]}>
-          7 COUNSELING BOARDS • LIVE CUTOFFS
+          9 COUNSELING BOARDS • LIVE CUTOFFS
         </Text>
         <Text style={[styles.heading, { color: colors.text }]}>
           College Rank Predictor
@@ -217,7 +221,9 @@ export function SimulatorScreen({
             ))}
           </ScrollView>
 
-          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>Your Rank</Text>
+          <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>
+            {counseling === 'WBJEE' ? 'WBJEE GMR Rank' : 'Your Rank'}
+          </Text>
           <TextInput
             value={rank}
             onChangeText={setRank}

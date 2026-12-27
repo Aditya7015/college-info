@@ -1,0 +1,556 @@
+round,institute,program,quota,category,gender,orank,crank
+1,"MBM University, Jodhpur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,22880,44000
+1,"MBM University, Jodhpur",Computer Science and Engineering,HS,EWS,Gender-Neutral,26540,51040
+1,"MBM University, Jodhpur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,30201,58080
+1,"MBM University, Jodhpur",Computer Science and Engineering,HS,SC,Gender-Neutral,57200,110000
+1,"MBM University, Jodhpur",Computer Science and Engineering,HS,ST,Gender-Neutral,70928,136400
+1,"MBM University, Jodhpur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,15808,30400
+1,"MBM University, Jodhpur",Computer Science and Engineering,OS,EWS,Gender-Neutral,18337,35264
+1,"MBM University, Jodhpur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,20866,40128
+1,"MBM University, Jodhpur",Computer Science and Engineering,OS,SC,Gender-Neutral,39520,76000
+1,"MBM University, Jodhpur",Computer Science and Engineering,OS,ST,Gender-Neutral,49004,94240
+1,"MBM University, Jodhpur",Information Technology,HS,OPEN,Gender-Neutral,29952,57600
+1,"MBM University, Jodhpur",Information Technology,HS,EWS,Gender-Neutral,34744,66816
+1,"MBM University, Jodhpur",Information Technology,HS,OBC-NCL,Gender-Neutral,39536,76032
+1,"MBM University, Jodhpur",Information Technology,HS,SC,Gender-Neutral,74880,144000
+1,"MBM University, Jodhpur",Information Technology,HS,ST,Gender-Neutral,92851,178560
+1,"MBM University, Jodhpur",Information Technology,OS,OPEN,Gender-Neutral,20384,39200
+1,"MBM University, Jodhpur",Information Technology,OS,EWS,Gender-Neutral,23645,45472
+1,"MBM University, Jodhpur",Information Technology,OS,OBC-NCL,Gender-Neutral,26906,51744
+1,"MBM University, Jodhpur",Information Technology,OS,SC,Gender-Neutral,50960,98000
+1,"MBM University, Jodhpur",Information Technology,OS,ST,Gender-Neutral,63190,121520
+1,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,38272,73600
+1,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,44395,85376
+1,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,50519,97152
+1,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,95680,184000
+1,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,118643,228160
+1,"MBM University, Jodhpur",Electrical Engineering,HS,OPEN,Gender-Neutral,52000,100000
+1,"MBM University, Jodhpur",Electrical Engineering,HS,EWS,Gender-Neutral,60320,116000
+1,"MBM University, Jodhpur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,68640,132000
+1,"MBM University, Jodhpur",Electrical Engineering,HS,SC,Gender-Neutral,130000,250000
+1,"MBM University, Jodhpur",Electrical Engineering,HS,ST,Gender-Neutral,161200,310000
+1,"MBM University, Jodhpur",Mechanical Engineering,HS,OPEN,Gender-Neutral,61568,118400
+1,"MBM University, Jodhpur",Mechanical Engineering,HS,EWS,Gender-Neutral,71418,137344
+1,"MBM University, Jodhpur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,81269,156288
+1,"MBM University, Jodhpur",Mechanical Engineering,HS,SC,Gender-Neutral,153920,296000
+1,"MBM University, Jodhpur",Mechanical Engineering,HS,ST,Gender-Neutral,190860,367040
+1,"MBM University, Jodhpur",Civil Engineering,HS,OPEN,Gender-Neutral,76960,148000
+1,"MBM University, Jodhpur",Civil Engineering,HS,EWS,Gender-Neutral,89273,171680
+1,"MBM University, Jodhpur",Civil Engineering,HS,OBC-NCL,Gender-Neutral,101587,195360
+1,"MBM University, Jodhpur",Civil Engineering,HS,SC,Gender-Neutral,192400,370000
+1,"MBM University, Jodhpur",Civil Engineering,HS,ST,Gender-Neutral,238576,458800
+1,"MBM University, Jodhpur",Mining Engineering,HS,OPEN,Gender-Neutral,97760,188000
+1,"MBM University, Jodhpur",Mining Engineering,HS,EWS,Gender-Neutral,113401,218080
+1,"MBM University, Jodhpur",Mining Engineering,HS,OBC-NCL,Gender-Neutral,129043,248160
+1,"MBM University, Jodhpur",Mining Engineering,HS,SC,Gender-Neutral,244400,470000
+1,"MBM University, Jodhpur",Mining Engineering,HS,ST,Gender-Neutral,303056,582800
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OPEN,Gender-Neutral,32448,62400
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,EWS,Gender-Neutral,37639,72384
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,42831,82368
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,SC,Gender-Neutral,81120,156000
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,ST,Gender-Neutral,100588,193440
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OPEN,Gender-Neutral,22464,43200
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,EWS,Gender-Neutral,26058,50112
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,29652,57024
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,SC,Gender-Neutral,56160,108000
+1,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,ST,Gender-Neutral,69638,133920
+1,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OPEN,Gender-Neutral,39936,76800
+1,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,EWS,Gender-Neutral,46325,89088
+1,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OBC-NCL,Gender-Neutral,52715,101376
+1,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,SC,Gender-Neutral,99840,192000
+1,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,ST,Gender-Neutral,123801,238080
+1,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,50752,97600
+1,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,58872,113216
+1,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,66992,128832
+1,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,SC,Gender-Neutral,126880,244000
+1,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,ST,Gender-Neutral,157331,302560
+1,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OPEN,Gender-Neutral,68640,132000
+1,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,EWS,Gender-Neutral,79622,153120
+1,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,90604,174240
+1,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,SC,Gender-Neutral,171600,330000
+1,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,ST,Gender-Neutral,212784,409200
+1,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OPEN,Gender-Neutral,81120,156000
+1,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,EWS,Gender-Neutral,94099,180960
+1,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,107078,205920
+1,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,SC,Gender-Neutral,202800,390000
+1,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,ST,Gender-Neutral,251472,483600
+1,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OPEN,Gender-Neutral,99840,192000
+1,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,EWS,Gender-Neutral,115814,222720
+1,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OBC-NCL,Gender-Neutral,131788,253440
+1,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,SC,Gender-Neutral,249600,480000
+1,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,ST,Gender-Neutral,309504,595200
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,40768,78400
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,47290,90944
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,53813,103488
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,101920,196000
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,126380,243040
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,28288,54400
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,EWS,Gender-Neutral,32814,63104
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,37340,71808
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,SC,Gender-Neutral,70720,136000
+1,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,ST,Gender-Neutral,87692,168640
+1,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OPEN,Gender-Neutral,49088,94400
+1,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,EWS,Gender-Neutral,56942,109504
+1,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OBC-NCL,Gender-Neutral,64796,124608
+1,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,SC,Gender-Neutral,122720,236000
+1,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,ST,Gender-Neutral,152172,292640
+1,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,64480,124000
+1,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,74796,143840
+1,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,85113,163680
+1,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,161200,310000
+1,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,199888,384400
+1,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OPEN,Gender-Neutral,87360,168000
+1,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,EWS,Gender-Neutral,101337,194880
+1,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,115315,221760
+1,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,SC,Gender-Neutral,218400,420000
+1,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,ST,Gender-Neutral,270816,520800
+1,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OPEN,Gender-Neutral,108160,208000
+1,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,EWS,Gender-Neutral,125465,241280
+1,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,142771,274560
+1,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,SC,Gender-Neutral,270400,520000
+1,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,ST,Gender-Neutral,335296,644800
+1,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OPEN,Gender-Neutral,68640,132000
+1,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,EWS,Gender-Neutral,79622,153120
+1,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,90604,174240
+1,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,SC,Gender-Neutral,171600,330000
+1,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,ST,Gender-Neutral,212784,409200
+1,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OPEN,Gender-Neutral,120640,232000
+1,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,EWS,Gender-Neutral,139942,269120
+1,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,159244,306240
+1,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,SC,Gender-Neutral,301600,580000
+1,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,ST,Gender-Neutral,373984,719200
+1,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OPEN,Gender-Neutral,63232,121600
+1,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,EWS,Gender-Neutral,73349,141056
+1,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,83466,160512
+1,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,SC,Gender-Neutral,158080,304000
+1,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,ST,Gender-Neutral,196019,376960
+1,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,106080,204000
+1,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,123052,236640
+1,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,140025,269280
+1,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,SC,Gender-Neutral,265200,510000
+1,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,ST,Gender-Neutral,328848,632400
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,60320,116000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,69971,134560
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,79622,153120
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,150800,290000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,186992,359600
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,53248,102400
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,61767,118784
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,70287,135168
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,133120,256000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,165068,317440
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OPEN,Gender-Neutral,74048,142400
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,EWS,Gender-Neutral,85895,165184
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OBC-NCL,Gender-Neutral,97743,187968
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,SC,Gender-Neutral,185120,356000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,ST,Gender-Neutral,229548,441440
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,82368,158400
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,EWS,Gender-Neutral,95546,183744
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,108725,209088
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,SC,Gender-Neutral,205920,396000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,ST,Gender-Neutral,255340,491040
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,118560,228000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,137529,264480
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,156499,300960
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,296400,570000
+1,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,367536,706800
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,67392,129600
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,78174,150336
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,88957,171072
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,168480,324000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,208915,401760
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,59072,113600
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,68523,131776
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,77975,149952
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,147680,284000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,183123,352160
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,89440,172000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,EWS,Gender-Neutral,103750,199520
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,118060,227040
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,SC,Gender-Neutral,223600,430000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,ST,Gender-Neutral,277264,533200
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OPEN,Gender-Neutral,81120,156000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,EWS,Gender-Neutral,94099,180960
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OBC-NCL,Gender-Neutral,107078,205920
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,SC,Gender-Neutral,202800,390000
+1,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,ST,Gender-Neutral,251472,483600
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,101920,196000
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,118227,227360
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,134534,258720
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,254800,490000
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,315952,607600
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,91520,176000
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,106163,204160
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,120806,232320
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,228800,440000
+1,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,283712,545600
+2,"MBM University, Jodhpur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,26312,50600
+2,"MBM University, Jodhpur",Computer Science and Engineering,HS,EWS,Gender-Neutral,30521,58695
+2,"MBM University, Jodhpur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,34731,66792
+2,"MBM University, Jodhpur",Computer Science and Engineering,HS,SC,Gender-Neutral,65780,126500
+2,"MBM University, Jodhpur",Computer Science and Engineering,HS,ST,Gender-Neutral,81567,156860
+2,"MBM University, Jodhpur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,18179,34960
+2,"MBM University, Jodhpur",Computer Science and Engineering,OS,EWS,Gender-Neutral,21087,40553
+2,"MBM University, Jodhpur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,23996,46147
+2,"MBM University, Jodhpur",Computer Science and Engineering,OS,SC,Gender-Neutral,45448,87400
+2,"MBM University, Jodhpur",Computer Science and Engineering,OS,ST,Gender-Neutral,56355,108376
+2,"MBM University, Jodhpur",Information Technology,HS,OPEN,Gender-Neutral,34444,66240
+2,"MBM University, Jodhpur",Information Technology,HS,EWS,Gender-Neutral,39955,76838
+2,"MBM University, Jodhpur",Information Technology,HS,OBC-NCL,Gender-Neutral,45466,87436
+2,"MBM University, Jodhpur",Information Technology,HS,SC,Gender-Neutral,86112,165600
+2,"MBM University, Jodhpur",Information Technology,HS,ST,Gender-Neutral,106778,205344
+2,"MBM University, Jodhpur",Information Technology,OS,OPEN,Gender-Neutral,23441,45080
+2,"MBM University, Jodhpur",Information Technology,OS,EWS,Gender-Neutral,27191,52292
+2,"MBM University, Jodhpur",Information Technology,OS,OBC-NCL,Gender-Neutral,30942,59505
+2,"MBM University, Jodhpur",Information Technology,OS,SC,Gender-Neutral,58604,112700
+2,"MBM University, Jodhpur",Information Technology,OS,ST,Gender-Neutral,72668,139748
+2,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,44012,84640
+2,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,51054,98182
+2,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,58096,111724
+2,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,110032,211600
+2,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,136439,262384
+2,"MBM University, Jodhpur",Electrical Engineering,HS,OPEN,Gender-Neutral,59800,115000
+2,"MBM University, Jodhpur",Electrical Engineering,HS,EWS,Gender-Neutral,69368,133400
+2,"MBM University, Jodhpur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,78936,151800
+2,"MBM University, Jodhpur",Electrical Engineering,HS,SC,Gender-Neutral,149500,287500
+2,"MBM University, Jodhpur",Electrical Engineering,HS,ST,Gender-Neutral,185380,356500
+2,"MBM University, Jodhpur",Mechanical Engineering,HS,OPEN,Gender-Neutral,70803,136160
+2,"MBM University, Jodhpur",Mechanical Engineering,HS,EWS,Gender-Neutral,82131,157945
+2,"MBM University, Jodhpur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,93460,179731
+2,"MBM University, Jodhpur",Mechanical Engineering,HS,SC,Gender-Neutral,177008,340400
+2,"MBM University, Jodhpur",Mechanical Engineering,HS,ST,Gender-Neutral,219489,422096
+2,"MBM University, Jodhpur",Civil Engineering,HS,OPEN,Gender-Neutral,88504,170200
+2,"MBM University, Jodhpur",Civil Engineering,HS,EWS,Gender-Neutral,102664,197431
+2,"MBM University, Jodhpur",Civil Engineering,HS,OBC-NCL,Gender-Neutral,116825,224664
+2,"MBM University, Jodhpur",Civil Engineering,HS,SC,Gender-Neutral,221260,425500
+2,"MBM University, Jodhpur",Civil Engineering,HS,ST,Gender-Neutral,274362,527620
+2,"MBM University, Jodhpur",Mining Engineering,HS,OPEN,Gender-Neutral,112424,216200
+2,"MBM University, Jodhpur",Mining Engineering,HS,EWS,Gender-Neutral,130411,250792
+2,"MBM University, Jodhpur",Mining Engineering,HS,OBC-NCL,Gender-Neutral,148399,285384
+2,"MBM University, Jodhpur",Mining Engineering,HS,SC,Gender-Neutral,281060,540500
+2,"MBM University, Jodhpur",Mining Engineering,HS,ST,Gender-Neutral,348514,670220
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OPEN,Gender-Neutral,37315,71760
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,EWS,Gender-Neutral,43285,83241
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,49255,94723
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,SC,Gender-Neutral,93288,179400
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,ST,Gender-Neutral,115677,222456
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OPEN,Gender-Neutral,25833,49680
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,EWS,Gender-Neutral,29966,57628
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,34100,65577
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,SC,Gender-Neutral,64584,124200
+2,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,ST,Gender-Neutral,80084,154008
+2,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OPEN,Gender-Neutral,45926,88320
+2,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,EWS,Gender-Neutral,53274,102451
+2,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OBC-NCL,Gender-Neutral,60622,116582
+2,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,SC,Gender-Neutral,114816,220800
+2,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,ST,Gender-Neutral,142371,273792
+2,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,58364,112240
+2,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,67702,130198
+2,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,77041,148156
+2,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,SC,Gender-Neutral,145912,280600
+2,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,ST,Gender-Neutral,180930,347944
+2,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OPEN,Gender-Neutral,78936,151800
+2,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,EWS,Gender-Neutral,91565,176088
+2,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,104195,200376
+2,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,SC,Gender-Neutral,197340,379500
+2,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,ST,Gender-Neutral,244701,470580
+2,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OPEN,Gender-Neutral,93288,179400
+2,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,EWS,Gender-Neutral,108213,208103
+2,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,123140,236808
+2,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,SC,Gender-Neutral,233220,448500
+2,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,ST,Gender-Neutral,289192,556140
+2,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OPEN,Gender-Neutral,114816,220800
+2,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,EWS,Gender-Neutral,133186,256128
+2,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OBC-NCL,Gender-Neutral,151557,291456
+2,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,SC,Gender-Neutral,287040,552000
+2,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,ST,Gender-Neutral,355929,684480
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,46883,90160
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,54384,104585
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,61885,119011
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,117208,225400
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,145337,279496
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,32531,62560
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,EWS,Gender-Neutral,37735,72569
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,42941,82579
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,SC,Gender-Neutral,81328,156400
+2,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,ST,Gender-Neutral,100846,193936
+2,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OPEN,Gender-Neutral,56451,108560
+2,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,EWS,Gender-Neutral,65483,125929
+2,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OBC-NCL,Gender-Neutral,74515,143299
+2,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,SC,Gender-Neutral,141128,271400
+2,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,ST,Gender-Neutral,174998,336536
+2,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,74152,142600
+2,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,86016,165416
+2,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,97880,188232
+2,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,185380,356500
+2,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,229871,442060
+2,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OPEN,Gender-Neutral,100464,193200
+2,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,EWS,Gender-Neutral,116537,224111
+2,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,132612,255024
+2,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,SC,Gender-Neutral,251160,483000
+2,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,ST,Gender-Neutral,311438,598920
+2,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OPEN,Gender-Neutral,124384,239200
+2,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,EWS,Gender-Neutral,144285,277472
+2,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,164186,315744
+2,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,SC,Gender-Neutral,310960,598000
+2,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,ST,Gender-Neutral,385590,741520
+2,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OPEN,Gender-Neutral,78936,151800
+2,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,EWS,Gender-Neutral,91565,176088
+2,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,104195,200376
+2,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,SC,Gender-Neutral,197340,379500
+2,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,ST,Gender-Neutral,244701,470580
+2,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OPEN,Gender-Neutral,138736,266800
+2,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,EWS,Gender-Neutral,160933,309488
+2,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,183131,352176
+2,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,SC,Gender-Neutral,346840,667000
+2,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,ST,Gender-Neutral,430081,827080
+2,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OPEN,Gender-Neutral,72716,139840
+2,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,EWS,Gender-Neutral,84351,162214
+2,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,95985,184588
+2,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,SC,Gender-Neutral,181792,349600
+2,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,ST,Gender-Neutral,225422,433504
+2,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,121992,234600
+2,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,141510,272136
+2,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,161029,309672
+2,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,SC,Gender-Neutral,304980,586500
+2,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,ST,Gender-Neutral,378175,727260
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,69368,133400
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,80466,154744
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,91565,176088
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,173420,333500
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,215040,413540
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,61235,117760
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,71032,136601
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,80830,155443
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,153088,294400
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,189829,365056
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OPEN,Gender-Neutral,85155,163760
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,EWS,Gender-Neutral,98779,189961
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OBC-NCL,Gender-Neutral,112404,216163
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,SC,Gender-Neutral,212888,409400
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,ST,Gender-Neutral,263981,507656
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,94723,182160
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,EWS,Gender-Neutral,109878,211305
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,125034,240451
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,SC,Gender-Neutral,236808,455400
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,ST,Gender-Neutral,293641,564696
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,136344,262200
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,158159,304152
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,179974,346104
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,340860,655500
+2,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,422666,812820
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,77500,149040
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,89900,172886
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,102300,196732
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,193752,372600
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,240252,462024
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,67932,130640
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,78801,151542
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,89670,172444
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,169832,326600
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,210591,404984
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,102856,197800
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,EWS,Gender-Neutral,119312,229447
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,135769,261096
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,SC,Gender-Neutral,257140,494500
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,ST,Gender-Neutral,318853,613180
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OPEN,Gender-Neutral,93288,179400
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,EWS,Gender-Neutral,108213,208103
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OBC-NCL,Gender-Neutral,123140,236808
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,SC,Gender-Neutral,233220,448500
+2,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,ST,Gender-Neutral,289192,556140
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,117208,225400
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,135961,261464
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,154714,297528
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,293020,563500
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,363344,698740
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,105248,202400
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,122087,234783
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,138927,267168
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,263120,506000
+2,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,326268,627440
+3,"MBM University, Jodhpur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,28600,55000
+3,"MBM University, Jodhpur",Computer Science and Engineering,HS,EWS,Gender-Neutral,33175,63799
+3,"MBM University, Jodhpur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,37752,72600
+3,"MBM University, Jodhpur",Computer Science and Engineering,HS,SC,Gender-Neutral,71500,137500
+3,"MBM University, Jodhpur",Computer Science and Engineering,HS,ST,Gender-Neutral,88660,170500
+3,"MBM University, Jodhpur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,19760,38000
+3,"MBM University, Jodhpur",Computer Science and Engineering,OS,EWS,Gender-Neutral,22921,44080
+3,"MBM University, Jodhpur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,26083,50160
+3,"MBM University, Jodhpur",Computer Science and Engineering,OS,SC,Gender-Neutral,49400,95000
+3,"MBM University, Jodhpur",Computer Science and Engineering,OS,ST,Gender-Neutral,61256,117800
+3,"MBM University, Jodhpur",Information Technology,HS,OPEN,Gender-Neutral,37440,72000
+3,"MBM University, Jodhpur",Information Technology,HS,EWS,Gender-Neutral,43430,83520
+3,"MBM University, Jodhpur",Information Technology,HS,OBC-NCL,Gender-Neutral,49420,95040
+3,"MBM University, Jodhpur",Information Technology,HS,SC,Gender-Neutral,93600,180000
+3,"MBM University, Jodhpur",Information Technology,HS,ST,Gender-Neutral,116064,223200
+3,"MBM University, Jodhpur",Information Technology,OS,OPEN,Gender-Neutral,25480,49000
+3,"MBM University, Jodhpur",Information Technology,OS,EWS,Gender-Neutral,29556,56839
+3,"MBM University, Jodhpur",Information Technology,OS,OBC-NCL,Gender-Neutral,33633,64680
+3,"MBM University, Jodhpur",Information Technology,OS,SC,Gender-Neutral,63700,122500
+3,"MBM University, Jodhpur",Information Technology,OS,ST,Gender-Neutral,78988,151900
+3,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,47840,92000
+3,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,55493,106719
+3,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,63148,121440
+3,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,119600,230000
+3,"MBM University, Jodhpur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,148304,285200
+3,"MBM University, Jodhpur",Electrical Engineering,HS,OPEN,Gender-Neutral,65000,125000
+3,"MBM University, Jodhpur",Electrical Engineering,HS,EWS,Gender-Neutral,75400,145000
+3,"MBM University, Jodhpur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,85800,165000
+3,"MBM University, Jodhpur",Electrical Engineering,HS,SC,Gender-Neutral,162500,312500
+3,"MBM University, Jodhpur",Electrical Engineering,HS,ST,Gender-Neutral,201500,387500
+3,"MBM University, Jodhpur",Mechanical Engineering,HS,OPEN,Gender-Neutral,76960,148000
+3,"MBM University, Jodhpur",Mechanical Engineering,HS,EWS,Gender-Neutral,89273,171680
+3,"MBM University, Jodhpur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,101587,195360
+3,"MBM University, Jodhpur",Mechanical Engineering,HS,SC,Gender-Neutral,192400,370000
+3,"MBM University, Jodhpur",Mechanical Engineering,HS,ST,Gender-Neutral,238576,458800
+3,"MBM University, Jodhpur",Civil Engineering,HS,OPEN,Gender-Neutral,96200,185000
+3,"MBM University, Jodhpur",Civil Engineering,HS,EWS,Gender-Neutral,111591,214599
+3,"MBM University, Jodhpur",Civil Engineering,HS,OBC-NCL,Gender-Neutral,126984,244200
+3,"MBM University, Jodhpur",Civil Engineering,HS,SC,Gender-Neutral,240500,462500
+3,"MBM University, Jodhpur",Civil Engineering,HS,ST,Gender-Neutral,298220,573500
+3,"MBM University, Jodhpur",Mining Engineering,HS,OPEN,Gender-Neutral,122200,235000
+3,"MBM University, Jodhpur",Mining Engineering,HS,EWS,Gender-Neutral,141752,272600
+3,"MBM University, Jodhpur",Mining Engineering,HS,OBC-NCL,Gender-Neutral,161304,310200
+3,"MBM University, Jodhpur",Mining Engineering,HS,SC,Gender-Neutral,305500,587500
+3,"MBM University, Jodhpur",Mining Engineering,HS,ST,Gender-Neutral,378820,728500
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OPEN,Gender-Neutral,40560,78000
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,EWS,Gender-Neutral,47049,90480
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,53539,102960
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,SC,Gender-Neutral,101400,195000
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,HS,ST,Gender-Neutral,125736,241800
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OPEN,Gender-Neutral,28080,54000
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,EWS,Gender-Neutral,32572,62639
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,37065,71280
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,SC,Gender-Neutral,70200,135000
+3,"Rajasthan Technical University (RTU), Kota",Computer Science and Engineering,OS,ST,Gender-Neutral,87048,167400
+3,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OPEN,Gender-Neutral,49920,96000
+3,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,EWS,Gender-Neutral,57906,111359
+3,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,OBC-NCL,Gender-Neutral,65894,126720
+3,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,SC,Gender-Neutral,124800,240000
+3,"Rajasthan Technical University (RTU), Kota",Information Technology,HS,ST,Gender-Neutral,154752,297600
+3,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,63440,122000
+3,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,73590,141520
+3,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,83740,161040
+3,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,SC,Gender-Neutral,158600,305000
+3,"Rajasthan Technical University (RTU), Kota",Electronics and Communication Engineering,HS,ST,Gender-Neutral,196664,378200
+3,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OPEN,Gender-Neutral,85800,165000
+3,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,EWS,Gender-Neutral,99528,191400
+3,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,113256,217800
+3,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,SC,Gender-Neutral,214500,412500
+3,"Rajasthan Technical University (RTU), Kota",Electrical Engineering,HS,ST,Gender-Neutral,265980,511500
+3,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OPEN,Gender-Neutral,101400,195000
+3,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,EWS,Gender-Neutral,117623,226199
+3,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,133848,257400
+3,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,SC,Gender-Neutral,253500,487500
+3,"Rajasthan Technical University (RTU), Kota",Mechanical Engineering,HS,ST,Gender-Neutral,314340,604500
+3,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OPEN,Gender-Neutral,124800,240000
+3,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,EWS,Gender-Neutral,144768,278400
+3,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,OBC-NCL,Gender-Neutral,164736,316800
+3,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,SC,Gender-Neutral,312000,600000
+3,"Rajasthan Technical University (RTU), Kota",Civil Engineering,HS,ST,Gender-Neutral,386880,744000
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,50960,98000
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,59113,113679
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,67267,129360
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,127400,245000
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,157976,303800
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OPEN,Gender-Neutral,35360,68000
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,EWS,Gender-Neutral,41017,78880
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,46675,89760
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,SC,Gender-Neutral,88400,170000
+3,"College of Technology and Engineering (CTAE), Udaipur",Computer Science and Engineering,OS,ST,Gender-Neutral,109616,210800
+3,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OPEN,Gender-Neutral,61360,118000
+3,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,EWS,Gender-Neutral,71177,136880
+3,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,OBC-NCL,Gender-Neutral,80995,155760
+3,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,SC,Gender-Neutral,153400,295000
+3,"College of Technology and Engineering (CTAE), Udaipur",AI & Data Science,HS,ST,Gender-Neutral,190216,365800
+3,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,80600,155000
+3,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,93496,179800
+3,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,106392,204600
+3,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,201500,387500
+3,"College of Technology and Engineering (CTAE), Udaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,249860,480500
+3,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OPEN,Gender-Neutral,109200,210000
+3,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,EWS,Gender-Neutral,126671,243599
+3,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,144144,277200
+3,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,SC,Gender-Neutral,273000,525000
+3,"College of Technology and Engineering (CTAE), Udaipur",Electrical Engineering,HS,ST,Gender-Neutral,338520,651000
+3,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OPEN,Gender-Neutral,135200,260000
+3,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,EWS,Gender-Neutral,156832,301600
+3,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,178464,343200
+3,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,SC,Gender-Neutral,338000,650000
+3,"College of Technology and Engineering (CTAE), Udaipur",Mechanical Engineering,HS,ST,Gender-Neutral,419120,806000
+3,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OPEN,Gender-Neutral,85800,165000
+3,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,EWS,Gender-Neutral,99528,191400
+3,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,113256,217800
+3,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,SC,Gender-Neutral,214500,412500
+3,"Engineering College Bikaner (ECB), Bikaner",Computer Science and Engineering,HS,ST,Gender-Neutral,265980,511500
+3,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OPEN,Gender-Neutral,150800,290000
+3,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,EWS,Gender-Neutral,174928,336400
+3,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,OBC-NCL,Gender-Neutral,199056,382800
+3,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,SC,Gender-Neutral,377000,725000
+3,"Engineering College Bikaner (ECB), Bikaner",Electrical Engineering,HS,ST,Gender-Neutral,467480,899000
+3,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OPEN,Gender-Neutral,79040,152000
+3,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,EWS,Gender-Neutral,91686,176320
+3,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,104332,200640
+3,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,SC,Gender-Neutral,197600,380000
+3,"Government Engineering College, Ajmer (ECA)",Computer Science and Engineering,HS,ST,Gender-Neutral,245024,471200
+3,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,132600,255000
+3,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,153816,295800
+3,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,175032,336600
+3,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,SC,Gender-Neutral,331500,637500
+3,"Government Engineering College, Ajmer (ECA)",Electronics and Communication Engineering,HS,ST,Gender-Neutral,411060,790500
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,75400,145000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,87464,168200
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,99528,191400
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,188500,362500
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,233740,449500
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,66560,128000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,77209,148480
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,87859,168960
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,166400,320000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,206336,396800
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OPEN,Gender-Neutral,92560,178000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,EWS,Gender-Neutral,107369,206480
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,OBC-NCL,Gender-Neutral,122179,234960
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,SC,Gender-Neutral,231400,445000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",CSE (AI & ML),HS,ST,Gender-Neutral,286936,551800
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,102960,198000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,EWS,Gender-Neutral,119433,229679
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,135907,261360
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,SC,Gender-Neutral,257400,495000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Information Technology,HS,ST,Gender-Neutral,319176,613800
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,148200,285000
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,171912,330600
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,195624,376200
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,SC,Gender-Neutral,370500,712500
+3,"SKIT (Swami Keshvanand Institute of Technology), Jaipur",Electronics and Communication Engineering,HS,ST,Gender-Neutral,459420,883500
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,84240,162000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,97718,187920
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,111196,213840
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,210600,405000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,261144,502200
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,73840,142000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,85654,164720
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,97468,187440
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,184600,355000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,228904,440200
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OPEN,Gender-Neutral,111800,215000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,EWS,Gender-Neutral,129687,249399
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,OBC-NCL,Gender-Neutral,147576,283800
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,SC,Gender-Neutral,279500,537500
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",Information Technology,HS,ST,Gender-Neutral,346580,666500
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OPEN,Gender-Neutral,101400,195000
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,EWS,Gender-Neutral,117623,226199
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,OBC-NCL,Gender-Neutral,133848,257400
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,SC,Gender-Neutral,253500,487500
+3,"JECRC (Jaipur Engineering College and Research Centre), Jaipur",CSE (AI & Data Science),HS,ST,Gender-Neutral,314340,604500
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OPEN,Gender-Neutral,127400,245000
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,EWS,Gender-Neutral,147784,284200
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,168168,323400
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,SC,Gender-Neutral,318500,612500
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,HS,ST,Gender-Neutral,394940,759500
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,114400,220000
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,EWS,Gender-Neutral,132703,255199
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,151008,290400
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,SC,Gender-Neutral,286000,550000
+3,"Poornima College of Engineering (PCE), Jaipur",Computer Science and Engineering,AI,ST,Gender-Neutral,354640,682000
