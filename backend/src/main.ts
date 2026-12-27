@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import compression from 'compression';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module.js';
 import { rateLimitMiddleware } from './common/rate-limit.middleware.js';
@@ -39,11 +40,25 @@ async function bootstrap() {
   expressApp.disable('x-powered-by');
   expressApp.set('trust proxy', 1);
 
-  app.use((_req: Request, res: Response, next: NextFunction) => {
+  app.use(compression());
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+    // Edge/browser caching for public read-only catalog & predictor endpoints
+    if (
+      req.method === 'GET' &&
+      (req.path.startsWith('/api/predictor') ||
+        req.path === '/api/courses' ||
+        req.path === '/api/platforms' ||
+        req.path === '/api/settings')
+    ) {
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    }
+
     next();
   });
 
