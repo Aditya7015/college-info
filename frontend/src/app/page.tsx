@@ -134,7 +134,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                    Android App v1.0.2
+                    Android App v1.0.3
                   </span>
                   <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                     Download Mobile App

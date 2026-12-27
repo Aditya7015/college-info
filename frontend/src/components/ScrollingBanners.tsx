@@ -151,13 +151,13 @@ export function ScrollingBanners() {
           </div>
         </div>
 
-        {/* 3-Card Emerging Brand Spotlight Grid */}
+        {/* 3-Card Emerging Brand Spotlight Grid (Horizontal Swipe on Mobile) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="mb-8 grid gap-4 md:grid-cols-3"
+          className="no-scrollbar mb-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0"
         >
           {SPOTLIGHT_CARDS.map((card, i) => (
             <motion.div
@@ -167,6 +167,7 @@ export function ScrollingBanners() {
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: i * 0.08 }}
               whileHover={{ y: -4 }}
+              className="w-[82vw] max-w-[320px] shrink-0 snap-start md:w-auto md:max-w-none"
             >
               <Link
                 href={card.href}

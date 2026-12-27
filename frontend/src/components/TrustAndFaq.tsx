@@ -167,24 +167,28 @@ export function TrustAndFaq() {
 
       {/* Verified Student Outcomes + Interactive FAQ Accordion */}
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-6">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">
-            <Star className="h-4 w-4 fill-current" />
-            Student Outcomes
-          </span>
+        <div className="min-w-0 space-y-4 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-300">
+              <Star className="h-4 w-4 fill-current" />
+              Student Outcomes
+            </span>
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 lg:hidden">
+              Swipe left / right →
+            </span>
+          </div>
           <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Real Rank Upgrades From Our Community
           </h3>
 
-          <div className="space-y-3.5">
+          <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 lg:block lg:space-y-3.5 lg:overflow-visible lg:pb-0">
             {STORIES.map((story) => (
-              <motion.div
+              <div
                 key={story.name}
-                whileHover={{ y: -3 }}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition dark:border-white/10 dark:bg-[#0B1221]"
+                className="w-[84vw] max-w-[330px] shrink-0 snap-start rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0B1221] lg:w-auto lg:max-w-none"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-bold text-slate-900 dark:text-white">
                       {story.name}
                     </p>
@@ -192,7 +196,7 @@ export function TrustAndFaq() {
                       {story.outcome}
                     </p>
                   </div>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
                     {story.rank}
                   </span>
                 </div>
@@ -200,7 +204,7 @@ export function TrustAndFaq() {
                   <Quote className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                   <span>“{story.quote}”</span>
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

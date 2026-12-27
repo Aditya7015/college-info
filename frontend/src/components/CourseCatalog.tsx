@@ -109,7 +109,7 @@ export function CourseCatalog({
   );
 
   return (
-    <section id="courses" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <section id="courses" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       {/* Header + Guarantee Bar */}
       <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
@@ -222,7 +222,7 @@ export function CourseCatalog({
       ) : (
         <motion.div layout className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence>
-            {displayedCourses.map((course) => {
+            {displayedCourses.map((course, idx) => {
               let features: string[] = [];
               try {
                 features = JSON.parse(course.featuresJson);
@@ -239,13 +239,13 @@ export function CourseCatalog({
                 STYLE_IMAGES[course.thumbnailStyle] ??
                 STYLE_IMAGES.josaa;
               const isSaved = savedIds.includes(course.id);
+              const hideExtraOnMobile =
+                Boolean(showViewAllLink && maxItems) &&
+                filter === 'all' &&
+                !query.trim() &&
+                idx >= 3;
 
-              const displayedCourses = useMemo(
-    () => (maxItems ? filtered.slice(0, maxItems) : filtered),
-    [filtered, maxItems],
-  );
-
-  return (
+              return (
                 <motion.div
                   layout
                   key={course.id}
@@ -254,7 +254,9 @@ export function CourseCatalog({
                   exit={{ opacity: 0, scale: 0.96 }}
                   whileHover={{ y: -5 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                  className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition hover:shadow-2xl dark:bg-[#0B1221] ${
+                  className={`group relative ${
+                    hideExtraOnMobile ? 'hidden md:flex' : 'flex'
+                  } flex-col overflow-hidden rounded-3xl border bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition hover:shadow-2xl dark:bg-[#0B1221] ${
                     course.isFeatured
                       ? 'border-blue-500/50 ring-2 ring-blue-500/15 dark:border-cyan-400/50 dark:ring-cyan-400/20'
                       : 'border-slate-200/90 hover:border-blue-300 dark:border-white/10 dark:hover:border-white/25'
@@ -391,25 +393,25 @@ export function CourseCatalog({
         </motion.div>
       )}
 
-      {/* Prominent Bottom View All Plans Redirect CTA */}
+      {/* Prominent Bottom View All Courses Redirect CTA */}
       {showViewAllLink && (
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-3xl border border-blue-200/80 bg-gradient-to-r from-blue-50 via-white to-cyan-50 p-6 text-center shadow-sm dark:border-cyan-500/25 dark:from-[#0B1221] dark:via-[#0E172A] dark:to-[#09152B] sm:flex-row sm:text-left">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-3xl border border-blue-200/80 bg-gradient-to-r from-blue-50 via-white to-cyan-50 p-5 text-center shadow-sm dark:border-cyan-500/25 dark:from-[#0B1221] dark:via-[#0E172A] dark:to-[#09152B] sm:mt-10 sm:flex-row sm:p-6 sm:text-left">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-cyan-300">
-              Showing {displayedCourses.length} of {courses.length} Active Counseling Plans
+              {courses.length} Active Counseling Plans Available
             </p>
             <h3 className="font-display mt-1 text-lg font-bold text-slate-900 dark:text-white">
-              Need More State Boards, Combos & Upcoming Plans?
+              Explore All Courses, State Boards &amp; Combos
             </h3>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              Explore our complete counseling catalog page with full filters, bundle builder & newly launched programs.
+              Open the full courses catalog to compare JoSAA, CSAB, AKTU, JAC Delhi, IPU &amp; state plans.
             </p>
           </div>
           <Link
             href="/courses"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:scale-[1.02] hover:brightness-110"
+            className="group inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:scale-[1.02] hover:brightness-110 sm:w-auto"
           >
-            View All Counseling Plans
+            View All Courses ({courses.length})
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
