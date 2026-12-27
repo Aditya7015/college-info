@@ -3,8 +3,18 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
 
+export type CounselingBoard =
+  | 'JOSAA'
+  | 'CSAB'
+  | 'AKTU'
+  | 'MPDTE'
+  | 'JAC_DELHI'
+  | 'JAC_CHD'
+  | 'IPU'
+  | 'ALL';
+
 export interface PredictorQuery {
-  counseling?: 'JOSAA' | 'CSAB' | 'AKTU' | 'ALL';
+  counseling?: CounselingBoard;
   rank: number;
   examType?: 'JEE_MAIN' | 'JEE_ADV' | 'ALL';
   category?: string;
@@ -91,10 +101,10 @@ function inferCsabInstituteType(institute: string): string {
   return 'GFTI';
 }
 
-function resolveAktuCsvPath(): string | null {
+function resolveDataFile(filename: string): string | null {
   const candidates = [
-    path.resolve(process.cwd(), 'prisma/data/aktu-cutoffs.csv'),
-    path.resolve(process.cwd(), 'backend/prisma/data/aktu-cutoffs.csv'),
+    path.resolve(process.cwd(), 'prisma/data', filename),
+    path.resolve(process.cwd(), 'backend/prisma/data', filename),
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
@@ -119,23 +129,43 @@ export class PredictorService implements OnModuleInit {
     if (this.seeding) return;
     this.seeding = true;
     try {
-      const [josaaCount, csabCount, aktuGnCount] = await Promise.all([
+      const [
+        josaaCount,
+        csabCount,
+        aktuGnCount,
+        mpdteCount,
+        jacDelhiCount,
+        jacChdCount,
+        ipuCount,
+      ] = await Promise.all([
         this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
         this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
         this.prisma.josaaCutoff.count({
           where: { counseling: 'AKTU', gender: 'Gender-Neutral' },
         }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'MPDTE' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_DELHI' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_CHD' } }),
+        this.prisma.josaaCutoff.count({ where: { counseling: 'IPU' } }),
       ]);
 
-      if (josaaCount === 0) {
-        await this.seedJosaa();
-      }
-      if (csabCount === 0) {
-        await this.seedCsab();
-      }
+      if (josaaCount === 0) await this.seedJosaa();
+      if (csabCount === 0) await this.seedCsab();
       if (aktuGnCount === 0) {
         await this.prisma.josaaCutoff.deleteMany({ where: { counseling: 'AKTU' } });
-        await this.seedAktu();
+        await this.seedLocalCsv('AKTU', 'UPTAC', 'Uttar Pradesh', 'aktu-cutoffs.csv', 2024);
+      }
+      if (mpdteCount === 0) {
+        await this.seedLocalCsv('MPDTE', 'MPDTE', 'Madhya Pradesh', 'mpdte-cutoffs.csv', 2025);
+      }
+      if (jacDelhiCount === 0) {
+        await this.seedLocalCsv('JAC_DELHI', 'JAC-D', 'Delhi', 'jac-delhi-cutoffs.csv', 2026);
+      }
+      if (jacChdCount === 0) {
+        await this.seedLocalCsv('JAC_CHD', 'JAC-C', 'Chandigarh', 'jac-chandigarh-cutoffs.csv', 2024);
+      }
+      if (ipuCount === 0) {
+        await this.seedLocalCsv('IPU', 'IPU', 'Delhi', 'ipu-cutoffs.csv', 2024);
       }
     } finally {
       this.seeding = false;
@@ -219,7 +249,7 @@ export class PredictorService implements OnModuleInit {
       const cols = parseCsvLine(line);
       if (cols.length < 9) continue;
       const year = Number.parseInt(cols[0], 10);
-      if (year !== 2024) continue; // Keep single latest year for fast lean Neon storage
+      if (year !== 2024) continue;
       const round = Number.parseInt(cols[1], 10) || 1;
       const orank = Number.parseInt(cols[7].replace(/\D/g, ''), 10);
       const crank = Number.parseInt(cols[8].replace(/\D/g, ''), 10);
@@ -251,10 +281,16 @@ export class PredictorService implements OnModuleInit {
     this.logger.log(`Ingested CSAB 2024 Special Rounds: ${batch.length} rows`);
   }
 
-  private async seedAktu() {
-    const csvPath = resolveAktuCsvPath();
+  private async seedLocalCsv(
+    counseling: string,
+    instituteType: string,
+    homeState: string,
+    filename: string,
+    year: number,
+  ) {
+    const csvPath = resolveDataFile(filename);
     if (!csvPath) {
-      this.logger.warn('AKTU CSV not found on disk; skipping AKTU seed.');
+      this.logger.warn(`${filename} not found on disk; skipping ${counseling} seed.`);
       return;
     }
     const text = fs.readFileSync(csvPath, 'utf8');
@@ -284,12 +320,12 @@ export class PredictorService implements OnModuleInit {
       if (!Number.isFinite(orank) || !Number.isFinite(crank) || crank <= 0) continue;
 
       batch.push({
-        counseling: 'AKTU',
-        year: 2024,
+        counseling,
+        year,
         round,
         institute: cols[1],
-        instituteType: 'UPTAC',
-        homeState: 'Uttar Pradesh',
+        instituteType,
+        homeState,
         program: cols[2],
         quota: cols[3] || 'HS',
         seatType: cols[4] || 'OPEN',
@@ -302,29 +338,47 @@ export class PredictorService implements OnModuleInit {
     for (let i = 0; i < batch.length; i += 1000) {
       await this.prisma.josaaCutoff.createMany({ data: batch.slice(i, i + 1000) });
     }
-    this.logger.log(`Ingested AKTU / UPTAC Rounds 1-4: ${batch.length} rows`);
+    this.logger.log(`Ingested ${counseling}: ${batch.length} rows`);
   }
 
   async getStats() {
-    const [josaa, csab, aktu] = await Promise.all([
+    const [josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu] = await Promise.all([
       this.prisma.josaaCutoff.count({ where: { counseling: 'JOSAA' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'CSAB' } }),
       this.prisma.josaaCutoff.count({ where: { counseling: 'AKTU' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'MPDTE' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_DELHI' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'JAC_CHD' } }),
+      this.prisma.josaaCutoff.count({ where: { counseling: 'IPU' } }),
     ]);
     return {
-      year: 2024,
-      totalRows: josaa + csab + aktu,
-      boards: { josaa, csab, aktu },
+      totalRows: josaa + csab + aktu + mpdte + jac_delhi + jac_chd + ipu,
+      boards: { josaa, csab, aktu, mpdte, jac_delhi, jac_chd, ipu },
       seeding: this.seeding,
     };
   }
 
+  private getDefaultRound(counseling: CounselingBoard): number {
+    switch (counseling) {
+      case 'CSAB':
+        return 2;
+      case 'AKTU':
+        return 1;
+      case 'MPDTE':
+        return 2;
+      case 'JAC_DELHI':
+        return 3;
+      case 'JAC_CHD':
+        return 3;
+      case 'IPU':
+        return 2;
+      default:
+        return 5;
+    }
+  }
+
   async predict(query: PredictorQuery) {
-    const counseling = (query.counseling ?? 'JOSAA').toUpperCase() as
-      | 'JOSAA'
-      | 'CSAB'
-      | 'AKTU'
-      | 'ALL';
+    const counseling = (query.counseling ?? 'JOSAA').toUpperCase() as CounselingBoard;
     const rank = Math.max(1, Math.round(query.rank || 35000));
     const rawCat = (query.category ?? 'OPEN').toUpperCase();
     const seatType = rawCat === 'GENERAL' ? 'OPEN' : rawCat;
@@ -336,8 +390,10 @@ export class PredictorService implements OnModuleInit {
     const page = Math.max(1, query.page ?? 1);
     const pageSize = Math.min(50, Math.max(5, query.pageSize ?? query.limit ?? 12));
 
-    const defaultRound = counseling === 'CSAB' ? 2 : counseling === 'AKTU' ? 1 : 5;
-    const round = query.round && query.round >= 1 && query.round <= 5 ? query.round : defaultRound;
+    const round =
+      query.round && query.round >= 1 && query.round <= 5
+        ? query.round
+        : this.getDefaultRound(counseling);
 
     const minClosing = Math.max(1, Math.floor(rank * 0.5));
     const maxClosing = Math.ceil(rank * 1.45);
@@ -360,11 +416,7 @@ export class PredictorService implements OnModuleInit {
     if (query.instituteType && query.instituteType !== 'ALL') {
       where.instituteType = query.instituteType.toUpperCase();
     } else if (counseling === 'JOSAA') {
-      if (examType === 'JEE_ADV') {
-        where.instituteType = 'IIT';
-      } else if (examType === 'JEE_MAIN') {
-        where.instituteType = { in: ['NIT', 'IIIT', 'GFTI'] };
-      }
+      where.instituteType = examType === 'JEE_ADV' ? 'IIT' : { in: ['NIT', 'IIIT', 'GFTI'] };
     }
 
     if (query.search?.trim()) {
@@ -381,13 +433,25 @@ export class PredictorService implements OnModuleInit {
       take: 800,
     });
 
-    const isUpHome = homeState === 'Uttar Pradesh' || homeState === 'UP';
+    const isUp = homeState === 'Uttar Pradesh' || homeState === 'UP';
+    const isMp = homeState === 'Madhya Pradesh' || homeState === 'MP';
+    const isDelhi = homeState === 'Delhi';
+    const isChd = homeState === 'Chandigarh';
     const hsKeywords = STATE_INSTITUTE_KEYWORDS[homeState] ?? [];
 
     const quotaMatched = rows.filter((row) => {
       if (quotaFilter !== 'AUTO') return true;
       if (row.counseling === 'AKTU') {
-        return isUpHome ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+        return isUp ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+      }
+      if (row.counseling === 'MPDTE') {
+        return isMp ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'AI';
+      }
+      if (row.counseling === 'JAC_DELHI' || row.counseling === 'IPU') {
+        return isDelhi ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'OS' || row.quota === 'AI';
+      }
+      if (row.counseling === 'JAC_CHD') {
+        return isChd ? row.quota === 'HS' || row.quota === 'AI' : row.quota === 'OS' || row.quota === 'AI';
       }
       if (row.quota === 'AI') return true;
       const isHomeNit = hsKeywords.some((kw) =>
@@ -460,7 +524,6 @@ export class PredictorService implements OnModuleInit {
 
     return {
       counseling,
-      year: 2024,
       round,
       rank,
       seatType,

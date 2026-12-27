@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import type { CounselingBoard } from './predictor.service.js';
 import { PredictorService } from './predictor.service.js';
 
 @Controller('predictor')
@@ -12,7 +13,7 @@ export class PredictorController {
 
   @Get(['josaa', 'cutoffs'])
   predictCutoffs(
-    @Query('counseling') counseling?: 'JOSAA' | 'CSAB' | 'AKTU' | 'ALL',
+    @Query('counseling') counseling?: CounselingBoard,
     @Query('rank') rank?: string,
     @Query('examType') examType?: 'JEE_MAIN' | 'JEE_ADV' | 'ALL',
     @Query('category') category?: string,

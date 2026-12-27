@@ -1,0 +1,301 @@
+round,institute,program,quota,category,gender,orank,crank
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OPEN,Gender-Neutral,23751,40950
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,EWS,Gender-Neutral,28026,48321
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,32063,55282
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,SC,Gender-Neutral,61752,106470
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,ST,Gender-Neutral,80753,139230
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OPEN,Gender-Neutral,30220,52104
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,EWS,Gender-Neutral,35659,61482
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OBC-NCL,Gender-Neutral,40797,70340
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,SC,Gender-Neutral,78572,135470
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,ST,Gender-Neutral,102748,177153
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,40444,69732
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,47724,82283
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,54600,94138
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,SC,Gender-Neutral,105155,181303
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,ST,Gender-Neutral,137511,237088
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OPEN,Gender-Neutral,59716,102960
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,EWS,Gender-Neutral,70465,121492
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OBC-NCL,Gender-Neutral,80617,138996
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,SC,Gender-Neutral,155263,267696
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,ST,Gender-Neutral,203037,350064
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OPEN,Gender-Neutral,79170,136500
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,EWS,Gender-Neutral,93420,161070
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,106879,184275
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,SC,Gender-Neutral,205842,354900
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,ST,Gender-Neutral,269178,464100
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OPEN,Gender-Neutral,95004,163800
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,EWS,Gender-Neutral,112104,193284
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OBC-NCL,Gender-Neutral,128255,221130
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,SC,Gender-Neutral,247010,425880
+1,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,ST,Gender-Neutral,323013,556920
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OPEN,Gender-Neutral,42751,73710
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,EWS,Gender-Neutral,50446,86977
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,57714,99508
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,SC,Gender-Neutral,111154,191646
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,ST,Gender-Neutral,145356,250614
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OPEN,Gender-Neutral,20719,35724
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,EWS,Gender-Neutral,24449,42154
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,27971,48227
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,SC,Gender-Neutral,53871,92882
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,ST,Gender-Neutral,70447,121461
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,61073,105300
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,72067,124254
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,82449,142155
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,SC,Gender-Neutral,158792,273780
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,ST,Gender-Neutral,207651,358020
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OPEN,Gender-Neutral,28591,49296
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,EWS,Gender-Neutral,33738,58169
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OBC-NCL,Gender-Neutral,38598,66549
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,SC,Gender-Neutral,74338,128169
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,ST,Gender-Neutral,97211,167606
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OPEN,Gender-Neutral,77586,133770
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,EWS,Gender-Neutral,91551,157848
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,104741,180589
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,SC,Gender-Neutral,201725,347802
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,ST,Gender-Neutral,263794,454818
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OPEN,Gender-Neutral,39539,68172
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,EWS,Gender-Neutral,46656,80442
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OBC-NCL,Gender-Neutral,53378,92032
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,SC,Gender-Neutral,102803,177247
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,ST,Gender-Neutral,134434,231784
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OPEN,Gender-Neutral,98170,169260
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,EWS,Gender-Neutral,115841,199726
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OBC-NCL,Gender-Neutral,132530,228501
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,SC,Gender-Neutral,255244,440076
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,ST,Gender-Neutral,333780,575484
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OPEN,Gender-Neutral,37323,64350
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,EWS,Gender-Neutral,44041,75933
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OBC-NCL,Gender-Neutral,50385,86872
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,SC,Gender-Neutral,97039,167310
+1,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,ST,Gender-Neutral,126898,218790
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OPEN,Gender-Neutral,76003,131040
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,EWS,Gender-Neutral,89683,154627
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OBC-NCL,Gender-Neutral,102604,176904
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,SC,Gender-Neutral,197608,340704
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,ST,Gender-Neutral,258410,445536
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OPEN,Gender-Neutral,110837,191100
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,EWS,Gender-Neutral,130788,225498
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OBC-NCL,Gender-Neutral,149631,257985
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,SC,Gender-Neutral,288178,496860
+1,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,ST,Gender-Neutral,376849,649740
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,64240,110760
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,EWS,Gender-Neutral,75803,130696
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,86725,149526
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,SC,Gender-Neutral,167026,287976
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,ST,Gender-Neutral,218418,376584
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OPEN,Gender-Neutral,80527,138840
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,EWS,Gender-Neutral,95021,163831
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OBC-NCL,Gender-Neutral,108711,187434
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,SC,Gender-Neutral,209370,360984
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,ST,Gender-Neutral,273792,472056
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,106313,183300
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,125450,216294
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,143523,247455
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,SC,Gender-Neutral,276416,476580
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,ST,Gender-Neutral,361467,623220
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OPEN,Gender-Neutral,140244,241800
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,EWS,Gender-Neutral,165487,285324
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,189329,326430
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,SC,Gender-Neutral,364634,628680
+1,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,ST,Gender-Neutral,476829,822120
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OPEN,Gender-Neutral,27404,47250
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,EWS,Gender-Neutral,32337,55755
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,36996,63787
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,SC,Gender-Neutral,71253,122850
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,ST,Gender-Neutral,93177,160650
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OPEN,Gender-Neutral,34869,60120
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,EWS,Gender-Neutral,41145,70941
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OBC-NCL,Gender-Neutral,47073,81162
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,SC,Gender-Neutral,90660,156312
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,ST,Gender-Neutral,118556,204408
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,46666,80460
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,55066,94942
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,63000,108621
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,SC,Gender-Neutral,121333,209196
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,ST,Gender-Neutral,158667,273564
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OPEN,Gender-Neutral,68904,118800
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,EWS,Gender-Neutral,81306,140184
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OBC-NCL,Gender-Neutral,93020,160380
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,SC,Gender-Neutral,179150,308880
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,ST,Gender-Neutral,234273,403920
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OPEN,Gender-Neutral,91350,157500
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,EWS,Gender-Neutral,107792,185850
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,123322,212625
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,SC,Gender-Neutral,237509,409500
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,ST,Gender-Neutral,310590,535500
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OPEN,Gender-Neutral,109619,189000
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,EWS,Gender-Neutral,129351,223020
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OBC-NCL,Gender-Neutral,147987,255150
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,SC,Gender-Neutral,285012,491400
+2,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,ST,Gender-Neutral,372708,642600
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OPEN,Gender-Neutral,49329,85050
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,EWS,Gender-Neutral,58208,100359
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,66593,114817
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,SC,Gender-Neutral,128255,221130
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,ST,Gender-Neutral,167718,289170
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OPEN,Gender-Neutral,23907,41220
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,EWS,Gender-Neutral,28210,48639
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,32275,55647
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,SC,Gender-Neutral,62159,107172
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,ST,Gender-Neutral,81285,140148
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,70470,121500
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,83154,143370
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,95134,164025
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,SC,Gender-Neutral,183222,315900
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,ST,Gender-Neutral,239597,413100
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OPEN,Gender-Neutral,32990,56880
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,EWS,Gender-Neutral,38928,67118
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OBC-NCL,Gender-Neutral,44537,76788
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,SC,Gender-Neutral,85775,147888
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,ST,Gender-Neutral,112167,193392
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OPEN,Gender-Neutral,89523,154350
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,EWS,Gender-Neutral,105637,182133
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,120855,208372
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,SC,Gender-Neutral,232759,401310
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,ST,Gender-Neutral,304378,524790
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OPEN,Gender-Neutral,45622,78660
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,EWS,Gender-Neutral,53834,92818
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OBC-NCL,Gender-Neutral,61590,106191
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,SC,Gender-Neutral,118619,204516
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,ST,Gender-Neutral,155117,267444
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OPEN,Gender-Neutral,113273,195300
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,EWS,Gender-Neutral,133663,230454
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OBC-NCL,Gender-Neutral,152919,263655
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,SC,Gender-Neutral,294512,507780
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,ST,Gender-Neutral,385131,664020
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OPEN,Gender-Neutral,43065,74250
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,EWS,Gender-Neutral,50816,87615
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OBC-NCL,Gender-Neutral,58137,100237
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,SC,Gender-Neutral,111968,193050
+2,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,ST,Gender-Neutral,146421,252450
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OPEN,Gender-Neutral,87696,151200
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,EWS,Gender-Neutral,103481,178416
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OBC-NCL,Gender-Neutral,118389,204120
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,SC,Gender-Neutral,228009,393120
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,ST,Gender-Neutral,298166,514080
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OPEN,Gender-Neutral,127889,220500
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,EWS,Gender-Neutral,150910,260190
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OBC-NCL,Gender-Neutral,172651,297675
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,SC,Gender-Neutral,332514,573300
+2,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,ST,Gender-Neutral,434825,749700
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,74124,127800
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,EWS,Gender-Neutral,87466,150804
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,100067,172530
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,SC,Gender-Neutral,192722,332280
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,ST,Gender-Neutral,252021,434520
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OPEN,Gender-Neutral,92916,160200
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,EWS,Gender-Neutral,109640,189036
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OBC-NCL,Gender-Neutral,125436,216270
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,SC,Gender-Neutral,241581,416520
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,ST,Gender-Neutral,315914,544680
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,122669,211500
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,144750,249570
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,165604,285525
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,SC,Gender-Neutral,318942,549900
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,ST,Gender-Neutral,417078,719100
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OPEN,Gender-Neutral,161820,279000
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,EWS,Gender-Neutral,190947,329220
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,218456,376650
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,SC,Gender-Neutral,420732,725400
+2,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,ST,Gender-Neutral,550188,948600
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OPEN,Gender-Neutral,30449,52500
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,EWS,Gender-Neutral,35931,61950
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,41107,70875
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,SC,Gender-Neutral,79170,136500
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Computer Science and Engineering,AI,ST,Gender-Neutral,103530,178500
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OPEN,Gender-Neutral,38744,66800
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,EWS,Gender-Neutral,45717,78824
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,OBC-NCL,Gender-Neutral,52304,90180
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,SC,Gender-Neutral,100734,173680
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Information Technology,AI,ST,Gender-Neutral,131729,227120
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,51852,89400
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,61185,105492
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,70000,120690
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,SC,Gender-Neutral,134815,232440
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electronics and Communication Engineering,AI,ST,Gender-Neutral,176296,303960
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OPEN,Gender-Neutral,76560,132000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,EWS,Gender-Neutral,90340,155760
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,OBC-NCL,Gender-Neutral,103356,178200
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,SC,Gender-Neutral,199056,343200
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Electrical and Electronics Engineering,AI,ST,Gender-Neutral,260303,448800
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OPEN,Gender-Neutral,101500,175000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,EWS,Gender-Neutral,119769,206500
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,137025,236250
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,SC,Gender-Neutral,263900,455000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Mechanical Engineering,AI,ST,Gender-Neutral,345100,595000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OPEN,Gender-Neutral,121799,210000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,EWS,Gender-Neutral,143724,247800
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,OBC-NCL,Gender-Neutral,164430,283500
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,SC,Gender-Neutral,316680,546000
+3,"University Institute of Engineering and Technology (UIET), Panjab University, Chandigarh",Biotechnology,AI,ST,Gender-Neutral,414120,714000
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OPEN,Gender-Neutral,54809,94500
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,EWS,Gender-Neutral,64675,111510
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,OBC-NCL,Gender-Neutral,73993,127575
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,SC,Gender-Neutral,142506,245700
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,HS,ST,Gender-Neutral,186354,321300
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OPEN,Gender-Neutral,26563,45800
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,EWS,Gender-Neutral,31345,54044
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,OBC-NCL,Gender-Neutral,35861,61830
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,SC,Gender-Neutral,69066,119080
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Computer Science and Engineering,OS,ST,Gender-Neutral,90317,155720
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OPEN,Gender-Neutral,78300,135000
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,EWS,Gender-Neutral,92394,159300
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,OBC-NCL,Gender-Neutral,105704,182250
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,SC,Gender-Neutral,203580,351000
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,HS,ST,Gender-Neutral,266220,459000
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OPEN,Gender-Neutral,36656,63200
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,EWS,Gender-Neutral,43254,74576
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,OBC-NCL,Gender-Neutral,49485,85320
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,SC,Gender-Neutral,95305,164320
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Electronics and Communication Engineering,OS,ST,Gender-Neutral,124630,214880
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OPEN,Gender-Neutral,99470,171500
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,EWS,Gender-Neutral,117374,202370
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,OBC-NCL,Gender-Neutral,134284,231525
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,SC,Gender-Neutral,258621,445900
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,HS,ST,Gender-Neutral,338198,583100
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OPEN,Gender-Neutral,50692,87400
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,EWS,Gender-Neutral,59816,103132
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,OBC-NCL,Gender-Neutral,68434,117990
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,SC,Gender-Neutral,131799,227240
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Mechanical Engineering,OS,ST,Gender-Neutral,172352,297160
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OPEN,Gender-Neutral,125859,217000
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,EWS,Gender-Neutral,148514,256060
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,OBC-NCL,Gender-Neutral,169911,292950
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,SC,Gender-Neutral,327236,564200
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,HS,ST,Gender-Neutral,427923,737800
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OPEN,Gender-Neutral,47850,82500
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,EWS,Gender-Neutral,56462,97350
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,OBC-NCL,Gender-Neutral,64597,111375
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,SC,Gender-Neutral,124409,214500
+3,"Chandigarh College of Engineering and Technology (CCET), Chandigarh",Civil Engineering,OS,ST,Gender-Neutral,162690,280500
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OPEN,Gender-Neutral,97440,168000
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,EWS,Gender-Neutral,114979,198240
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,OBC-NCL,Gender-Neutral,131544,226800
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,SC,Gender-Neutral,253343,436800
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Chemical Engineering,AI,ST,Gender-Neutral,331296,571200
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OPEN,Gender-Neutral,142100,245000
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,EWS,Gender-Neutral,167678,289100
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,OBC-NCL,Gender-Neutral,191835,330750
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,SC,Gender-Neutral,369460,637000
+3,"Dr. S.S. Bhatnagar University Institute of Chemical Engineering and Technology (UICET), Chandigarh",Food Technology,AI,ST,Gender-Neutral,483139,833000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OPEN,Gender-Neutral,82360,142000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,EWS,Gender-Neutral,97184,167560
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,OBC-NCL,Gender-Neutral,111185,191700
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,SC,Gender-Neutral,214135,369200
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Computer Science and Engineering,AI,ST,Gender-Neutral,280024,482800
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OPEN,Gender-Neutral,103240,178000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,EWS,Gender-Neutral,121823,210040
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,OBC-NCL,Gender-Neutral,139374,240300
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,SC,Gender-Neutral,268424,462800
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Information Technology,AI,ST,Gender-Neutral,351016,605200
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OPEN,Gender-Neutral,136300,235000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,EWS,Gender-Neutral,160834,277300
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,OBC-NCL,Gender-Neutral,184005,317250
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,SC,Gender-Neutral,354380,611000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Electronics and Communication Engineering,AI,ST,Gender-Neutral,463419,799000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OPEN,Gender-Neutral,179800,310000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,EWS,Gender-Neutral,212163,365800
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,OBC-NCL,Gender-Neutral,242729,418500
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,SC,Gender-Neutral,467479,806000
+3,"UIET Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur",Mechanical Engineering,AI,ST,Gender-Neutral,611320,1054000

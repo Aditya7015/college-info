@@ -28,11 +28,19 @@ interface SimulatorScreenProps {
   onOpenAgent: () => void;
 }
 
+type CounselingBoard =
+  | 'JOSAA'
+  | 'CSAB'
+  | 'AKTU'
+  | 'MPDTE'
+  | 'JAC_DELHI'
+  | 'JAC_CHD'
+  | 'IPU';
+
 interface CutoffMatch {
   id: string;
   counseling: string;
   institute: string;
-  instituteType: string;
   program: string;
   quota: string;
   round: number;
@@ -45,9 +53,18 @@ interface PredictorResponse {
   page: number;
   totalPages: number;
   totalMatches: number;
-  summary: { safeCount: number; moderateCount: number; ambitiousCount: number };
   results: CutoffMatch[];
 }
+
+const BOARDS: Array<{ key: CounselingBoard; label: string }> = [
+  { key: 'JOSAA', label: 'JoSAA' },
+  { key: 'CSAB', label: 'CSAB' },
+  { key: 'AKTU', label: 'AKTU' },
+  { key: 'MPDTE', label: 'MPDTE' },
+  { key: 'JAC_DELHI', label: 'JAC Delhi' },
+  { key: 'JAC_CHD', label: 'JAC Chd' },
+  { key: 'IPU', label: 'IPU' },
+];
 
 const CATEGORIES = ['OPEN', 'OBC-NCL', 'EWS', 'SC', 'ST'];
 const INDIAN_STATES = [
@@ -100,7 +117,7 @@ export function SimulatorScreen({
   const { colors } = useTheme();
   const { contentPaddingBottom, scrollProps, handleInputFocus } =
     useKeyboardScroll(112);
-  const [counseling, setCounseling] = useState<'JOSAA' | 'CSAB' | 'AKTU'>('JOSAA');
+  const [counseling, setCounseling] = useState<CounselingBoard>('JOSAA');
   const [rank, setRank] = useState('35000');
   const [category, setCategory] = useState('OPEN');
   const [homeState, setHomeState] = useState('Uttar Pradesh');
@@ -140,7 +157,7 @@ export function SimulatorScreen({
       } finally {
         setLoading(false);
       }
-    }, 320);
+    }, 300);
     return () => clearTimeout(timer);
   }, [counseling, rank, category, homeState, quotaFilter, chanceFilter, page]);
 
@@ -154,13 +171,12 @@ export function SimulatorScreen({
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.eyebrow, { color: colors.primary }]}>
-          JoSAA • CSAB • AKTU PREDICTOR
+          7 COUNSELING BOARDS • LIVE CUTOFFS
         </Text>
         <Text style={[styles.heading, { color: colors.text }]}>
           College Rank Predictor
         </Text>
 
-        {/* Compact Predictor Banner */}
         <View style={styles.indexBannerWrap}>
           <Image source={BANNER_PREDICTOR_VIBRANT} style={styles.indexBannerBg} resizeMode="cover" />
           <LinearGradient
@@ -169,40 +185,37 @@ export function SimulatorScreen({
             end={{ x: 1, y: 1 }}
             style={styles.indexBanner}
           >
-            <View>
-              <Text style={styles.indexEyebrow}>{counseling} 2024 OFFICIAL CUTOFFS</Text>
-              <Text style={styles.indexNumber}>
-                Rank {Number(rank.replace(/\D/g, '') || 35000).toLocaleString('en-IN')}
-              </Text>
-              <Text style={styles.indexSub}>
-                {category} • {homeState}
-              </Text>
-            </View>
+            <Text style={styles.indexEyebrow}>{counseling.replace('_', ' ')} CUTOFF ENGINE</Text>
+            <Text style={styles.indexNumber}>
+              Rank {Number(rank.replace(/\D/g, '') || 35000).toLocaleString('en-IN')}
+            </Text>
+            <Text style={styles.indexSub}>
+              {category} • {homeState}
+            </Text>
           </LinearGradient>
         </View>
 
-        {/* Controls Card */}
         <View style={[styles.panel, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.label, { color: colors.textMuted }]}>Counseling Board</Text>
-          <View style={styles.chipRow}>
-            {(['JOSAA', 'CSAB', 'AKTU'] as const).map((b) => (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
+            {BOARDS.map((b) => (
               <TouchableOpacity
-                key={b}
-                onPress={() => setCounseling(b)}
+                key={b.key}
+                onPress={() => setCounseling(b.key)}
                 style={[
                   styles.smallChip,
                   {
-                    backgroundColor: counseling === b ? colors.primary : colors.cardAlt,
-                    borderColor: counseling === b ? colors.primary : colors.border,
+                    backgroundColor: counseling === b.key ? colors.primary : colors.cardAlt,
+                    borderColor: counseling === b.key ? colors.primary : colors.border,
                   },
                 ]}
               >
-                <Text style={{ fontSize: 12, fontWeight: '800', color: counseling === b ? '#FFFFFF' : colors.textMuted }}>
-                  {b}
+                <Text style={{ fontSize: 12, fontWeight: '800', color: counseling === b.key ? '#FFFFFF' : colors.textMuted }}>
+                  {b.label}
                 </Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </ScrollView>
 
           <Text style={[styles.label, { color: colors.textMuted, marginTop: 12 }]}>Your Rank</Text>
           <TextInput
@@ -253,9 +266,9 @@ export function SimulatorScreen({
           <View style={[styles.chipRow, { marginTop: 8 }]}>
             {(
               [
-                { key: 'AUTO', label: 'Auto (HS + OS)' },
-                { key: 'HS', label: 'Home State' },
-                { key: 'OS', label: 'Other State' },
+                { key: 'AUTO', label: 'Auto' },
+                { key: 'HS', label: 'Home (HS)' },
+                { key: 'OS', label: 'Other (OS)' },
               ] as const
             ).map((q) => (
               <TouchableOpacity
@@ -277,10 +290,9 @@ export function SimulatorScreen({
           </View>
         </View>
 
-        {/* Simplified Results Header & Chance Filter */}
         <View style={styles.resultsHead}>
           <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            Matches ({data?.totalMatches ?? 0})
+            Colleges ({data?.totalMatches ?? 0})
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
             {(['ALL', 'Safe', 'Moderate', 'Ambitious'] as const).map((cf) => (
@@ -308,7 +320,7 @@ export function SimulatorScreen({
         ) : !data || data.results.length === 0 ? (
           <View style={[styles.predCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={{ color: colors.textMuted, fontSize: 12.5 }}>
-              No matches for these filters. Try Auto quota or a different category.
+              No matches for these filters. Try Auto quota or adjusting Rank/Category.
             </Text>
           </View>
         ) : (
@@ -320,7 +332,7 @@ export function SimulatorScreen({
               >
                 <View style={styles.predTop}>
                   <Text style={[styles.predBoard, { color: colors.primary }]}>
-                    {m.counseling} • {m.instituteType} • {m.quota} • R{m.round}
+                    {m.counseling.replace('_', ' ')} • {m.quota} • R{m.round}
                   </Text>
                   <View
                     style={[
@@ -347,19 +359,18 @@ export function SimulatorScreen({
                         fontWeight: '800',
                       }}
                     >
-                      {m.chance}
+                      {m.chance === 'Ambitious' ? 'Dream' : m.chance}
                     </Text>
                   </View>
                 </View>
                 <Text style={[styles.predTarget, { color: colors.text }]}>{m.institute}</Text>
                 <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{m.program}</Text>
                 <Text style={{ color: colors.textSubtle, fontSize: 11.5, marginTop: 5, fontWeight: '700' }}>
-                  Open: {m.openingRank.toLocaleString('en-IN')} • Close: {m.closingRank.toLocaleString('en-IN')}
+                  Close: {m.closingRank.toLocaleString('en-IN')} • Open: {m.openingRank.toLocaleString('en-IN')}
                 </Text>
               </View>
             ))}
 
-            {/* Pagination Bar */}
             <View style={[styles.pageRow, { borderColor: colors.border }]}>
               <TouchableOpacity
                 disabled={data.page <= 1}
@@ -421,7 +432,6 @@ export function SimulatorScreen({
         )}
       </ScrollView>
 
-      {/* All 36 States Picker Modal */}
       <Modal visible={stateModalOpen} animationType="slide" transparent onRequestClose={() => setStateModalOpen(false)}>
         <View style={styles.modalBackdrop}>
           <View style={[styles.modalSheet, { backgroundColor: colors.card }]}>

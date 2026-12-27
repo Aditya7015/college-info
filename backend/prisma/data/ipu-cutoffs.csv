@@ -1,0 +1,393 @@
+round,institute,program,quota,category,gender,orank,crank
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,HS,OPEN,Gender-Neutral,49663,122570
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,HS,SC,Gender-Neutral,430742,601401
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,HS,ST,Gender-Neutral,967013,967013
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,OS,OPEN,Gender-Neutral,9571,60262
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,OS,SC,Gender-Neutral,179344,239542
+1,Bharati Vidyapeeths College of,Engineering CSE- AIML,OS,ST,Gender-Neutral,653377,653377
+1,Bharati Vidyapeeths College of,Engineering Information Technology,HS,OPEN,Gender-Neutral,112115,129823
+1,Bharati Vidyapeeths College of,Engineering Information Technology,HS,SC,Gender-Neutral,570697,633349
+1,Bharati Vidyapeeths College of,Engineering Information Technology,OS,OPEN,Gender-Neutral,60643,61791
+1,Bharati Vidyapeeths College of,Engineering Information Technology,OS,SC,Gender-Neutral,244263,248211
+1,Bharati Vidyapeeths College of,Engineering Information Technology,OS,ST,Gender-Neutral,611779,611779
+1,Greater Noida,Institute of Technology Information Technology,HS,OPEN,Gender-Neutral,247873,361708
+1,Greater Noida,Institute of Technology Information Technology,HS,SC,Gender-Neutral,716326,716326
+1,Greater Noida,Institute of Technology Information Technology,OS,OPEN,Gender-Neutral,102851,104878
+1,Greater Noida,Institute of Technology Information Technology,OS,SC,Gender-Neutral,323489,323489
+1,HMR Institute of Technology,& Management CSE (Cyber Security),HS,OPEN,Gender-Neutral,150434,326292
+1,HMR Institute of Technology,& Management CSE (Cyber Security),HS,SC,Gender-Neutral,971654,1384279
+1,HMR Institute of Technology,& Management CSE (Cyber Security),OS,OPEN,Gender-Neutral,96713,105745
+1,HMR Institute of Technology,& Management CSE (Cyber Security),OS,SC,Gender-Neutral,366937,366937
+1,HMR Institute of Technology,& Management CSE- DS,HS,OPEN,Gender-Neutral,219041,355129
+1,HMR Institute of Technology,& Management CSE- DS,OS,OPEN,Gender-Neutral,85260,112787
+1,HMR Institute of Technology,& Management CSE- DS,OS,SC,Gender-Neutral,370375,370375
+1,HMR Institute of Technology,& Management CSE- DS,OS,ST,Gender-Neutral,891547,891547
+1,HMR Institute of Technology,& Management Information Technology,HS,OPEN,Gender-Neutral,256911,348098
+1,HMR Institute of Technology,& Management Information Technology,OS,OPEN,Gender-Neutral,97230,108694
+1,HMR Institute of Technology,& Management Information Technology,OS,SC,Gender-Neutral,374848,374848
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,OBC-NCL,Gender-Neutral,204717,307006
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,EWS,Gender-Neutral,142245,161149
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,OPEN,Gender-Neutral,59328,120751
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,SC,Gender-Neutral,470436,613846
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,EWS,Gender-Neutral,66335,66383
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,OPEN,Gender-Neutral,53354,66275
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,SC,Gender-Neutral,254192,262319
+1,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,ST,Gender-Neutral,542434,687208
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Computer Science & Engineering,HS,OPEN,Gender-Neutral,119939,143154
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Computer Science & Engineering,HS,SC,Gender-Neutral,576077,685981
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Computer Science & Engineering,OS,OPEN,Gender-Neutral,57060,68109
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Computer Science & Engineering,OS,SC,Gender-Neutral,278325,288424
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Computer Science & Engineering,OS,ST,Gender-Neutral,713144,713144
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",CSE- DS,HS,OPEN,Gender-Neutral,135741,150081
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",CSE- DS,HS,SC,Gender-Neutral,600735,759434
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",CSE- DS,OS,OPEN,Gender-Neutral,66014,70604
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",CSE- DS,OS,SC,Gender-Neutral,303323,303323
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electrical & Electronics Engineering,HS,OPEN,Gender-Neutral,175732,258897
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electrical & Electronics Engineering,OS,OPEN,Gender-Neutral,76180,87850
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electrical & Electronics Engineering,OS,SC,Gender-Neutral,328937,328937
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electrical & Electronics Engineering,OS,ST,Gender-Neutral,521367,521367
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electronics & Communication Engineering,HS,OPEN,Gender-Neutral,156077,217899
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electronics & Communication Engineering,OS,OPEN,Gender-Neutral,75345,81577
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Electronics & Communication Engineering,OS,SC,Gender-Neutral,374181,381555
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Information Technology,HS,OPEN,Gender-Neutral,143577,165444
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Information Technology,HS,SC,Gender-Neutral,702987,962743
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Information Technology,OS,OPEN,Gender-Neutral,69057,73960
+2,"Bhagwan Parshuram Institute of Technology, P.S.P-4, Sector-17, Rohini, Delhi-110085",Information Technology,OS,SC,Gender-Neutral,309173,320967
+2,Bharati Vidyapeeths College of,Engineering Computer Science & Engineering,HS,OPEN,Gender-Neutral,102447,137197
+2,Bharati Vidyapeeths College of,Engineering Computer Science & Engineering,HS,SC,Gender-Neutral,519133,698525
+2,Bharati Vidyapeeths College of,Engineering Computer Science & Engineering,OS,OPEN,Gender-Neutral,45917,66378
+2,Bharati Vidyapeeths College of,Engineering Computer Science & Engineering,OS,SC,Gender-Neutral,286577,300091
+2,Bharati Vidyapeeths College of,Engineering Computer Science & Engineering,OS,ST,Gender-Neutral,1220065,1220065
+2,Bharati Vidyapeeths College of,Engineering CSE- AIML,HS,OPEN,Gender-Neutral,86064,145765
+2,Bharati Vidyapeeths College of,Engineering CSE- AIML,HS,SC,Gender-Neutral,548134,824932
+2,Bharati Vidyapeeths College of,Engineering CSE- AIML,OS,OPEN,Gender-Neutral,66424,71316
+2,Bharati Vidyapeeths College of,Engineering CSE- AIML,OS,SC,Gender-Neutral,235030,304897
+2,Bharati Vidyapeeths College of,Engineering Electrical & Electronics Engineering,HS,OPEN,Gender-Neutral,170700,247683
+2,Bharati Vidyapeeths College of,Engineering Electrical & Electronics Engineering,OS,OPEN,Gender-Neutral,86111,93077
+2,Bharati Vidyapeeths College of,Engineering Electrical & Electronics Engineering,OS,SC,Gender-Neutral,436733,436733
+2,Bharati Vidyapeeths College of,Engineering Electronics & Communication Engineering,HS,OPEN,Gender-Neutral,167222,210671
+2,Bharati Vidyapeeths College of,Engineering Electronics & Communication Engineering,OS,OPEN,Gender-Neutral,71899,84932
+2,Bharati Vidyapeeths College of,Engineering Electronics & Communication Engineering,OS,SC,Gender-Neutral,341467,400503
+2,Bharati Vidyapeeths College of,Engineering Information Technology,HS,OPEN,Gender-Neutral,132103,155650
+2,Bharati Vidyapeeths College of,Engineering Information Technology,HS,SC,Gender-Neutral,738755,851166
+2,Bharati Vidyapeeths College of,Engineering Information Technology,OS,OPEN,Gender-Neutral,67950,74644
+2,Bharati Vidyapeeths College of,Engineering Information Technology,OS,SC,Gender-Neutral,315727,319457
+2,Bharati Vidyapeeths College of,Engineering Instrumentation & Control Engineering (Shift I),HS,OPEN,Gender-Neutral,179547,275325
+2,Bharati Vidyapeeths College of,Engineering Instrumentation & Control Engineering (Shift I),OS,OPEN,Gender-Neutral,95751,99028
+2,Bharati Vidyapeeths College of,Engineering Instrumentation & Control Engineering (Shift I),OS,SC,Gender-Neutral,426835,426835
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Data Science",HS,OPEN,Gender-Neutral,321458,448118
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Data Science",HS,SC,Gender-Neutral,693590,693590
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Data Science",OS,OPEN,Gender-Neutral,50758,130537
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Artificial Intelligence & Data Science",OS,SC,Gender-Neutral,468204,468204
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Machine Learning",HS,OPEN,Gender-Neutral,192994,448145
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Machine Learning",OS,OPEN,Gender-Neutral,103796,133326
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Artificial Intelligence & Machine Learning",OS,SC,Gender-Neutral,460661,460661
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Engineering",HS,OPEN,Gender-Neutral,289904,422869
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Engineering",HS,SC,Gender-Neutral,750389,750389
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Engineering",OS,OPEN,Gender-Neutral,44404,127178
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Engineering",OS,SC,Gender-Neutral,386806,498148
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Technology",HS,OPEN,Gender-Neutral,326020,445926
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Technology",HS,SC,Gender-Neutral,1029506,1029506
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Technology",OS,OPEN,Gender-Neutral,118529,131794
+2,"Delhi Technical Campus, 28/1,","Knowledge Park, III, Greater NOIDA, UP Computer Science & Technology",OS,SC,Gender-Neutral,509153,529875
+2,Dr. Akhilesh Das Gupta,Institute of Professional Studies ( Artificial Intelligence & Data Science,OS,SC,Gender-Neutral,399981,399981
+2,Dr. Akhilesh Das Gupta,Institute of Professional Studies ( formerly Dr. Akhilesh Das Gupta Institute of Technology Artificial Intelligence & Machine Learning (Shift II),HS,OPEN,Gender-Neutral,263658,294043
+2,Dr. Akhilesh Das Gupta,Institute of Professional Studies ( Computer Science & Technology,OS,OPEN,Gender-Neutral,81098,94378
+2,Dr. Akhilesh Das Gupta,Institute of Professional Studies ( formerly Dr. Akhilesh Das Gupta Institute of Technology Electronics & Communication Engineering (Shift II),HS,OPEN,Gender-Neutral,293076,313852
+2,Greater Noida,Institute of Technology Computer Science & Engineering,HS,OPEN,Gender-Neutral,281723,455219
+2,Greater Noida,Institute of Technology Computer Science & Engineering,OS,OPEN,Gender-Neutral,86394,137956
+2,Greater Noida,Institute of Technology Computer Science & Engineering,OS,SC,Gender-Neutral,427461,533576
+2,Greater Noida,Institute of Technology Information Technology,HS,OPEN,Gender-Neutral,372650,458549
+2,Greater Noida,Institute of Technology Information Technology,OS,OPEN,Gender-Neutral,132343,135992
+2,Greater Noida,Institute of Technology Information Technology,OS,SC,Gender-Neutral,563431,563431
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift I)",HS,OPEN,Gender-Neutral,135922,179243
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift I)",HS,SC,Gender-Neutral,702256,827932
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift I)",OS,OPEN,Gender-Neutral,68253,76697
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift I)",OS,SC,Gender-Neutral,321378,321378
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift II)",HS,OPEN,Gender-Neutral,181215,190659
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift II)",HS,SC,Gender-Neutral,840393,893657
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Computer Science & Engineering (Shift II)",OS,OPEN,Gender-Neutral,81161,81419
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- AIML",HS,OPEN,Gender-Neutral,151896,178314
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- AIML",HS,SC,Gender-Neutral,871535,1075326
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- AIML",OS,OPEN,Gender-Neutral,80940,84389
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- DS",HS,OPEN,Gender-Neutral,179373,198870
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- DS",HS,SC,Gender-Neutral,921597,1023620
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) CSE- DS",OS,OPEN,Gender-Neutral,83098,92001
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Electronics & Communication Engineering",HS,OPEN,Gender-Neutral,224410,297139
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Electronics & Communication Engineering",OS,OPEN,Gender-Neutral,99937,107399
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Electronics & Communication Engineering",OS,SC,Gender-Neutral,407518,407518
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Information Technology (Shift I)",HS,OPEN,Gender-Neutral,190752,221857
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Information Technology (Shift I)",HS,SC,Gender-Neutral,785508,1121363
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Information Technology (Shift I)",OS,OPEN,Gender-Neutral,79320,94584
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Information Technology (Shift I)",OS,SC,Gender-Neutral,324891,324891
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Information Technology (Shift II)",HS,OPEN,Gender-Neutral,199938,231233
+2,Guru Teg Bahadur Institute,"of Technology, (Sikh Minority Institute) Information Technology (Shift II)",OS,OPEN,Gender-Neutral,94615,96110
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Computer Science & Engineering,HS,OPEN,Gender-Neutral,152394,251349
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Computer Science & Engineering,HS,SC,Gender-Neutral,990605,1233206
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Computer Science & Engineering,OS,OPEN,Gender-Neutral,80851,100386
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Computer Science & Engineering,OS,SC,Gender-Neutral,339312,347520
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE (Data Science),HS,OPEN,Gender-Neutral,230744,278671
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE (Data Science),HS,SC,Gender-Neutral,1145088,1145088
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE (Data Science),OS,OPEN,Gender-Neutral,85610,105455
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE (Data Science),OS,SC,Gender-Neutral,311609,311609
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE- AIML,HS,OPEN,Gender-Neutral,194755,261450
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE- AIML,OS,OPEN,Gender-Neutral,90675,101124
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",CSE- AIML,OS,SC,Gender-Neutral,356893,356893
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Electronics & Communication Engineering,HS,OPEN,Gender-Neutral,263833,319845
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Electronics & Communication Engineering,OS,OPEN,Gender-Neutral,111609,118815
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Electronics & Communication Engineering,OS,SC,Gender-Neutral,420768,420768
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Information Technology,HS,OPEN,Gender-Neutral,251345,290284
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Information Technology,OS,OPEN,Gender-Neutral,103182,110886
+2,"Guru Tegh Bahadur 4th Centenary Engineering College, G-8 Area, Rajouri Garden, New Delhi-110064",Information Technology,OS,SC,Gender-Neutral,426240,426240
+2,HMR Institute of Technology,& Management Artificial Intelligence & Data Science,HS,OPEN,Gender-Neutral,355481,441800
+2,HMR Institute of Technology,& Management Artificial Intelligence & Data Science,OS,OPEN,Gender-Neutral,115097,134418
+2,HMR Institute of Technology,& Management Artificial Intelligence & Data Science,OS,SC,Gender-Neutral,576791,576791
+2,HMR Institute of Technology,& Management Artificial Intelligence & Machine Learning,HS,OPEN,Gender-Neutral,262465,424459
+2,HMR Institute of Technology,& Management Artificial Intelligence & Machine Learning,OS,OPEN,Gender-Neutral,129205,135502
+2,HMR Institute of Technology,& Management Artificial Intelligence & Machine Learning,OS,SC,Gender-Neutral,585538,585538
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift I),HS,OPEN,Gender-Neutral,251377,339214
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift I),OS,OPEN,Gender-Neutral,115564,125171
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift I),OS,SC,Gender-Neutral,458578,497980
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift II),HS,OPEN,Gender-Neutral,339263,376398
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift II),OS,OPEN,Gender-Neutral,126875,129771
+2,HMR Institute of Technology,& Management Computer Science & Engineering (Shift II),OS,SC,Gender-Neutral,561189,561189
+2,HMR Institute of Technology,& Management Computer Science & Technology,HS,OPEN,Gender-Neutral,318046,406453
+2,HMR Institute of Technology,& Management Computer Science & Technology,OS,OPEN,Gender-Neutral,119143,129828
+2,HMR Institute of Technology,& Management Computer Science & Technology,OS,SC,Gender-Neutral,473402,473402
+2,HMR Institute of Technology,& Management CSE (Cyber Security),HS,OPEN,Gender-Neutral,282696,407448
+2,HMR Institute of Technology,& Management CSE (Cyber Security),OS,OPEN,Gender-Neutral,129853,130479
+2,HMR Institute of Technology,& Management CSE (Cyber Security),OS,SC,Gender-Neutral,510094,510094
+2,HMR Institute of Technology,& Management CSE- DS,HS,OPEN,Gender-Neutral,363060,438709
+2,HMR Institute of Technology,& Management CSE- DS,OS,OPEN,Gender-Neutral,131043,134904
+2,HMR Institute of Technology,& Management CSE- DS,OS,SC,Gender-Neutral,574263,574263
+2,HMR Institute of Technology,& Management Information Technology,HS,OPEN,Gender-Neutral,343756,431538
+2,HMR Institute of Technology,& Management Information Technology,OS,OPEN,Gender-Neutral,129826,135536
+2,HMR Institute of Technology,& Management Information Technology,OS,SC,Gender-Neutral,563840,563840
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Artificial Intelligence & Data Science,HS,OPEN,Gender-Neutral,210343,472947
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Artificial Intelligence & Data Science,OS,OPEN,Gender-Neutral,138740,140333
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Artificial Intelligence & Data Science,OS,SC,Gender-Neutral,579685,581050
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Artificial Intelligence & Machine Learning,HS,OPEN,Gender-Neutral,388876,471670
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Artificial Intelligence & Machine Learning,OS,OPEN,Gender-Neutral,137825,140725
+2,JIMS Engineering Management Technical,"Campus, 48/4, Artificial Intelligence & Machine Learning",OS,SC,Gender-Neutral,520696,520696
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Engineering,HS,OPEN,Gender-Neutral,213941,443046
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Engineering,HS,SC,Gender-Neutral,586789,586789
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Engineering,OS,OPEN,Gender-Neutral,113091,137979
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Engineering,OS,SC,Gender-Neutral,417701,550071
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Technology,HS,OPEN,Gender-Neutral,310866,461368
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Technology,OS,OPEN,Gender-Neutral,123501,138445
+2,"JIMS Engineering Management Technical Campus, 48/4, Knowledge Park - III Greater Noida",Computer Science & Technology,OS,SC,Gender-Neutral,568938,568938
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),HS,OPEN,Gender-Neutral,47950,76986
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),HS,SC,Gender-Neutral,312119,387219
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),HS,ST,Gender-Neutral,821075,821075
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),OS,OPEN,Gender-Neutral,39422,46402
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),OS,SC,Gender-Neutral,184959,216843
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift I),OS,ST,Gender-Neutral,410531,541529
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift II),HS,OPEN,Gender-Neutral,71014,81838
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift II),HS,SC,Gender-Neutral,392645,415545
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift II),OS,OPEN,Gender-Neutral,46415,47563
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Engineering (Shift II),OS,ST,Gender-Neutral,611779,611779
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Technology,HS,OPEN,Gender-Neutral,16922,95763
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Technology,HS,SC,Gender-Neutral,387379,489268
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Technology,OS,OPEN,Gender-Neutral,45249,51667
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Technology,OS,SC,Gender-Neutral,231974,248211
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Computer Science & Technology,OS,ST,Gender-Neutral,664784,664784
+2,Maharaja Agrasen Institute of,"Technology, Sector-22, CSE - AI",HS,OPEN,Gender-Neutral,17988,85526
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE - AI,HS,SC,Gender-Neutral,348699,422553
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE - AI,OS,OPEN,Gender-Neutral,42847,50223
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE - AI,OS,SC,Gender-Neutral,246532,246532
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE - AI,OS,ST,Gender-Neutral,454076,454076
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- AIML,HS,OPEN,Gender-Neutral,57245,81869
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- AIML,HS,SC,Gender-Neutral,326529,425427
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- AIML,OS,OPEN,Gender-Neutral,47051,49906
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- AIML,OS,SC,Gender-Neutral,238703,238703
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- AIML,OS,ST,Gender-Neutral,443017,443017
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- DS,HS,OPEN,Gender-Neutral,72441,89825
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- DS,HS,SC,Gender-Neutral,424310,463382
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- DS,OS,OPEN,Gender-Neutral,46503,50774
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- DS,OS,SC,Gender-Neutral,244263,244263
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 CSE- DS,OS,ST,Gender-Neutral,517305,517305
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electrical & Electronics Engineering,HS,OPEN,Gender-Neutral,106112,178300
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electrical & Electronics Engineering,HS,SC,Gender-Neutral,704982,1182093
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electrical & Electronics Engineering,OS,OPEN,Gender-Neutral,65929,72026
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electrical & Electronics Engineering,OS,SC,Gender-Neutral,264420,264420
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Comm.- Advance Comm. Technology,HS,OPEN,Gender-Neutral,128279,153190
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Comm.- Advance Comm. Technology,HS,SC,Gender-Neutral,656141,698851
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Comm.- Advance Comm. Technology,OS,OPEN,Gender-Neutral,62489,64960
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Comm.- Advance Comm. Technology,OS,SC,Gender-Neutral,246122,246122
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Communication Engineering,HS,OPEN,Gender-Neutral,88963,126420
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Communication Engineering,HS,SC,Gender-Neutral,492879,666028
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics & Communication Engineering,OS,OPEN,Gender-Neutral,51638,60595
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics Engg.- VLSI Design & Technology,HS,OPEN,Gender-Neutral,98215,167952
+2,Maharaja Agrasen Institute of,"Technology, Sector-22, Electronics Engg.- VLSI Design &",HS,SC,Gender-Neutral,790032,976458
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics Engg.- VLSI Design & Technology,OS,OPEN,Gender-Neutral,65331,67324
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Electronics Engg.- VLSI Design & Technology,OS,SC,Gender-Neutral,264231,264231
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology,HS,OPEN,Gender-Neutral,88789,107249
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology,HS,SC,Gender-Neutral,431048,528778
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology,OS,OPEN,Gender-Neutral,50566,55080
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology,OS,SC,Gender-Neutral,219168,251313
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology,OS,ST,Gender-Neutral,602382,602382
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology and Engineering,HS,OPEN,Gender-Neutral,96116,113695
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology and Engineering,HS,SC,Gender-Neutral,540456,597060
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology and Engineering,OS,OPEN,Gender-Neutral,51814,55923
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology and Engineering,OS,SC,Gender-Neutral,254799,256449
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Information Technology and Engineering,OS,ST,Gender-Neutral,685357,685357
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Mechanical Engineering,HS,OPEN,Gender-Neutral,165969,217937
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Mechanical Engineering,HS,SC,Gender-Neutral,901257,901257
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Mechanical Engineering,OS,OPEN,Gender-Neutral,72404,86896
+2,"Maharaja Agrasen Institute of Technology, Sector-22, Rohini, Delhi",– 110085 Mechanical Engineering,OS,SC,Gender-Neutral,286602,286602
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift I),HS,OPEN,Gender-Neutral,75347,106609
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift I),HS,SC,Gender-Neutral,388858,484731
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift I),OS,OPEN,Gender-Neutral,47442,56150
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift I),OS,SC,Gender-Neutral,217428,255200
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift I),OS,ST,Gender-Neutral,500799,500799
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift II),HS,OPEN,Gender-Neutral,102485,109664
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift II),HS,SC,Gender-Neutral,380942,518275
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift II),OS,OPEN,Gender-Neutral,56151,56879
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift II),OS,SC,Gender-Neutral,265077,265077
+2,Maharaja Surajmal Institute Technology,Computer Science & Engineering (Shift II),OS,ST,Gender-Neutral,598533,598533
+2,Maharaja Surajmal Institute Technology,Electrical & Electronics Engineering,HS,OPEN,Gender-Neutral,174477,202837
+2,Maharaja Surajmal Institute Technology,Electrical & Electronics Engineering,HS,SC,Gender-Neutral,752037,847293
+2,Maharaja Surajmal Institute Technology,Electrical & Electronics Engineering,OS,OPEN,Gender-Neutral,72612,76760
+2,Maharaja Surajmal Institute Technology,Electrical & Electronics Engineering,OS,SC,Gender-Neutral,329121,329121
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift I),HS,OPEN,Gender-Neutral,109435,162493
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift I),HS,SC,Gender-Neutral,664675,905052
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift I),OS,OPEN,Gender-Neutral,61156,68002
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift I),OS,SC,Gender-Neutral,273986,279857
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift II),HS,OPEN,Gender-Neutral,137731,169458
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift II),HS,SC,Gender-Neutral,976150,1349056
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift II),OS,OPEN,Gender-Neutral,68258,71693
+2,Maharaja Surajmal Institute Technology,Electronics & Communication Engineering (Shift II),OS,SC,Gender-Neutral,293487,293487
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift I),HS,OPEN,Gender-Neutral,108177,123189
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift I),HS,SC,Gender-Neutral,496166,612615
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift I),OS,OPEN,Gender-Neutral,57499,59996
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift I),OS,SC,Gender-Neutral,257943,272327
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift I),OS,ST,Gender-Neutral,782965,992779
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift II),HS,OPEN,Gender-Neutral,123300,127174
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift II),HS,SC,Gender-Neutral,545031,633349
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift II),OS,OPEN,Gender-Neutral,60439,61178
+2,Maharaja Surajmal Institute Technology,Information Technology (Shift II),OS,SC,Gender-Neutral,272497,272497
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Computer Science & Engineering",HS,OPEN,Gender-Neutral,217539,468166
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Computer Science & Engineering",HS,SC,Gender-Neutral,851414,851414
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Computer Science & Engineering",OS,OPEN,Gender-Neutral,123056,135654
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Computer Science & Engineering",OS,SC,Gender-Neutral,447242,447242
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Electrical & Electronics Engineering",HS,OPEN,Gender-Neutral,458276,486402
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Electrical & Electronics Engineering",OS,OPEN,Gender-Neutral,113958,113958
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Electronics & Communication Engineering",HS,OPEN,Gender-Neutral,376813,423505
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Electronics & Communication Engineering",OS,OPEN,Gender-Neutral,123762,138915
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Information Technology",HS,OPEN,Gender-Neutral,397918,482803
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Information Technology",OS,OPEN,Gender-Neutral,136695,137016
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Mechanical Engineering",HS,OPEN,Gender-Neutral,429463,486451
+2,Shri Balwant Institute of,"Technology, Merrut Road (Pallri), Sonipat, NCR Delhi), Haryana (Jain Minority Institute) Mechanical Engineering",OS,OPEN,Gender-Neutral,141651,141668
+2,Trinity Institute of Innovations,"in Professional Studies, Plot no 2B/1, Knowledge Park - III, Greater Noida, Uttar Computer Science & Engineering",HS,OPEN,Gender-Neutral,289471,467348
+2,Trinity Institute of Innovations,"in Professional Studies, Plot no 2B/1, Knowledge Park - III, Greater Noida, Uttar Information Technology",OS,SC,Gender-Neutral,579353,579353
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),HS,OBC-NCL,Gender-Neutral,230030,276022
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),HS,EWS,Gender-Neutral,110340,135688
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),HS,OPEN,Gender-Neutral,83306,106433
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),HS,SC,Gender-Neutral,330550,544411
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),OS,EWS,Gender-Neutral,64988,66335
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),OS,OPEN,Gender-Neutral,51339,62053
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),OS,SC,Gender-Neutral,179695,239764
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-DS),OS,ST,Gender-Neutral,542434,542434
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),HS,OBC-NCL,Gender-Neutral,162557,289472
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),HS,EWS,Gender-Neutral,131138,146484
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),HS,OPEN,Gender-Neutral,81890,114005
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),HS,SC,Gender-Neutral,319452,572682
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),OS,EWS,Gender-Neutral,69573,72611
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),OS,OPEN,Gender-Neutral,50302,66821
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),OS,SC,Gender-Neutral,233525,233525
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AI-ML),OS,ST,Gender-Neutral,812350,952839
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,OBC-NCL,Gender-Neutral,289913,356866
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,EWS,Gender-Neutral,164518,192618
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,OPEN,Gender-Neutral,117025,156301
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),HS,SC,Gender-Neutral,510364,834863
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,EWS,Gender-Neutral,78474,82926
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,OPEN,Gender-Neutral,66977,78277
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,SC,Gender-Neutral,279751,294728
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (AR),OS,ST,Gender-Neutral,1160943,1160943
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),HS,OBC-NCL,Gender-Neutral,313474,373321
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),HS,EWS,Gender-Neutral,194492,231283
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),HS,OPEN,Gender-Neutral,126020,174817
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),HS,SC,Gender-Neutral,729125,1076310
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),OS,EWS,Gender-Neutral,83391,85924
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),OS,OPEN,Gender-Neutral,74495,80816
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),OS,SC,Gender-Neutral,323253,331788
+2,University School of Automation,& Robotics B.Tech./M. Tech. (DD) (IIOT),OS,ST,Gender-Neutral,835993,835993
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),HS,OBC-NCL,Gender-Neutral,260058,580164
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),HS,EWS,Gender-Neutral,465010,527668
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),HS,OPEN,Gender-Neutral,198192,249128
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),HS,SC,Gender-Neutral,445492,842323
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),OS,EWS,Gender-Neutral,133753,133753
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),OS,OPEN,Gender-Neutral,111795,113664
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech. (Energy),OS,SC,Gender-Neutral,385958,385958
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,HS,OBC-NCL,Gender-Neutral,284715,564652
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,HS,EWS,Gender-Neutral,330556,541503
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,HS,OPEN,Gender-Neutral,124156,256103
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,HS,SC,Gender-Neutral,823152,823152
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,OS,EWS,Gender-Neutral,123403,139262
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,OS,OPEN,Gender-Neutral,99430,119768
+2,"University School of Chemical Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech. (Dual Degree in Chemical Engineering,OS,SC,Gender-Neutral,335788,390525
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),HS,OBC-NCL,Gender-Neutral,67129,168186
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),HS,EWS,Gender-Neutral,58751,67021
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),HS,OPEN,Gender-Neutral,30607,45046
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),HS,SC,Gender-Neutral,154864,262030
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),HS,ST,Gender-Neutral,742122,1115442
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),OS,EWS,Gender-Neutral,33513,41101
+2,University School of Information,& Communication B. Tech./M. Tech.(DD) (CSE),OS,OPEN,Gender-Neutral,25386,29566
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (CSE),OS,SC,Gender-Neutral,141438,151112
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),HS,OBC-NCL,Gender-Neutral,194861,233118
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),HS,EWS,Gender-Neutral,86359,103413
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),HS,OPEN,Gender-Neutral,54524,69337
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),HS,SC,Gender-Neutral,323678,414080
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),OS,EWS,Gender-Neutral,51349,54328
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),OS,OPEN,Gender-Neutral,40903,48101
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),OS,SC,Gender-Neutral,226802,230300
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (ECE),OS,ST,Gender-Neutral,418467,418467
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),HS,OBC-NCL,Gender-Neutral,170076,197873
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),HS,EWS,Gender-Neutral,72622,82602
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),HS,OPEN,Gender-Neutral,46113,56303
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),HS,SC,Gender-Neutral,287831,320529
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),OS,EWS,Gender-Neutral,43051,44331
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),OS,OPEN,Gender-Neutral,33090,38077
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech./M. Tech.(DD) (IT),OS,SC,Gender-Neutral,151446,198167
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),HS,OBC-NCL,Gender-Neutral,78316,153188
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),HS,EWS,Gender-Neutral,53987,68074
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),HS,OPEN,Gender-Neutral,29623,45488
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),HS,SC,Gender-Neutral,141178,268558
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),HS,ST,Gender-Neutral,822638,822638
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),OS,EWS,Gender-Neutral,41183,41183
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),OS,OPEN,Gender-Neutral,26797,32025
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-AI),OS,SC,Gender-Neutral,171169,171169
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),HS,OBC-NCL,Gender-Neutral,132431,174576
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),HS,EWS,Gender-Neutral,68209,76306
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),HS,OPEN,Gender-Neutral,45697,49870
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),HS,SC,Gender-Neutral,222600,305765
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),OS,EWS,Gender-Neutral,42033,42033
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),OS,OPEN,Gender-Neutral,34206,35866
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),OS,SC,Gender-Neutral,165548,165548
+2,"University School of Information & Communication Technology, Sector 16 C, Dwarka, New Delhi",- 110078 B. Tech/M. Tech.(DD) (CSE-DS),OS,ST,Gender-Neutral,390835,390835
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Data Science",HS,OPEN,Gender-Neutral,160059,234830
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Data Science",HS,SC,Gender-Neutral,1023929,1271812
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Data Science",OS,OPEN,Gender-Neutral,93312,114377
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Data Science",OS,SC,Gender-Neutral,451349,457257
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Machine Learning",HS,OPEN,Gender-Neutral,172075,253707
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Machine Learning",HS,SC,Gender-Neutral,1337252,1337252
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Machine Learning",OS,OPEN,Gender-Neutral,98286,118404
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Artificial Intelligence & Machine Learning",OS,SC,Gender-Neutral,429675,480706
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. B. Tech. (Computer Science & Applied Mathematics)",HS,OPEN,Gender-Neutral,179573,275814
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. B. Tech. (Computer Science & Applied Mathematics)",HS,SC,Gender-Neutral,918387,918387
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. B. Tech. (Computer Science & Applied Mathematics)",OS,OPEN,Gender-Neutral,106723,118698
+2,Vivekananda Institute of Professional,"Studies, AU Block B. Tech. (Computer Science & Applied",OS,SC,Gender-Neutral,523019,545371
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Computer Science & Engineering",HS,OPEN,Gender-Neutral,124708,194426
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Computer Science & Engineering",HS,SC,Gender-Neutral,826292,997476
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Computer Science & Engineering",OS,OPEN,Gender-Neutral,79457,97583
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Computer Science & Engineering",OS,SC,Gender-Neutral,322087,392305
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. CSE (Cyber Security)",HS,OPEN,Gender-Neutral,176729,240323
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. CSE (Cyber Security)",HS,SC,Gender-Neutral,1054495,1236038
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. CSE (Cyber Security)",OS,OPEN,Gender-Neutral,104656,118168
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. CSE (Cyber Security)",OS,SC,Gender-Neutral,391775,391775
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Electronics Engg.- VLSI Design & Technology",HS,OPEN,Gender-Neutral,226409,319365
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Electronics Engg.- VLSI Design & Technology",OS,OPEN,Gender-Neutral,118725,124254
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Electronics Engg.- VLSI Design & Technology",OS,SC,Gender-Neutral,438872,438872
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Industrial Internet of Things",HS,OPEN,Gender-Neutral,261105,306486
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Industrial Internet of Things",OS,OPEN,Gender-Neutral,118603,120972
+2,Vivekananda Institute of Professional,"Studies, AU Block (Outer Ring Road), Pitampura, New Delhi. Industrial Internet of Things",OS,SC,Gender-Neutral,493699,493699
