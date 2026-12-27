@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -17,6 +16,7 @@ import {
 } from 'react-native';
 import { apiFetch, Enrollment, Lead } from '../lib/api';
 import { useTheme } from '../lib/theme';
+import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
 interface AdminModalProps {
   visible: boolean;
@@ -31,21 +31,13 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [dataError, setDataError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [kbHeight, setKbHeight] = useState(0);
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const s1 = Keyboard.addListener(showEvent, (e) => {
-      setKbHeight(e.endCoordinates?.height ?? 0);
-    });
-    const s2 = Keyboard.addListener(hideEvent, () => setKbHeight(0));
-    return () => {
-      s1.remove();
-      s2.remove();
-    };
-  }, []);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const { kbHeight, contentPaddingBottom, scrollProps, handleInputFocus } =
+    useKeyboardScroll(48);
   const [tab, setTab] = useState<'overview' | 'leads' | 'create'>('overview');
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -62,16 +54,23 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
 
   const loadAdminData = useCallback(async (authToken: string) => {
     setLoading(true);
+    setDataError('');
     try {
       const [enr, lds] = await Promise.all([
-        apiFetch<Enrollment[]>('/enrollments', { token: authToken }),
-        apiFetch<Lead[]>('/leads', { token: authToken }),
+        apiFetch<Enrollment[]>('/enrollments', { token: authToken, timeoutMs: 35000 }),
+        apiFetch<Lead[]>('/leads', { token: authToken, timeoutMs: 35000 }),
       ]);
       setEnrollments(enr);
       setLeads(lds);
-    } catch {
-      setToken(null);
-      AsyncStorage.removeItem(TOKEN_KEY).catch(() => {});
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to load dashboard';
+      if (/401|unauthorized|invalid token|jwt/i.test(msg)) {
+        setToken(null);
+        AsyncStorage.removeItem(TOKEN_KEY).catch(() => {});
+        setAuthError('Session expired. Please sign in again.');
+      } else {
+        setDataError(msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -79,6 +78,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
 
   useEffect(() => {
     if (!visible) return;
+    setAuthError('');
     AsyncStorage.getItem(TOKEN_KEY)
       .then((t) => {
         if (t) {
@@ -90,27 +90,33 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
   }, [visible, loadAdminData]);
 
   const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      Alert.alert('Login', 'Enter admin email and password.');
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setAuthError('Please enter your admin email and password.');
       return;
     }
+    setAuthError('');
     setLoading(true);
     try {
       const res = await apiFetch<{ accessToken?: string; access_token?: string; token?: string }>(
         '/auth/login',
         {
           method: 'POST',
-          body: JSON.stringify({ email: email.trim(), password }),
+          timeoutMs: 35000,
+          body: JSON.stringify({ email: cleanEmail, password }),
         },
       );
       const t = res.accessToken ?? res.access_token ?? res.token;
       if (!t) throw new Error('Invalid token response');
       await AsyncStorage.setItem(TOKEN_KEY, t);
+      setEmail(cleanEmail);
       setToken(t);
       setPassword('');
       loadAdminData(t);
     } catch (err) {
-      Alert.alert('Login Failed', err instanceof Error ? err.message : 'Check credentials');
+      const msg = err instanceof Error ? err.message : 'Check credentials';
+      setAuthError(msg);
+      Alert.alert('Login Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -198,29 +204,73 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
 
         {!token ? (
           <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.loginBox}
+            {...scrollProps}
+            contentContainerStyle={[styles.loginBox, { paddingBottom: contentPaddingBottom }]}
           >
             <Text style={[styles.loginTitle, { color: colors.text }]}>
               Sign In to Admin Panel
             </Text>
+            <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 16 }}>
+              Enter your registered College Info administrator credentials.
+            </Text>
+
+            {!!authError && (
+              <View style={[styles.errorBanner, { backgroundColor: colors.roseSoft, borderColor: colors.rose }]}>
+                <Ionicons name="alert-circle" size={16} color={colors.rose} />
+                <Text style={{ color: colors.rose, fontSize: 12.5, fontWeight: '700', flex: 1 }}>
+                  {authError}
+                </Text>
+              </View>
+            )}
+
             <TextInput
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(val) => {
+                setEmail(val);
+                if (authError) setAuthError('');
+              }}
+              onFocus={handleInputFocus}
               autoCapitalize="none"
+              autoCorrect={false}
               keyboardType="email-address"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
               placeholder="Admin Email"
               placeholderTextColor={colors.textSubtle}
               style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
             />
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder="Password"
-              placeholderTextColor={colors.textSubtle}
-              style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
-            />
+            <View style={[styles.passwordRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
+              <TextInput
+                ref={passwordRef}
+                value={password}
+                onChangeText={(val) => {
+                  setPassword(val);
+                  if (authError) setAuthError('');
+                }}
+                onFocus={handleInputFocus}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={handleLogin}
+                placeholder="Password"
+                placeholderTextColor={colors.textSubtle}
+                style={[styles.passwordInput, { color: colors.text }]}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={colors.textSubtle}
+                />
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity
               onPress={handleLogin}
               disabled={loading}
@@ -266,10 +316,21 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
             </View>
 
             <ScrollView
-              contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-              keyboardShouldPersistTaps="handled"
+              {...scrollProps}
+              contentContainerStyle={{ padding: 16, paddingBottom: contentPaddingBottom }}
             >
               {loading && <ActivityIndicator color={colors.primary} style={{ marginBottom: 12 }} />}
+              {!!dataError && (
+                <TouchableOpacity
+                  onPress={() => token && loadAdminData(token)}
+                  style={[styles.errorBanner, { backgroundColor: colors.roseSoft, borderColor: colors.rose }]}
+                >
+                  <Ionicons name="refresh" size={16} color={colors.rose} />
+                  <Text style={{ color: colors.rose, fontSize: 12.5, fontWeight: '700', flex: 1 }}>
+                    {dataError} — Tap to retry
+                  </Text>
+                </TouchableOpacity>
+              )}
 
               {tab === 'overview' && (
                 <>
@@ -344,6 +405,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                   <TextInput
                     value={newTitle}
                     onChangeText={setNewTitle}
+                    onFocus={handleInputFocus}
                     placeholder="Course Title (e.g. WBJEE Counseling Pass)"
                     placeholderTextColor={colors.textSubtle}
                     style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}
@@ -351,6 +413,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                   <TextInput
                     value={newSlug}
                     onChangeText={setNewSlug}
+                    onFocus={handleInputFocus}
                     placeholder="URL Slug (e.g. wbjee-pass)"
                     placeholderTextColor={colors.textSubtle}
                     style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}
@@ -358,6 +421,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                   <TextInput
                     value={newSubtitle}
                     onChangeText={setNewSubtitle}
+                    onFocus={handleInputFocus}
                     placeholder="Short Subtitle"
                     placeholderTextColor={colors.textSubtle}
                     style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}
@@ -366,6 +430,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                     <TextInput
                       value={newPrice}
                       onChangeText={setNewPrice}
+                      onFocus={handleInputFocus}
                       keyboardType="number-pad"
                       placeholder="Price (INR)"
                       placeholderTextColor={colors.textSubtle}
@@ -374,6 +439,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                     <TextInput
                       value={newOriginal}
                       onChangeText={setNewOriginal}
+                      onFocus={handleInputFocus}
                       keyboardType="number-pad"
                       placeholder="MRP (INR)"
                       placeholderTextColor={colors.textSubtle}
@@ -383,6 +449,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                   <TextInput
                     value={newFeatures}
                     onChangeText={setNewFeatures}
+                    onFocus={handleInputFocus}
                     multiline
                     numberOfLines={4}
                     placeholder="One feature per line"
@@ -440,7 +507,34 @@ const styles = StyleSheet.create({
   loginTitle: {
     fontSize: 21,
     fontWeight: '900',
-    marginBottom: 14,
+    marginBottom: 6,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 12,
+    marginBottom: 10,
+    paddingRight: 8,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 14,
+  },
+  eyeBtn: {
+    padding: 6,
   },
   input: {
     borderWidth: 1,

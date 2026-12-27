@@ -24,8 +24,9 @@ import {
   SpringPressable,
 } from '../components/MotionComponents';
 import {
-  BANNER_HERO_EDTECH,
-  BANNER_PREDICTOR,
+  BANNER_COUNSELING_VIBRANT,
+  BANNER_MENTOR_VIBRANT,
+  BANNER_PREDICTOR_VIBRANT,
   BOARD_CHOICES,
   CAMPUS_SPOTLIGHT,
   COUNSELING_HIGHLIGHTS,
@@ -34,6 +35,7 @@ import {
 } from '../data/content';
 import { apiFetch, CounselingPlatform, Course, WEB_URL } from '../lib/api';
 import { useTheme } from '../lib/theme';
+import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
 interface HomeScreenProps {
   platforms: CounselingPlatform[];
@@ -85,6 +87,8 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { colors, isDark } = useTheme();
   const { width: screenWidth } = useWindowDimensions();
+  const { contentPaddingBottom, scrollProps, handleInputFocus } =
+    useKeyboardScroll(118);
   const heroCardWidth = Math.max(280, screenWidth - 32);
   const heroRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [heroIdx, setHeroIdx] = useState(0);
@@ -107,34 +111,46 @@ export function HomeScreen({
         key: 'hero-counseling',
         badge: '2026 COUNSELING',
         badgeIcon: 'sparkles' as const,
+        badgeAccent: '#FDE047',
         title: 'Turn JEE Rank Into Dream Seat',
-        subtitle: 'Data-backed JoSAA, CSAB & State choice filling.',
+        subtitle: 'JoSAA, CSAB & AKTU choice filling',
+        stat: '5,000+ Mentored • 4.9★',
         cta: 'Explore Plans',
-        image: BANNER_HERO_EDTECH,
+        ctaColor: '#1D4ED8',
+        image: BANNER_COUNSELING_VIBRANT,
+        scrim: ['rgba(15, 39, 108, 0.45)', 'rgba(15, 39, 108, 0.08)', 'transparent'] as const,
         onPress: () => onNavigateTab('courses'),
       },
       {
         key: 'hero-predictor',
         badge: 'AI RANK ENGINE',
         badgeIcon: 'analytics' as const,
+        badgeAccent: '#6EE7B7',
         title: 'Predict IIT, NIT & IIIT Cutoffs',
-        subtitle: 'See safe, realistic & dream branches in seconds.',
-        cta: 'Try Simulator',
-        image: BANNER_PREDICTOR,
+        subtitle: 'Safe & dream branches in seconds',
+        stat: '8+ Counseling Boards',
+        cta: 'Open Predictor',
+        ctaColor: '#047857',
+        image: BANNER_PREDICTOR_VIBRANT,
+        scrim: ['rgba(4, 78, 59, 0.45)', 'rgba(4, 78, 59, 0.08)', 'transparent'] as const,
         onPress: () => onNavigateTab('simulator'),
       },
       {
         key: 'hero-mentors',
-        badge: `${stats.mentoredStudents} MENTORED`,
+        badge: `${stats.mentoredStudents} TRUSTED`,
         badgeIcon: 'school' as const,
-        title: 'Personalized AI & Senior Mentors',
-        subtitle: 'Ask College Info Agent anything about rounds.',
+        badgeAccent: '#FDBA74',
+        title: 'Personal AI & Senior Mentors',
+        subtitle: 'Round-by-round guidance on demand',
+        stat: `${stats.yearsExperience} Experience`,
         cta: 'Ask AI Mentor',
-        image: CAMPUS_SPOTLIGHT[1].image,
+        ctaColor: '#4338CA',
+        image: BANNER_MENTOR_VIBRANT,
+        scrim: ['rgba(49, 46, 129, 0.45)', 'rgba(49, 46, 129, 0.08)', 'transparent'] as const,
         onPress: onOpenAgent,
       },
     ],
-    [stats.mentoredStudents, onNavigateTab, onOpenAgent],
+    [stats.mentoredStudents, stats.yearsExperience, onNavigateTab, onOpenAgent],
   );
 
   useEffect(() => {
@@ -249,8 +265,8 @@ export function HomeScreen({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
-      keyboardShouldPersistTaps="handled"
+      {...scrollProps}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: contentPaddingBottom }]}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -285,30 +301,35 @@ export function HomeScreen({
             >
               <Image source={slide.image} style={styles.heroBg} resizeMode="cover" />
               <LinearGradient
-                colors={[
-                  'rgba(6, 11, 24, 0.90)',
-                  'rgba(15, 23, 42, 0.68)',
-                  'rgba(15, 23, 42, 0.25)',
-                ]}
+                colors={slide.scrim}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={styles.heroSlideGradient}
               >
                 <View style={styles.heroPill}>
-                  <Ionicons name={slide.badgeIcon} size={12} color="#38BDF8" />
+                  <Ionicons name={slide.badgeIcon} size={11.5} color={slide.badgeAccent} />
                   <Text style={styles.heroPillText}>{slide.badge}</Text>
                 </View>
 
-                <Text style={styles.heroTitle} numberOfLines={2}>
-                  {slide.title}
-                </Text>
-                <Text style={styles.heroSubtitle} numberOfLines={1}>
-                  {slide.subtitle}
-                </Text>
+                <View style={styles.heroCopyBlock}>
+                  <Text style={styles.heroTitle} numberOfLines={2}>
+                    {slide.title}
+                  </Text>
+                  <Text style={styles.heroSubtitle} numberOfLines={1}>
+                    {slide.subtitle}
+                  </Text>
+                </View>
 
-                <View style={styles.heroSlideCta}>
-                  <Text style={styles.heroSlideCtaText}>{slide.cta}</Text>
-                  <Ionicons name="arrow-forward" size={14} color="#0F172A" />
+                <View style={styles.heroBottomRow}>
+                  <View style={styles.heroSlideCta}>
+                    <Text style={[styles.heroSlideCtaText, { color: slide.ctaColor }]}>
+                      {slide.cta}
+                    </Text>
+                    <Ionicons name="arrow-forward" size={13.5} color={slide.ctaColor} />
+                  </View>
+                  <Text style={styles.heroStatText} numberOfLines={1}>
+                    {slide.stat}
+                  </Text>
                 </View>
               </LinearGradient>
             </TouchableOpacity>
@@ -798,6 +819,7 @@ export function HomeScreen({
           <TextInput
             value={leadName}
             onChangeText={setLeadName}
+            onFocus={handleInputFocus}
             placeholder="Your Name"
             placeholderTextColor={colors.textSubtle}
             style={[
@@ -808,6 +830,7 @@ export function HomeScreen({
           <TextInput
             value={leadPhone}
             onChangeText={setLeadPhone}
+            onFocus={handleInputFocus}
             keyboardType="phone-pad"
             placeholder="WhatsApp Mobile Number"
             placeholderTextColor={colors.textSubtle}
@@ -819,6 +842,7 @@ export function HomeScreen({
           <TextInput
             value={leadRank}
             onChangeText={setLeadRank}
+            onFocus={handleInputFocus}
             placeholder="JEE Rank / Percentile (Optional)"
             placeholderTextColor={colors.textSubtle}
             style={[
@@ -829,6 +853,7 @@ export function HomeScreen({
           <TextInput
             value={leadBoard}
             onChangeText={setLeadBoard}
+            onFocus={handleInputFocus}
             placeholder="Target Counseling (e.g. JoSAA + CSAB / AKTU)"
             placeholderTextColor={colors.textSubtle}
             style={[
@@ -862,6 +887,8 @@ export function HomeScreen({
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={handleFooterSecretTap}
+          onLongPress={onOpenAdmin}
+          delayLongPress={900}
           style={[styles.guaranteePill, { backgroundColor: colors.emeraldSoft }]}
         >
           <Ionicons name="shield-checkmark" size={14} color={colors.emerald} />
@@ -920,16 +947,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   heroBannerCard: {
-    height: 204,
+    height: 190,
     borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#0F172A',
+    backgroundColor: '#1E3A8A',
     shadowColor: '#0F172A',
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 5,
   },
   heroBg: {
     ...StyleSheet.absoluteFill,
@@ -938,54 +965,73 @@ const styles = StyleSheet.create({
   },
   heroSlideGradient: {
     flex: 1,
-    padding: 18,
+    padding: 16,
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
   heroPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    gap: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     paddingHorizontal: 10,
-    paddingVertical: 4.5,
+    paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.35)',
+    borderColor: 'rgba(255, 255, 255, 0.34)',
   },
   heroPillText: {
-    color: '#E0F2FE',
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  heroCopyBlock: {
+    maxWidth: '64%',
+    gap: 4,
   },
   heroTitle: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '900',
-    lineHeight: 27,
-    maxWidth: '78%',
+    lineHeight: 24,
     letterSpacing: -0.3,
+    textShadowColor: 'rgba(15, 23, 42, 0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   heroSubtitle: {
-    color: 'rgba(241, 245, 249, 0.90)',
-    fontSize: 12.5,
-    lineHeight: 17,
-    maxWidth: '80%',
+    color: 'rgba(255, 255, 255, 0.92)',
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
+  },
+  heroBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   heroSlideCta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 8.5,
-    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 11,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
   },
   heroSlideCtaText: {
-    color: '#0F172A',
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '900',
+  },
+  heroStatText: {
+    color: 'rgba(255, 255, 255, 0.88)',
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   allotmentStrip: {
     marginHorizontal: 16,

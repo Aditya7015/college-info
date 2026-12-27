@@ -55,13 +55,13 @@ function SplashIntro({ onDone }: { onDone: () => void }) {
       Animated.spring(scale, {
         toValue: 1,
         useNativeDriver: true,
-        speed: 14,
-        bounciness: 8,
+        speed: 18,
+        bounciness: 6,
       }),
-      Animated.delay(450),
+      Animated.delay(240),
       Animated.timing(opacity, {
         toValue: 0,
-        duration: 320,
+        duration: 260,
         easing: Easing.out(Easing.ease),
         useNativeDriver: true,
       }),
@@ -104,18 +104,15 @@ function AppShell() {
   const [agentOpen, setAgentOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const [kbHeight, setKbHeight] = useState(0);
 
   useEffect(() => {
     const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const s1 = Keyboard.addListener(showEvt, (e) => {
+    const s1 = Keyboard.addListener(showEvt, () => {
       setKeyboardOpen(true);
-      setKbHeight(e.endCoordinates?.height ?? 280);
     });
     const s2 = Keyboard.addListener(hideEvt, () => {
       setKeyboardOpen(false);
-      setKbHeight(0);
     });
     return () => {
       s1.remove();
@@ -255,12 +252,7 @@ function AppShell() {
 
       {/* Main Content with Tab Transition & Keyboard Clearance */}
       <KeyboardAvoidingView
-        style={[
-          styles.content,
-          Platform.OS === 'android' && kbHeight > 0
-            ? { paddingBottom: kbHeight }
-            : undefined,
-        ]}
+        style={styles.content}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <Animated.View

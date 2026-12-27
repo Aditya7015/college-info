@@ -3,7 +3,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -13,6 +12,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -23,6 +23,7 @@ import {
   WEB_URL,
 } from '../lib/api';
 import { useTheme } from '../lib/theme';
+import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
 interface RazorpayCheckoutModalProps {
   course: Course | null;
@@ -38,6 +39,9 @@ export function RazorpayCheckoutModal({
   onClose,
 }: RazorpayCheckoutModalProps) {
   const { colors } = useTheme();
+  const { height: winHeight } = useWindowDimensions();
+  const { kbHeight, contentPaddingBottom, scrollProps, handleInputFocus } =
+    useKeyboardScroll(44);
   const [step, setStep] = useState<'details' | 'razorpay' | 'upi' | 'done'>('details');
   const [studentName, setStudentName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,20 +54,6 @@ export function RazorpayCheckoutModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState<EnrollmentOrderResponse | null>(null);
-  const [kbHeight, setKbHeight] = useState(0);
-
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const s1 = Keyboard.addListener(showEvent, (e) => {
-      setKbHeight(e.endCoordinates?.height ?? 0);
-    });
-    const s2 = Keyboard.addListener(hideEvent, () => setKbHeight(0));
-    return () => {
-      s1.remove();
-      s2.remove();
-    };
-  }, []);
 
   const razorpayHtml = useMemo(() => {
     if (!order?.razorpay) return '';
@@ -216,6 +206,9 @@ export function RazorpayCheckoutModal({
     }
   };
 
+  const sheetMaxHeight =
+    kbHeight > 0 ? Math.max(280, winHeight - kbHeight - 36) : Math.round(winHeight * 0.91);
+
   return (
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -225,7 +218,7 @@ export function RazorpayCheckoutModal({
           Platform.OS === 'android' && kbHeight > 0 ? { paddingBottom: kbHeight } : null,
         ]}
       >
-        <View style={[styles.sheet, { backgroundColor: colors.card }]}>
+        <View style={[styles.sheet, { backgroundColor: colors.card, maxHeight: sheetMaxHeight }]}>
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <View style={styles.secureBadge}>
@@ -258,11 +251,15 @@ export function RazorpayCheckoutModal({
           )}
 
           {step === 'details' && (
-            <ScrollView contentContainerStyle={styles.formBody} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              {...scrollProps}
+              contentContainerStyle={[styles.formBody, { paddingBottom: contentPaddingBottom }]}
+            >
               <Text style={[styles.label, { color: colors.textMuted }]}>Student Full Name *</Text>
               <TextInput
                 value={studentName}
                 onChangeText={setStudentName}
+                onFocus={handleInputFocus}
                 placeholder="e.g. Aditya Tiwari"
                 placeholderTextColor={colors.textSubtle}
                 style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}
@@ -272,6 +269,7 @@ export function RazorpayCheckoutModal({
               <TextInput
                 value={email}
                 onChangeText={setEmail}
+                onFocus={handleInputFocus}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 placeholder="aditya@gmail.com"
@@ -283,6 +281,7 @@ export function RazorpayCheckoutModal({
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
+                onFocus={handleInputFocus}
                 keyboardType="phone-pad"
                 placeholder="10-digit mobile number"
                 placeholderTextColor={colors.textSubtle}
@@ -295,6 +294,7 @@ export function RazorpayCheckoutModal({
               <TextInput
                 value={examRank}
                 onChangeText={setExamRank}
+                onFocus={handleInputFocus}
                 placeholder="e.g. 42500"
                 placeholderTextColor={colors.textSubtle}
                 style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}
@@ -380,8 +380,8 @@ export function RazorpayCheckoutModal({
 
           {step === 'upi' && order && (
             <ScrollView
-              contentContainerStyle={styles.formBody}
-              keyboardShouldPersistTaps="handled"
+              {...scrollProps}
+              contentContainerStyle={[styles.formBody, { paddingBottom: contentPaddingBottom }]}
             >
               <Text style={[styles.label, { color: colors.text }]}>
                 Direct UPI Payment (₹{order.upi.amount})
@@ -400,6 +400,7 @@ export function RazorpayCheckoutModal({
               <TextInput
                 value={utrNumber}
                 onChangeText={setUtrNumber}
+                onFocus={handleInputFocus}
                 placeholder="Enter 12-digit UTR / Ref ID"
                 placeholderTextColor={colors.textSubtle}
                 style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt }]}

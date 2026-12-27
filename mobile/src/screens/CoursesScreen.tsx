@@ -12,6 +12,7 @@ import {
 import { CourseCard } from '../components/CourseCard';
 import { Course } from '../lib/api';
 import { useTheme } from '../lib/theme';
+import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
 interface CoursesScreenProps {
   courses: Course[];
@@ -35,6 +36,8 @@ export function CoursesScreen({
   onEnroll,
 }: CoursesScreenProps) {
   const { colors } = useTheme();
+  const { contentPaddingBottom, scrollProps, handleInputFocus } =
+    useKeyboardScroll(112);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
 
@@ -58,7 +61,8 @@ export function CoursesScreen({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
+      {...scrollProps}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: contentPaddingBottom }]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
       }
@@ -85,6 +89,7 @@ export function CoursesScreen({
         <TextInput
           value={query}
           onChangeText={setQuery}
+          onFocus={handleInputFocus}
           placeholder="Search JoSAA, CSAB, IPU, MPDTE, HSTES..."
           placeholderTextColor={colors.textSubtle}
           style={[styles.searchInput, { color: colors.text }]}

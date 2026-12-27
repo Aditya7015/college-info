@@ -3,8 +3,9 @@ import { Course } from '../lib/api';
 
 export const LOGO_IMAGE: ImageSourcePropType = require('../../assets/icon.png');
 export const SPLASH_IMAGE: ImageSourcePropType = require('../../assets/splash-icon.png');
-export const BANNER_HERO_EDTECH: ImageSourcePropType = require('../../assets/images/banner-hero-edtech.jpg');
-export const BANNER_PREDICTOR: ImageSourcePropType = require('../../assets/images/banner-predictor.jpg');
+export const BANNER_COUNSELING_VIBRANT: ImageSourcePropType = require('../../assets/images/banner-counseling-vibrant.jpg');
+export const BANNER_PREDICTOR_VIBRANT: ImageSourcePropType = require('../../assets/images/banner-predictor-vibrant.jpg');
+export const BANNER_MENTOR_VIBRANT: ImageSourcePropType = require('../../assets/images/banner-mentor-vibrant.jpg');
 
 export interface CampusCard {
   name: string;

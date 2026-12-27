@@ -14,12 +14,13 @@ import {
 import { CourseCard } from '../components/CourseCard';
 import { SpringPressable } from '../components/MotionComponents';
 import {
-  BANNER_PREDICTOR,
+  BANNER_PREDICTOR_VIBRANT,
   computeRankPredictions,
   PredictionResult,
 } from '../data/content';
 import { Course } from '../lib/api';
 import { useTheme } from '../lib/theme';
+import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
 interface SimulatorScreenProps {
   courses: Course[];
@@ -107,6 +108,8 @@ export function SimulatorScreen({
   onOpenAgent,
 }: SimulatorScreenProps) {
   const { colors } = useTheme();
+  const { contentPaddingBottom, scrollProps, handleInputFocus } =
+    useKeyboardScroll(112);
   const [rank, setRank] = useState('35000');
   const [category, setCategory] = useState('GENERAL');
   const [domicile, setDomicile] = useState('UP');
@@ -125,9 +128,9 @@ export function SimulatorScreen({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
+      {...scrollProps}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: contentPaddingBottom }]}
       showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
     >
       <Text style={[styles.eyebrow, { color: colors.primary }]}>
         INTERACTIVE RANK PREDICTOR
@@ -141,9 +144,9 @@ export function SimulatorScreen({
 
       {/* EdTech Predictor Banner Card */}
       <View style={styles.indexBannerWrap}>
-        <Image source={BANNER_PREDICTOR} style={styles.indexBannerBg} resizeMode="cover" />
+        <Image source={BANNER_PREDICTOR_VIBRANT} style={styles.indexBannerBg} resizeMode="cover" />
         <LinearGradient
-          colors={['rgba(6, 11, 24, 0.72)', 'rgba(15, 23, 42, 0.88)']}
+          colors={['rgba(4, 120, 87, 0.72)', 'rgba(6, 78, 59, 0.56)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.indexBanner}
@@ -180,6 +183,7 @@ export function SimulatorScreen({
         <TextInput
           value={rank}
           onChangeText={setRank}
+          onFocus={handleInputFocus}
           keyboardType="number-pad"
           placeholder="e.g. 35000"
           placeholderTextColor={colors.textSubtle}

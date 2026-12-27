@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { apiFetch, Course, SuggestedCourse } from '../lib/api';
@@ -61,24 +62,35 @@ export function AgentModal({
   onSelectCourse,
 }: AgentModalProps) {
   const { colors } = useTheme();
+  const { height: winHeight } = useWindowDimensions();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [kbHeight, setKbHeight] = useState(0);
+  const [kbTop, setKbTop] = useState<number | null>(null);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
     const s1 = Keyboard.addListener(showEvent, (e) => {
-      setKbHeight(e.endCoordinates?.height ?? 0);
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+      const h = e.endCoordinates?.height ?? 300;
+      const top =
+        e.endCoordinates?.screenY && e.endCoordinates.screenY > 0
+          ? e.endCoordinates.screenY
+          : winHeight - h;
+      setKbHeight(Math.max(h, winHeight - top));
+      setKbTop(top);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 90);
     });
-    const s2 = Keyboard.addListener(hideEvent, () => setKbHeight(0));
+    const s2 = Keyboard.addListener(hideEvent, () => {
+      setKbHeight(0);
+      setKbTop(null);
+    });
     return () => {
       s1.remove();
       s2.remove();
     };
-  }, []);
+  }, [winHeight]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -135,6 +147,11 @@ export function AgentModal({
     }
   };
 
+  const sheetHeight =
+    kbHeight > 0
+      ? Math.max(250, (kbTop ?? winHeight - kbHeight) - 36)
+      : Math.round(winHeight * 0.86);
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -147,8 +164,7 @@ export function AgentModal({
         <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.card },
-            kbHeight > 0 ? { height: '94%' } : null,
+            { backgroundColor: colors.card, height: sheetHeight },
           ]}
         >
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -290,6 +306,7 @@ export function AgentModal({
             <TextInput
               value={input}
               onChangeText={setInput}
+              onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120)}
               placeholder="Ask rank, JoSAA, CSAB, AKTU..."
               placeholderTextColor={colors.textSubtle}
               onSubmitEditing={() => sendMessage()}
