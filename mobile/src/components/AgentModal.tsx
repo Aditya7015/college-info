@@ -1,4 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
+import * as Speech from 'expo-speech';
 import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,13 +16,14 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { apiFetch, CollegeMatchCard, Course, SuggestedCourse } from '../lib/api';
+import { API_URL, apiFetch, CollegeMatchCard, Course, SuggestedCourse } from '../lib/api';
 import { useTheme } from '../lib/theme';
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
+  isVoice?: boolean;
   collegeMatches?: CollegeMatchCard[];
   recommendedBoards?: string[];
   suggestedCourses?: SuggestedCourse[];
@@ -101,6 +104,41 @@ export function AgentModal({
   const [stateInput, setStateInput] = useState('Uttar Pradesh');
   const [kbHeight, setKbHeight] = useState(0);
   const [kbTop, setKbTop] = useState<number | null>(null);
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recordingRef = useRef<Audio.Recording | null>(null);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopSpeech = () => {
+    Speech.stop();
+    setPlayingMessageId(null);
+  };
+
+  useEffect(() => {
+    if (!visible) {
+      stopSpeech();
+      if (recordTimerRef.current) {
+        clearInterval(recordTimerRef.current);
+        recordTimerRef.current = null;
+      }
+      if (recordingRef.current) {
+        recordingRef.current.stopAndUnloadAsync().catch(() => {});
+        recordingRef.current = null;
+        setRecording(false);
+        setRecordSeconds(0);
+      }
+    }
+  }, [visible]);
+
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -195,6 +233,173 @@ export function AgentModal({
     }
   };
 
+  const speakMessage = (messageId: string, rawText: string) => {
+    if (playingMessageId === messageId) {
+      stopSpeech();
+      return;
+    }
+    Speech.stop();
+    const clean = rawText
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/[*_`#>•]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 650);
+    if (!clean) return;
+    setPlayingMessageId(messageId);
+    const hasDevanagari = /[\u0900-\u097F]/.test(clean);
+    Speech.speak(clean, {
+      language: hasDevanagari ? 'hi-IN' : 'en-IN',
+      rate: 1.0,
+      onDone: () => setPlayingMessageId(null),
+      onStopped: () => setPlayingMessageId(null),
+      onError: () => setPlayingMessageId(null),
+    });
+  };
+
+  const startVoiceRecording = async () => {
+    if (sending || recording) return;
+    setVoiceError(null);
+    stopSpeech();
+    Keyboard.dismiss();
+
+    try {
+      const perm = await Audio.requestPermissionsAsync();
+      if (!perm.granted) {
+        setVoiceError('Microphone permission denied. Please enable it in Settings.');
+        return;
+      }
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      const { recording: rec } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY,
+      );
+      recordingRef.current = rec;
+      setRecording(true);
+      setRecordSeconds(0);
+      recordTimerRef.current = setInterval(() => {
+        setRecordSeconds((s) => {
+          if (s >= 59) {
+            void stopAndSendVoiceRecording();
+            return 0;
+          }
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      setVoiceError('Could not start microphone recording. Please try again.');
+    }
+  };
+
+  const cancelVoiceRecording = async () => {
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    setRecording(false);
+    setRecordSeconds(0);
+    if (recordingRef.current) {
+      try {
+        await recordingRef.current.stopAndUnloadAsync();
+      } catch {
+        // ignore
+      }
+      recordingRef.current = null;
+    }
+  };
+
+  const stopAndSendVoiceRecording = async () => {
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    setRecording(false);
+    setRecordSeconds(0);
+
+    const rec = recordingRef.current;
+    recordingRef.current = null;
+    if (!rec) return;
+
+    let uri: string | null = null;
+    try {
+      await rec.stopAndUnloadAsync();
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
+      uri = rec.getURI();
+    } catch {
+      setVoiceError('Failed to finalize audio recording.');
+      return;
+    }
+
+    if (!uri) {
+      setVoiceError('No audio captured. Please try speaking again.');
+      return;
+    }
+
+    const tempId = `u-voice-${Date.now()}`;
+    const history = messages
+      .filter((m) => m.id !== 'welcome')
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    setMessages((prev) => [
+      ...prev,
+      { id: tempId, role: 'user', text: 'Transcribing voice message...', isVoice: true },
+    ]);
+    setSending(true);
+    setVoiceError(null);
+
+    try {
+      const form = new FormData();
+      form.append('audio', {
+        uri,
+        name: 'voice.m4a',
+        type: 'audio/m4a',
+      } as unknown as Blob);
+      form.append('history', JSON.stringify(history));
+      form.append('includeAudio', 'false');
+
+      const res = await fetch(`${API_URL}/chat/voice`, {
+        method: 'POST',
+        body: form,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.message || 'Could not process voice message.');
+      }
+
+      const replyId = `m-${Date.now()}`;
+      setMessages((prev) => [
+        ...prev.map((m) =>
+          m.id === tempId ? { ...m, text: data.transcript || 'Voice message' } : m,
+        ),
+        {
+          id: replyId,
+          role: 'model',
+          text: data.reply,
+          collegeMatches: data.collegeMatches,
+          recommendedBoards: data.recommendedBoards,
+          suggestedCourses: data.suggestedCourses,
+        },
+      ]);
+
+      if (voiceReplyEnabled && data.reply) {
+        speakMessage(replyId, data.reply);
+      }
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setVoiceError(
+        err instanceof Error ? err.message : 'Voice message failed. Please try again.',
+      );
+    } finally {
+      setSending(false);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    }
+  };
+
   const handlePredictFromBar = () => {
     const numericRank = Math.max(1, Number(rankInput.replace(/\D/g, '')) || 42000);
     const label = `Predict colleges & counseling for Rank ${numericRank.toLocaleString('en-IN')}, ${categoryInput}, Home State: ${stateInput}`;
@@ -241,6 +446,26 @@ export function AgentModal({
               </View>
             </View>
             <View style={styles.headerActions}>
+              <TouchableOpacity
+                onPress={() => {
+                  const next = !voiceReplyEnabled;
+                  setVoiceReplyEnabled(next);
+                  if (!next) stopSpeech();
+                }}
+                accessibilityLabel={voiceReplyEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+                style={[
+                  styles.iconBtn,
+                  {
+                    backgroundColor: voiceReplyEnabled ? colors.primarySoft : colors.cardAlt,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={voiceReplyEnabled ? 'volume-high' : 'volume-mute'}
+                  size={16}
+                  color={voiceReplyEnabled ? colors.primary : colors.textMuted}
+                />
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setShowProfileBar((v) => !v)}
                 style={[styles.profileToggleBtn, { backgroundColor: colors.primarySoft }]}
@@ -384,11 +609,41 @@ export function AgentModal({
                   ]}
                 >
                   {isUser ? (
-                    <Text style={{ color: '#FFFFFF', fontSize: 13.5, lineHeight: 19 }}>
-                      {msg.text}
-                    </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      {msg.isVoice && (
+                        <Ionicons name="mic" size={14} color="#FFFFFF" style={{ opacity: 0.9 }} />
+                      )}
+                      <Text style={{ color: '#FFFFFF', fontSize: 13.5, lineHeight: 19, flexShrink: 1 }}>
+                        {msg.text}
+                      </Text>
+                    </View>
                   ) : (
-                    renderFormattedText(msg.text, colors.text)
+                    <>
+                      {renderFormattedText(msg.text, colors.text)}
+                      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 6 }}>
+                        <TouchableOpacity
+                          onPress={() => speakMessage(msg.id, msg.text)}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 4,
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            borderRadius: 8,
+                            backgroundColor: colors.primarySoft,
+                          }}
+                        >
+                          <Ionicons
+                            name={playingMessageId === msg.id ? 'stop-circle' : 'volume-high-outline'}
+                            size={13}
+                            color={colors.primary}
+                          />
+                          <Text style={{ color: colors.primary, fontSize: 10.5, fontWeight: '800' }}>
+                            {playingMessageId === msg.id ? 'Stop' : 'Listen'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </>
                   )}
 
                   {msg.recommendedBoards && msg.recommendedBoards.length > 0 && (
@@ -534,34 +789,132 @@ export function AgentModal({
             )}
           </ScrollView>
 
-          <View style={[styles.inputBar, { borderTopColor: colors.border, backgroundColor: colors.card }]}>
-            <TextInput
-              value={input}
-              onChangeText={setInput}
-              onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120)}
-              placeholder="Ask follow-up (e.g. CSE options in UP)..."
-              placeholderTextColor={colors.textSubtle}
-              onSubmitEditing={() => sendMessage()}
+          {voiceError && (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: 14,
+                paddingVertical: 7,
+                backgroundColor: '#FEF2F2',
+                borderTopWidth: 1,
+                borderTopColor: '#FECACA',
+              }}
+            >
+              <Text style={{ color: '#B91C1C', fontSize: 11.5, fontWeight: '600', flex: 1 }}>
+                {voiceError}
+              </Text>
+              <TouchableOpacity onPress={() => setVoiceError(null)} style={{ padding: 4 }}>
+                <Ionicons name="close" size={14} color="#B91C1C" />
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {recording ? (
+            <View
               style={[
-                styles.textInput,
-                { color: colors.text, backgroundColor: colors.cardAlt, borderColor: colors.border },
-              ]}
-            />
-            <TouchableOpacity
-              onPress={() => sendMessage()}
-              disabled={sending || !input.trim()}
-              style={[
-                styles.sendBtn,
-                { backgroundColor: input.trim() ? colors.primary : colors.cardAlt },
+                styles.inputBar,
+                {
+                  borderTopColor: colors.border,
+                  backgroundColor: '#FEF2F2',
+                  justifyContent: 'space-between',
+                },
               ]}
             >
-              <Ionicons
-                name="send"
-                size={17}
-                color={input.trim() ? '#FFFFFF' : colors.textSubtle}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 5,
+                    backgroundColor: '#DC2626',
+                  }}
+                />
+                <Text style={{ color: '#B91C1C', fontSize: 13, fontWeight: '800' }}>
+                  Listening... 0:{String(recordSeconds).padStart(2, '0')}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <TouchableOpacity
+                  onPress={cancelVoiceRecording}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 9,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: '#FCA5A5',
+                    backgroundColor: '#FFFFFF',
+                  }}
+                >
+                  <Text style={{ color: '#991B1B', fontSize: 12, fontWeight: '700' }}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={stopAndSendVoiceRecording}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    paddingHorizontal: 14,
+                    paddingVertical: 9,
+                    borderRadius: 12,
+                    backgroundColor: '#DC2626',
+                  }}
+                >
+                  <Ionicons name="send" size={14} color="#FFFFFF" />
+                  <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>
+                    Send Voice
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <View style={[styles.inputBar, { borderTopColor: colors.border, backgroundColor: colors.card }]}>
+              <TouchableOpacity
+                onPress={startVoiceRecording}
+                disabled={sending}
+                accessibilityLabel="Speak your question"
+                style={[
+                  styles.sendBtn,
+                  {
+                    backgroundColor: colors.primarySoft,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <Ionicons name="mic" size={19} color={colors.primary} />
+              </TouchableOpacity>
+              <TextInput
+                value={input}
+                onChangeText={setInput}
+                onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120)}
+                placeholder="Type or tap mic to speak..."
+                placeholderTextColor={colors.textSubtle}
+                onSubmitEditing={() => sendMessage()}
+                style={[
+                  styles.textInput,
+                  { color: colors.text, backgroundColor: colors.cardAlt, borderColor: colors.border },
+                ]}
               />
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity
+                onPress={() => sendMessage()}
+                disabled={sending || !input.trim()}
+                style={[
+                  styles.sendBtn,
+                  { backgroundColor: input.trim() ? colors.primary : colors.cardAlt },
+                ]}
+              >
+                <Ionicons
+                  name="send"
+                  size={17}
+                  color={input.trim() ? '#FFFFFF' : colors.textSubtle}
+                />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

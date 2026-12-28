@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -107,5 +117,102 @@ export class ChatController {
   @Post('insights')
   getPredictorInsights(@Body() dto: PredictorInsightsDto) {
     return this.chatService.getPredictorInsights(dto);
+  }
+
+  @Post('voice')
+  @UseInterceptors(
+    FileInterceptor('audio', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  async sendVoiceMessage(
+    @UploadedFile()
+    file: { buffer: Buffer; mimetype: string; originalname: string } | undefined,
+    @Body()
+    body: {
+      history?: string;
+      profile?: string;
+      includeAudio?: string;
+    },
+  ) {
+    if (!file || !file.buffer?.length) {
+      throw new BadRequestException('Please record an audio message first.');
+    }
+
+    const transcript = await this.chatService.transcribeAudio(
+      file.buffer,
+      file.mimetype || 'audio/webm',
+      file.originalname || 'voice.webm',
+    );
+
+    if (!transcript) {
+      throw new BadRequestException(
+        'Could not hear speech clearly. Please speak a bit closer to the mic.',
+      );
+    }
+
+    let parsedHistory: ChatTurn[] = [];
+    if (body?.history) {
+      try {
+        const raw = JSON.parse(body.history);
+        if (Array.isArray(raw)) {
+          parsedHistory = raw.slice(-12);
+        }
+      } catch {
+        parsedHistory = [];
+      }
+    }
+
+    let parsedProfile: ChatProfileInput | undefined;
+    if (body?.profile) {
+      try {
+        const raw = JSON.parse(body.profile);
+        if (raw && typeof raw === 'object') {
+          parsedProfile = raw as ChatProfileInput;
+        }
+      } catch {
+        parsedProfile = undefined;
+      }
+    }
+
+    const result = await this.chatService.reply(
+      transcript,
+      parsedHistory,
+      parsedProfile,
+    );
+
+    let audioBase64: string | undefined;
+    if (body?.includeAudio !== 'false') {
+      const audioBuf = await this.chatService.synthesizeSpeech(result.reply);
+      if (audioBuf) {
+        audioBase64 = audioBuf.toString('base64');
+      }
+    }
+
+    return {
+      transcript,
+      ...result,
+      ...(audioBase64
+        ? { audioBase64, audioMimeType: 'audio/mpeg' }
+        : {}),
+    };
+  }
+
+  @Post('tts')
+  async synthesizeSpeech(
+    @Body() body: { text?: string; voice?: string },
+  ) {
+    const text = (body?.text ?? '').trim();
+    if (!text) {
+      throw new BadRequestException('Text is required for speech synthesis.');
+    }
+    const audioBuf = await this.chatService.synthesizeSpeech(
+      text.slice(0, 1000),
+      body?.voice,
+    );
+    return {
+      audioBase64: audioBuf ? audioBuf.toString('base64') : null,
+      mimeType: 'audio/mpeg',
+    };
   }
 }

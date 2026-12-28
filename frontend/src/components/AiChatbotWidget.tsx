@@ -1,16 +1,20 @@
 'use client';
 
-import { apiFetch } from '@/lib/api';
+import { API_URL, apiFetch } from '@/lib/api';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Bot,
   ChevronDown,
   ChevronUp,
+  Mic,
   RotateCcw,
   Send,
   SlidersHorizontal,
   Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -40,6 +44,8 @@ interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   text: string;
+  isVoice?: boolean;
+  audioBase64?: string;
   collegeMatches?: CollegeMatchCard[];
   recommendedBoards?: string[];
   suggestedCourses?: SuggestedCourse[];
@@ -116,21 +122,54 @@ export function AiChatbotWidget() {
   const [rankInput, setRankInput] = useState('42000');
   const [categoryInput, setCategoryInput] = useState('OPEN');
   const [stateInput, setStateInput] = useState('Uttar Pradesh');
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'model',
-      text: '**Welcome to College Info Agent!**\nSelect your Rank, Category & Home State above (or type any question below) for instant cutoff matches & rank-matched counseling guidance.',
+      text: '**Welcome to College Info Agent!**\nSelect your Rank, Category & Home State above (or tap the mic to speak) for instant cutoff matches & rank-matched counseling guidance.',
     },
   ]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const cancelRecordingRef = useRef(false);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, sending, open]);
+  }, [messages, sending, open, recording]);
+
+  const stopAudioPlayback = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current.src = '';
+      audioPlayerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setPlayingMessageId(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopAudioPlayback();
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
 
   if (pathname?.startsWith('/admin')) {
     return null;
@@ -210,7 +249,217 @@ export function AiChatbotWidget() {
     });
   };
 
+  const playReplyAudio = async (messageId: string, text: string, cachedBase64?: string) => {
+    if (playingMessageId === messageId) {
+      stopAudioPlayback();
+      return;
+    }
+    stopAudioPlayback();
+    setPlayingMessageId(messageId);
+
+    const playBase64 = (b64: string) => {
+      const audio = new Audio(`data:audio/mpeg;base64,${b64}`);
+      audioPlayerRef.current = audio;
+      audio.onended = () => setPlayingMessageId(null);
+      audio.onerror = () => setPlayingMessageId(null);
+      audio.play().catch(() => setPlayingMessageId(null));
+    };
+
+    if (cachedBase64) {
+      playBase64(cachedBase64);
+      return;
+    }
+
+    try {
+      const ttsRes = await apiFetch<{ audioBase64: string | null }>('/chat/tts', {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      });
+      if (ttsRes.audioBase64) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === messageId ? { ...m, audioBase64: ttsRes.audioBase64 ?? undefined } : m,
+          ),
+        );
+        playBase64(ttsRes.audioBase64);
+        return;
+      }
+    } catch {
+      // Fallback to browser SpeechSynthesis below
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const clean = text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/[*_`#>•]/g, ' ');
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = /[\u0900-\u097F]/.test(clean) ? 'hi-IN' : 'en-IN';
+      utter.rate = 1.03;
+      utter.onend = () => setPlayingMessageId(null);
+      utter.onerror = () => setPlayingMessageId(null);
+      window.speechSynthesis.speak(utter);
+    } else {
+      setPlayingMessageId(null);
+    }
+  };
+
+  const sendVoiceBlob = async (blob: Blob, mimeType: string) => {
+    const tempId = `u-voice-${Date.now()}`;
+    const history = messages
+      .filter((m) => m.id !== 'welcome')
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    setMessages((prev) => [
+      ...prev,
+      { id: tempId, role: 'user', text: 'Transcribing voice message...', isVoice: true },
+    ]);
+    setSending(true);
+    setVoiceError(null);
+
+    try {
+      const form = new FormData();
+      const ext = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
+      form.append('audio', new File([blob], `voice.${ext}`, { type: mimeType || 'audio/webm' }));
+      form.append('history', JSON.stringify(history));
+      form.append('includeAudio', String(voiceReplyEnabled));
+
+      const res = await fetch(`${API_URL}/chat/voice`, {
+        method: 'POST',
+        body: form,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.message || 'Could not process voice message.');
+      }
+
+      const replyId = `m-${Date.now()}`;
+      setMessages((prev) => [
+        ...prev.map((m) =>
+          m.id === tempId ? { ...m, text: data.transcript || 'Voice message' } : m,
+        ),
+        {
+          id: replyId,
+          role: 'model',
+          text: data.reply,
+          audioBase64: data.audioBase64,
+          collegeMatches: data.collegeMatches,
+          recommendedBoards: data.recommendedBoards,
+          suggestedCourses: data.suggestedCourses,
+        },
+      ]);
+
+      if (voiceReplyEnabled) {
+        playReplyAudio(replyId, data.reply, data.audioBase64);
+      }
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setVoiceError(
+        err instanceof Error ? err.message : 'Voice message failed. Please try again.',
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const startVoiceRecording = async () => {
+    if (sending || recording) return;
+    setVoiceError(null);
+    stopAudioPlayback();
+
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === 'undefined'
+    ) {
+      setVoiceError('Voice recording is not supported in this browser.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const mimeCandidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus',
+      ];
+      const chosenMime =
+        mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
+
+      const recorder = chosenMime
+        ? new MediaRecorder(stream, { mimeType: chosenMime })
+        : new MediaRecorder(stream);
+
+      audioChunksRef.current = [];
+      cancelRecordingRef.current = false;
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          audioChunksRef.current.push(ev.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        if (recordTimerRef.current) {
+          clearInterval(recordTimerRef.current);
+          recordTimerRef.current = null;
+        }
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        setRecording(false);
+        setRecordSeconds(0);
+
+        if (cancelRecordingRef.current) {
+          audioChunksRef.current = [];
+          return;
+        }
+
+        const finalMime = recorder.mimeType || chosenMime || 'audio/webm';
+        const blob = new Blob(audioChunksRef.current, { type: finalMime });
+        audioChunksRef.current = [];
+        if (blob.size < 400) {
+          setVoiceError('Recording was too short. Hold or speak for at least 1 second.');
+          return;
+        }
+        void sendVoiceBlob(blob, finalMime);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start(250);
+      setRecording(true);
+      setRecordSeconds(0);
+      recordTimerRef.current = setInterval(() => {
+        setRecordSeconds((s) => {
+          if (s >= 59) {
+            recorder.stop();
+            return 0;
+          }
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      setVoiceError('Microphone access denied. Please allow mic permission in your browser.');
+    }
+  };
+
+  const stopVoiceRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      cancelRecordingRef.current = false;
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  const cancelVoiceRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      cancelRecordingRef.current = true;
+      mediaRecorderRef.current.stop();
+    }
+  };
+
   const resetChat = () => {
+    stopAudioPlayback();
+    setVoiceError(null);
     setShowProfileBar(true);
     setMessages([
       {
@@ -273,6 +522,27 @@ export function AiChatbotWidget() {
               </div>
 
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !voiceReplyEnabled;
+                    setVoiceReplyEnabled(next);
+                    if (!next) stopAudioPlayback();
+                  }}
+                  aria-label={voiceReplyEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+                  title={voiceReplyEnabled ? 'Voice replies ON' : 'Voice replies OFF'}
+                  className={`rounded-lg p-1.5 transition ${
+                    voiceReplyEnabled
+                      ? 'bg-white/20 text-white hover:bg-white/30'
+                      : 'text-white/65 hover:bg-white/15'
+                  }`}
+                >
+                  {voiceReplyEnabled ? (
+                    <Volume2 className="h-4 w-4" />
+                  ) : (
+                    <VolumeX className="h-4 w-4" />
+                  )}
+                </button>
                 <button
                   onClick={() => setShowProfileBar((v) => !v)}
                   title="Quick Rank Profile"
@@ -380,7 +650,38 @@ export function AiChatbotWidget() {
                         : 'rounded-bl-sm border border-slate-200 bg-white text-slate-800 shadow-sm dark:border-white/10 dark:bg-[#0E172A] dark:text-slate-200'
                     }`}
                   >
-                    {msg.role === 'model' ? renderFormattedLines(msg.text) : msg.text}
+                    {msg.role === 'model' ? (
+                      <>
+                        {renderFormattedLines(msg.text)}
+                        <div className="mt-1.5 flex items-center justify-end">
+                          <button
+                            type="button"
+                            onClick={() => playReplyAudio(msg.id, msg.text, msg.audioBase64)}
+                            aria-label={
+                              playingMessageId === msg.id ? 'Stop voice playback' : 'Listen to reply'
+                            }
+                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-blue-600 transition hover:bg-blue-50 dark:text-cyan-400 dark:hover:bg-white/10"
+                          >
+                            {playingMessageId === msg.id ? (
+                              <>
+                                <Square className="h-2.5 w-2.5 fill-current" />
+                                Stop
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="h-3 w-3" />
+                                Listen
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <span className="flex items-center gap-1.5">
+                        {msg.isVoice && <Mic className="h-3 w-3 shrink-0 opacity-85" />}
+                        <span>{msg.text}</span>
+                      </span>
+                    )}
                   </div>
 
                   {/* Priority Counseling Badges */}
@@ -486,30 +787,88 @@ export function AiChatbotWidget() {
               )}
             </div>
 
+            {voiceError && (
+              <div className="flex items-center justify-between gap-2 border-t border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/20 dark:bg-rose-950/40 dark:text-rose-300">
+                <span>{voiceError}</span>
+                <button
+                  type="button"
+                  onClick={() => setVoiceError(null)}
+                  aria-label="Dismiss voice error"
+                  className="rounded p-0.5 hover:bg-rose-200/50 dark:hover:bg-rose-500/20"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
             {/* Composer */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendMessage();
-              }}
-              className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5 dark:border-white/10 dark:bg-[#0B1221]"
-            >
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask a follow-up (e.g. CSE in UP?)..."
-                disabled={sending}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
-              />
-              <button
-                type="submit"
-                disabled={sending || !input.trim()}
-                aria-label="Send message"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:opacity-50"
+            {recording ? (
+              <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-rose-50/70 p-2.5 dark:border-white/10 dark:bg-rose-950/20">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-3 w-3">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-600" />
+                  </span>
+                  <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                    Listening... 0:{String(recordSeconds).padStart(2, '0')}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={cancelVoiceRecording}
+                    aria-label="Cancel voice recording"
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-[#0E172A] dark:text-slate-200"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={stopVoiceRecording}
+                    aria-label="Send voice message"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Send Voice
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessage();
+                }}
+                className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5 dark:border-white/10 dark:bg-[#0B1221]"
               >
-                <Send className="h-3.5 w-3.5" />
-              </button>
-            </form>
+                <button
+                  type="button"
+                  onClick={startVoiceRecording}
+                  disabled={sending}
+                  aria-label="Speak your question"
+                  title="Tap to speak"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+                >
+                  <Mic className="h-4 w-4" />
+                </button>
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Type or tap mic to speak..."
+                  disabled={sending}
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-white/[0.04] dark:text-white"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim()}
+                  aria-label="Send message"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:opacity-50"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

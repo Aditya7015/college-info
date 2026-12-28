@@ -26,7 +26,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "permissions": [
-        "INTERNET"
+        "INTERNET",
+        "RECORD_AUDIO"
       ],
       "predictiveBackGestureEnabled": false
     },

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { CacheService } from '../common/cache.service.js';
 import { CounselingBoard, PredictorService } from '../predictor/predictor.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -812,5 +813,119 @@ export class ChatService {
 
     await this.cache.set(cacheKey, response, 7200);
     return response;
+  }
+
+  async transcribeAudio(
+    audioBuffer: Buffer,
+    mimeType = 'audio/webm',
+    filename = 'voice.webm',
+  ): Promise<string> {
+    const groqKey = process.env.GROQ_API_KEY?.trim();
+    if (!groqKey) {
+      throw new Error('GROQ_API_KEY is not configured for voice transcription.');
+    }
+    if (!audioBuffer || audioBuffer.length === 0) {
+      return '';
+    }
+
+    const form = new FormData();
+    const blob = new Blob([new Uint8Array(audioBuffer)], {
+      type: mimeType || 'audio/webm',
+    });
+    form.append('file', blob, filename || 'voice.webm');
+    form.append('model', 'whisper-large-v3-turbo');
+    form.append('response_format', 'json');
+
+    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${groqKey}`,
+      },
+      body: form,
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      this.logger.warn(`Groq Whisper STT failed (${res.status}): ${errText.slice(0, 160)}`);
+      throw new Error(`Voice transcription failed (${res.status})`);
+    }
+
+    const data = (await res.json()) as { text?: string };
+    return (data.text ?? '').trim();
+  }
+
+  private cleanTextForSpeech(raw: string): string {
+    return raw
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/[*_`#>]/g, '')
+      .replace(/•/g, ', ')
+      .replace(/\n+/g, '. ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 650);
+  }
+
+  async synthesizeSpeech(rawText: string, voice?: string): Promise<Buffer | null> {
+    const cleanText = this.cleanTextForSpeech(rawText);
+    if (!cleanText) return null;
+
+    const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
+    const selectedVoice =
+      voice && /^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/.test(voice)
+        ? voice
+        : hasDevanagari
+          ? 'hi-IN-SwaraNeural'
+          : 'en-IN-NeerjaNeural';
+
+    const cacheKey = `tts:v1:${createHash('sha256')
+      .update(`${selectedVoice}|${cleanText}`)
+      .digest('hex')
+      .slice(0, 24)}`;
+
+    const cachedBase64 = await this.cache.get<string>(cacheKey);
+    if (cachedBase64) {
+      return Buffer.from(cachedBase64, 'base64');
+    }
+
+    try {
+      const tts = new MsEdgeTTS();
+      await tts.setMetadata(
+        selectedVoice,
+        OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3,
+      );
+      const { audioStream } = tts.toStream(cleanText);
+
+      const audioBuffer = await new Promise<Buffer>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        const timer = setTimeout(() => {
+          reject(new Error('Edge TTS timeout'));
+        }, 9000);
+
+        audioStream.on('data', (chunk: Buffer) => {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        });
+        audioStream.on('end', () => {
+          clearTimeout(timer);
+          resolve(Buffer.concat(chunks));
+        });
+        audioStream.on('error', (err: Error) => {
+          clearTimeout(timer);
+          reject(err);
+        });
+      });
+
+      if (audioBuffer.length > 0) {
+        await this.cache.set(cacheKey, audioBuffer.toString('base64'), 3600);
+        return audioBuffer;
+      }
+      return null;
+    } catch (err) {
+      this.logger.warn(
+        `Edge TTS synthesis failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return null;
+    }
   }
 }
