@@ -79,8 +79,8 @@ export function Navbar({
             <ArrowRight className="h-3 w-3" />
           </Link>
           <a
-            href="/college-info.apk?v=1.0.6"
-            download="college-info-v1.0.6.apk"
+            href="/college-info.apk?v=1.0.7"
+            download="college-info-v1.0.7.apk"
             className="hidden min-h-[28px] items-center gap-1 rounded-full bg-emerald-400/25 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white transition hover:bg-white hover:text-emerald-700 sm:inline-flex"
           >
             <Download className="h-3 w-3" />
@@ -240,8 +240,8 @@ export function Navbar({
               );
             })}
             <a
-              href="/college-info.apk?v=1.0.6"
-              download="college-info-v1.0.6.apk"
+              href="/college-info.apk?v=1.0.7"
+              download="college-info-v1.0.7.apk"
               onClick={() => setMobileOpen(false)}
               className="mt-1 flex min-h-[44px] items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
             >
