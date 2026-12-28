@@ -7,12 +7,16 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { WhatsappService } from '../whatsapp/whatsapp.service.js';
 
 @Injectable()
 export class EnrollmentsService {
   private readonly logger = new Logger(EnrollmentsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly whatsappService: WhatsappService,
+  ) {}
 
   private async resolveRazorpayCreds() {
     const rows = await this.prisma.siteSetting.findMany({
@@ -286,6 +290,8 @@ export class EnrollmentsService {
       include: { course: true },
     });
 
+    void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+
     return { verified: true, enrollment: updated };
   }
 
@@ -328,13 +334,15 @@ export class EnrollmentsService {
           : orderEntity?.amount_paid;
       const expectedPaise = existing ? Math.round(existing.amountPaidInr * 100) : 0;
       if (existing && (typeof paidAmount !== 'number' || paidAmount === expectedPaise)) {
-        await this.prisma.enrollment.update({
+        const updated = await this.prisma.enrollment.update({
           where: { id: enrollmentId },
           data: {
             paymentStatus: 'VERIFIED',
             utrNumber: paymentId ?? existing.utrNumber,
           },
+          include: { course: true },
         });
+        void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
         return { matched: true, enrollmentId };
       }
     }
@@ -384,11 +392,15 @@ export class EnrollmentsService {
   async updateStatus(id: string, paymentStatus: string) {
     const existing = await this.prisma.enrollment.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Enrollment not found');
-    return this.prisma.enrollment.update({
+    const updated = await this.prisma.enrollment.update({
       where: { id },
       data: { paymentStatus },
       include: { course: true },
     });
+    if (paymentStatus === 'VERIFIED') {
+      void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+    }
+    return updated;
   }
 
   async handleUpiWebhook(utrNumber: string, status: 'VERIFIED' | 'FAILED') {
@@ -401,7 +413,11 @@ export class EnrollmentsService {
     const updated = await this.prisma.enrollment.update({
       where: { id: enrollment.id },
       data: { paymentStatus: status === 'VERIFIED' ? 'VERIFIED' : 'REJECTED' },
+      include: { course: true },
     });
+    if (status === 'VERIFIED') {
+      void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+    }
     return { matched: true, enrollment: updated };
   }
 }

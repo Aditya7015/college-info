@@ -11,6 +11,7 @@ import { PredictorModule } from './predictor/predictor.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { SocialModule } from './social/social.module.js';
+import { WhatsappModule } from './whatsapp/whatsapp.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SocialModule } from './social/social.module.js';
     SettingsModule,
     SocialModule,
     ChatModule,
+    WhatsappModule,
   ],
   controllers: [AppController],
   providers: [AppService],
