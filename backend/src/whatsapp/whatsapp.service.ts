@@ -2,6 +2,7 @@ import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ChatProfileInput, ChatService } from '../chat/chat.service.js';
 import { CacheService } from '../common/cache.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { generatePaymentReceiptPdf } from './receipt-pdf.js';
 
 export interface EnrollmentWelcomePayload {
   id: string;
@@ -104,7 +105,15 @@ export class WhatsappService {
     }
   }
 
-  async sendText(phone: string, text: string) {
+  async sendText(
+    phone: string,
+    text: string,
+    attachment?: {
+      documentBase64: string;
+      fileName: string;
+      mimeType?: string;
+    },
+  ) {
     const workerUrl = this.getWorkerUrl();
     const secret = this.getSecret();
     if (!workerUrl || !secret) {
@@ -119,8 +128,18 @@ export class WhatsappService {
           'Content-Type': 'application/json',
           'x-whatsapp-secret': secret,
         },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({ phone, text }),
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          phone,
+          text,
+          ...(attachment
+            ? {
+                documentBase64: attachment.documentBase64,
+                fileName: attachment.fileName,
+                mimeType: attachment.mimeType || 'application/pdf',
+              }
+            : {}),
+        }),
       });
 
       const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -188,30 +207,50 @@ export class WhatsappService {
         });
 
     const message =
-      `🧾 *PAYMENT RECEIPT — COLLEGE INFO*\n` +
+      `🎉 *Welcome to College Info, ${firstName}!* ✨\n\n` +
+      `Your enrollment is officially confirmed & your PDF receipt is attached above. 📄✅\n\n` +
+      `🧾 *PAYMENT RECEIPT*\n` +
       `━━━━━━━━━━━━━━━━━━━━\n` +
-      `• *Receipt No:* ${receiptNo}\n` +
-      `• *Student:* ${enrollment.studentName}\n` +
-      `• *Program:* ${courseTitle}\n` +
-      amountLine +
-      refLine +
-      rankLine +
-      `• *Status:* ✅ VERIFIED\n` +
-      `• *Date:* ${paidDate} IST\n` +
+      `🆔 *Receipt No:* ${receiptNo}\n` +
+      `🎓 *Program:* ${courseTitle}\n` +
+      amountLine.replace('• ', '💰 ') +
+      refLine.replace('• ', '🔖 ') +
+      rankLine.replace('• ', '🎯 ') +
+      `✅ *Status:* VERIFIED\n` +
+      `🕒 *Date:* ${paidDate} IST\n` +
       `━━━━━━━━━━━━━━━━━━━━\n\n` +
-      `Hi *${firstName}*, thank you for enrolling! 🎉\n\n` +
-      `📞 *Counselor Connect:* Our senior counselor will connect with you shortly to guide your choice filling and admission roadmap.\n\n` +
-      `🤖 Meanwhile, your 24/7 *WhatsApp AI Mentor* is active right here — reply with your *Rank, Category & Home State* (e.g. _"Rank 42000 OBC UP"_) for instant cutoff predictions across *JoSAA, CSAB, AKTU, JAC, IPU, MPDTE, WBJEE & REAP*.`;
+      `📞 *Senior Counselor Connect:*\n` +
+      `Our admission counselor will reach out to you shortly to plan your choice filling & college priority list!\n\n` +
+      `🤖 *Your 24/7 AI Mentor is Live Right Here!*\n` +
+      `Try replying right now with:\n` +
+      `👉 _"Rank ${enrollment.examRank || '42000'} ${enrollment.category || 'OBC'} UP home state, best colleges?"_\n\n` +
+      `I'll instantly check live cutoffs across *JoSAA, CSAB, AKTU, JAC, IPU, MPDTE, WBJEE & REAP*! 🚀`;
+
+    let attachment:
+      | { documentBase64: string; fileName: string; mimeType: string }
+      | undefined;
+    try {
+      const pdfBuffer = await generatePaymentReceiptPdf(enrollment);
+      attachment = {
+        documentBase64: pdfBuffer.toString('base64'),
+        fileName: `CollegeInfo-Receipt-${receiptNo}.pdf`,
+        mimeType: 'application/pdf',
+      };
+    } catch (err) {
+      this.logger.warn(
+        `PDF receipt generation failed, sending text-only: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
 
     if (!options?.immediate) {
       const jitterMs = 2500 + Math.floor(Math.random() * 3500);
       setTimeout(() => {
-        void this.sendText(enrollment.phone, message);
+        void this.sendText(enrollment.phone, message, attachment);
       }, jitterMs);
-      return { scheduled: true, delayMs: jitterMs };
+      return { scheduled: true, delayMs: jitterMs, withPdf: Boolean(attachment) };
     }
 
-    return this.sendText(enrollment.phone, message);
+    return this.sendText(enrollment.phone, message, attachment);
   }
 
   private formatForWhatsApp(
@@ -223,29 +262,61 @@ export class WhatsappService {
       counseling: string;
     }>,
     recommendedBoards?: string[],
+    suggestedCourses?: Array<{
+      title: string;
+      slug: string;
+      priceInr: number;
+    }>,
+    studentContext?: {
+      firstName?: string;
+      enrolledCourseTitle?: string;
+    },
   ): string {
+    const greeting = studentContext?.firstName
+      ? `Hey *${studentContext.firstName}* 👋 Great hearing from you! Here's what I pulled up for your profile:\n\n`
+      : `Hey there! 👋 Thanks for messaging *College Info* — here's a quick breakdown for you:\n\n`;
+
     let clean = reply
-      .replace(/^#{1,6}\s+(.+)$/gm, '*$1*')
+      .replace(/^#{1,6}\s+(.+)$/gm, '✨ *$1*')
       .replace(/\*\*(.+?)\*\*/g, '*$1*')
       .trim();
+
+    clean = `${greeting}${clean}`;
 
     if (collegeMatches && collegeMatches.length > 0) {
       const top = collegeMatches.slice(0, 5);
       const matchLines = top
         .map(
           (m, idx) =>
-            `${idx + 1}. *${m.institute}*\n   ${m.program} (${m.counseling} • Closing: ${m.closingRank.toLocaleString('en-IN')})`,
+            `${idx + 1}. 🏛️ *${m.institute}*\n   📘 ${m.program}\n   📊 ${m.counseling} • Closing Rank: *${m.closingRank.toLocaleString('en-IN')}*`,
         )
-        .join('\n');
-      clean += `\n\n🎓 *Top Cutoff Matches:*\n${matchLines}`;
+        .join('\n\n');
+      clean += `\n\n🎯 *Best Matching Colleges for You:*\n${matchLines}`;
     }
 
     if (recommendedBoards && recommendedBoards.length > 0) {
-      clean += `\n\n📋 *Priority Boards:* ${recommendedBoards.join(', ')}`;
+      clean += `\n\n📋 *Priority Counselings to Target:* ${recommendedBoards.join(' • ')}`;
     }
 
+    if (studentContext?.enrolledCourseTitle) {
+      clean += `\n\n🤝 _Since you're already enrolled in *${studentContext.enrolledCourseTitle}*, our senior counselor has your profile queued for 1-on-1 choice-filling guidance!_`;
+    } else if (suggestedCourses && suggestedCourses.length > 0) {
+      const topCourse = suggestedCourses[0];
+      clean +=
+        `\n\n💡 *Honest Advice Before Choice Filling:*\n` +
+        `Cutoffs shift every round, and one wrong preference order can easily cost you a better college or branch. ` +
+        `Our *${topCourse.title}* (just *₹${topCourse.priceInr.toLocaleString('en-IN')}*) gives you a personalized preference list + direct counselor support so you don't leave a better seat on the table! 🚀\n` +
+        `👉 *Grab your spot here:* https://collegeinfo.dpdns.org/courses/${topCourse.slug}`;
+    } else {
+      clean +=
+        `\n\n🚀 *Want our counselors to build your exact preference order?*\n` +
+        `Check out our personalized counseling plans here: https://collegeinfo.dpdns.org/#courses`;
+    }
+
+    clean += `\n\n💬 _Feel free to ask me anything — branch vs college, round 2/CSAB strategy, or home-state quota. I'm right here!_`;
+
     if (clean.length > 3500) {
-      clean = `${clean.slice(0, 3450)}...\n\n_Ask a follow-up for more details._`;
+      clean = `${clean.slice(0, 3420)}...\n\n💡 _Reply with a specific board or branch and I'll break it down step by step!_`;
     }
     return clean;
   }
@@ -286,11 +357,23 @@ export class WhatsappService {
       if (enrollment.category) profile.category = enrollment.category;
     }
 
+    const studentFirstName =
+      enrollment?.studentName?.trim().split(/\s+/)[0] ||
+      payload.pushName?.trim().split(/\s+/)[0];
+
     const result = await this.chatService.reply(cleanText, [], profile);
     const replyText = this.formatForWhatsApp(
       result.reply,
       result.collegeMatches,
       result.recommendedBoards,
+      result.suggestedCourses,
+      {
+        firstName: studentFirstName,
+        enrolledCourseTitle:
+          enrollment?.paymentStatus === 'VERIFIED'
+            ? enrollment.course?.title
+            : undefined,
+      },
     );
 
     return {
