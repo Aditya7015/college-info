@@ -87,8 +87,8 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="/college-info.apk?v=1.0.5"
-                  download="college-info-v1.0.5.apk"
+                  href="/college-info.apk?v=1.0.6"
+                  download="college-info-v1.0.6.apk"
                   className="font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                 >
                   Download Android App

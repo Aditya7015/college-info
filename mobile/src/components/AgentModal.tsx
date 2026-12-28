@@ -1,5 +1,10 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Audio } from 'expo-av';
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+} from 'expo-audio';
 import * as Speech from 'expo-speech';
 import React, { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
@@ -109,7 +114,7 @@ export function AgentModal({
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
-  const recordingRef = useRef<Audio.Recording | null>(null);
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const stopSpeech = () => {
@@ -124,9 +129,8 @@ export function AgentModal({
         clearInterval(recordTimerRef.current);
         recordTimerRef.current = null;
       }
-      if (recordingRef.current) {
-        recordingRef.current.stopAndUnloadAsync().catch(() => {});
-        recordingRef.current = null;
+      if (recording) {
+        audioRecorder.stop().catch(() => {});
         setRecording(false);
         setRecordSeconds(0);
       }
@@ -265,20 +269,18 @@ export function AgentModal({
     Keyboard.dismiss();
 
     try {
-      const perm = await Audio.requestPermissionsAsync();
+      const perm = await requestRecordingPermissionsAsync();
       if (!perm.granted) {
         setVoiceError('Microphone permission denied. Please enable it in Settings.');
         return;
       }
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
       });
 
-      const { recording: rec } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      );
-      recordingRef.current = rec;
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
       setRecording(true);
       setRecordSeconds(0);
       recordTimerRef.current = setInterval(() => {
@@ -302,13 +304,11 @@ export function AgentModal({
     }
     setRecording(false);
     setRecordSeconds(0);
-    if (recordingRef.current) {
-      try {
-        await recordingRef.current.stopAndUnloadAsync();
-      } catch {
-        // ignore
-      }
-      recordingRef.current = null;
+    try {
+      await audioRecorder.stop();
+      await setAudioModeAsync({ allowsRecording: false });
+    } catch {
+      // ignore
     }
   };
 
@@ -320,15 +320,11 @@ export function AgentModal({
     setRecording(false);
     setRecordSeconds(0);
 
-    const rec = recordingRef.current;
-    recordingRef.current = null;
-    if (!rec) return;
-
     let uri: string | null = null;
     try {
-      await rec.stopAndUnloadAsync();
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
-      uri = rec.getURI();
+      await audioRecorder.stop();
+      await setAudioModeAsync({ allowsRecording: false });
+      uri = audioRecorder.uri;
     } catch {
       setVoiceError('Failed to finalize audio recording.');
       return;
