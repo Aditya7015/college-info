@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import compression from 'compression';
-import type { NextFunction, Request, Response } from 'express';
+import { json, type NextFunction, type Request, type Response } from 'express';
 import { AppModule } from './app.module.js';
 import { rateLimitMiddleware } from './common/rate-limit.middleware.js';
 
@@ -41,6 +41,7 @@ async function bootstrap() {
   expressApp.set('trust proxy', 1);
 
   app.use(compression());
+  app.use(json({ limit: '6mb' }));
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');

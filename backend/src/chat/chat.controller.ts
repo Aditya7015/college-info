@@ -198,6 +198,63 @@ export class ChatController {
     };
   }
 
+  @Post('voice-base64')
+  async sendVoiceBase64(
+    @Body()
+    body: {
+      audioBase64?: string;
+      mimeType?: string;
+      filename?: string;
+      history?: ChatTurn[];
+      profile?: ChatProfileInput;
+      includeAudio?: boolean;
+    },
+  ) {
+    const rawB64 = (body?.audioBase64 ?? '').trim();
+    if (!rawB64) {
+      throw new BadRequestException('Please record an audio message first.');
+    }
+    const cleanB64 = rawB64.includes(',') ? rawB64.split(',').pop() ?? '' : rawB64;
+    const buffer = Buffer.from(cleanB64, 'base64');
+    if (!buffer.length) {
+      throw new BadRequestException('Recorded audio was empty.');
+    }
+
+    const transcript = await this.chatService.transcribeAudio(
+      buffer,
+      body?.mimeType || 'audio/m4a',
+      body?.filename || 'voice.m4a',
+    );
+
+    if (!transcript) {
+      throw new BadRequestException(
+        'Could not hear speech clearly. Please speak a bit closer to the mic.',
+      );
+    }
+
+    const result = await this.chatService.reply(
+      transcript,
+      Array.isArray(body?.history) ? body.history.slice(-12) : [],
+      body?.profile,
+    );
+
+    let audioBase64: string | undefined;
+    if (body?.includeAudio) {
+      const audioBuf = await this.chatService.synthesizeSpeech(result.reply);
+      if (audioBuf) {
+        audioBase64 = audioBuf.toString('base64');
+      }
+    }
+
+    return {
+      transcript,
+      ...result,
+      ...(audioBase64
+        ? { audioBase64, audioMimeType: 'audio/mpeg' }
+        : {}),
+    };
+  }
+
   @Post('tts')
   async synthesizeSpeech(
     @Body() body: { text?: string; voice?: string },

@@ -348,18 +348,29 @@ export function AgentModal({
     setVoiceError(null);
 
     try {
-      const form = new FormData();
-      form.append('audio', {
-        uri,
-        name: 'voice.m4a',
-        type: 'audio/m4a',
-      } as unknown as Blob);
-      form.append('history', JSON.stringify(history));
-      form.append('includeAudio', 'false');
+      const fileRes = await fetch(uri);
+      const blob = await fileRes.blob();
+      const audioBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = typeof reader.result === 'string' ? reader.result : '';
+          const b64 = result.includes(',') ? result.split(',')[1] ?? '' : result;
+          resolve(b64);
+        };
+        reader.onerror = () => reject(new Error('Could not read recorded audio.'));
+        reader.readAsDataURL(blob);
+      });
 
-      const res = await fetch(`${API_URL}/chat/voice`, {
+      const res = await fetch(`${API_URL}/chat/voice-base64`, {
         method: 'POST',
-        body: form,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audioBase64,
+          mimeType: 'audio/m4a',
+          filename: 'voice.m4a',
+          history,
+          includeAudio: false,
+        }),
       });
 
       const data = await res.json().catch(() => ({}));
