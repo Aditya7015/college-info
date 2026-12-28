@@ -1,8 +1,9 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { ChatProfileInput, ChatService, ChatTurn } from '../chat/chat.service.js';
 import { CacheService } from '../common/cache.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generatePaymentReceiptPdf } from './receipt-pdf.js';
+import { WhatsappQueueService } from './whatsapp-queue.service.js';
 
 export interface EnrollmentWelcomePayload {
   id: string;
@@ -21,14 +22,27 @@ export interface EnrollmentWelcomePayload {
 }
 
 @Injectable()
-export class WhatsappService {
+export class WhatsappService implements OnModuleInit {
   private readonly logger = new Logger(WhatsappService.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly chatService: ChatService,
     private readonly cache: CacheService,
+    private readonly queue: WhatsappQueueService,
   ) {}
+
+  onModuleInit() {
+    this.queue.registerHandler(async (job) => {
+      if (job.type === 'enrollment_welcome') {
+        const res = await this.deliverEnrollmentWelcome(
+          job.payload as EnrollmentWelcomePayload,
+        );
+        return Boolean((res as { sent?: boolean })?.sent);
+      }
+      return true;
+    });
+  }
 
   private getWorkerUrl(): string {
     const configured = process.env.WHATSAPP_WORKER_URL?.trim();
@@ -175,6 +189,15 @@ export class WhatsappService {
       86400,
     );
 
+    if (!options?.immediate) {
+      await this.queue.enqueue('enrollment_welcome', enrollment);
+      return { queued: true };
+    }
+
+    return this.deliverEnrollmentWelcome(enrollment);
+  }
+
+  private async deliverEnrollmentWelcome(enrollment: EnrollmentWelcomePayload) {
     const firstName = enrollment.studentName.trim().split(/\s+/)[0] || 'Student';
     const courseTitle = enrollment.course?.title || 'College Info Counseling Program';
     const receiptNo = `CI-${enrollment.id.slice(-6).toUpperCase()}`;
@@ -240,14 +263,6 @@ export class WhatsappService {
       this.logger.warn(
         `PDF receipt generation failed, sending text-only: ${err instanceof Error ? err.message : String(err)}`,
       );
-    }
-
-    if (!options?.immediate) {
-      const jitterMs = 2500 + Math.floor(Math.random() * 3500);
-      setTimeout(() => {
-        void this.sendText(enrollment.phone, message, attachment);
-      }, jitterMs);
-      return { scheduled: true, delayMs: jitterMs, withPdf: Boolean(attachment) };
     }
 
     return this.sendText(enrollment.phone, message, attachment);
