@@ -1,5 +1,5 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { ChatProfileInput, ChatService } from '../chat/chat.service.js';
+import { ChatProfileInput, ChatService, ChatTurn } from '../chat/chat.service.js';
 import { CacheService } from '../common/cache.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generatePaymentReceiptPdf } from './receipt-pdf.js';
@@ -253,70 +253,14 @@ export class WhatsappService {
     return this.sendText(enrollment.phone, message, attachment);
   }
 
-  private formatForWhatsApp(
-    reply: string,
-    collegeMatches?: Array<{
-      institute: string;
-      program: string;
-      closingRank: number;
-      counseling: string;
-    }>,
-    recommendedBoards?: string[],
-    suggestedCourses?: Array<{
-      title: string;
-      slug: string;
-      priceInr: number;
-    }>,
-    studentContext?: {
-      firstName?: string;
-      enrolledCourseTitle?: string;
-    },
-  ): string {
-    const greeting = studentContext?.firstName
-      ? `Hey *${studentContext.firstName}* 👋 Great hearing from you! Here's what I pulled up for your profile:\n\n`
-      : `Hey there! 👋 Thanks for messaging *College Info* — here's a quick breakdown for you:\n\n`;
-
+  private formatForWhatsApp(reply: string): string {
     let clean = reply
-      .replace(/^#{1,6}\s+(.+)$/gm, '✨ *$1*')
+      .replace(/^#{1,6}\s+(.+)$/gm, '*$1*')
       .replace(/\*\*(.+?)\*\*/g, '*$1*')
       .trim();
 
-    clean = `${greeting}${clean}`;
-
-    if (collegeMatches && collegeMatches.length > 0) {
-      const top = collegeMatches.slice(0, 5);
-      const matchLines = top
-        .map(
-          (m, idx) =>
-            `${idx + 1}. 🏛️ *${m.institute}*\n   📘 ${m.program}\n   📊 ${m.counseling} • Closing Rank: *${m.closingRank.toLocaleString('en-IN')}*`,
-        )
-        .join('\n\n');
-      clean += `\n\n🎯 *Best Matching Colleges for You:*\n${matchLines}`;
-    }
-
-    if (recommendedBoards && recommendedBoards.length > 0) {
-      clean += `\n\n📋 *Priority Counselings to Target:* ${recommendedBoards.join(' • ')}`;
-    }
-
-    if (studentContext?.enrolledCourseTitle) {
-      clean += `\n\n🤝 _Since you're already enrolled in *${studentContext.enrolledCourseTitle}*, our senior counselor has your profile queued for 1-on-1 choice-filling guidance!_`;
-    } else if (suggestedCourses && suggestedCourses.length > 0) {
-      const topCourse = suggestedCourses[0];
-      clean +=
-        `\n\n💡 *Honest Advice Before Choice Filling:*\n` +
-        `Cutoffs shift every round, and one wrong preference order can easily cost you a better college or branch. ` +
-        `Our *${topCourse.title}* (just *₹${topCourse.priceInr.toLocaleString('en-IN')}*) gives you a personalized preference list + direct counselor support so you don't leave a better seat on the table! 🚀\n` +
-        `👉 *Grab your spot here:* https://collegeinfo.dpdns.org/courses/${topCourse.slug}`;
-    } else {
-      clean +=
-        `\n\n🚀 *Want our counselors to build your exact preference order?*\n` +
-        `Check out our personalized counseling plans here: https://collegeinfo.dpdns.org/#courses`;
-    }
-
-    clean += `\n\n💬 _Feel free to ask me anything — branch vs college, round 2/CSAB strategy, or home-state quota. I'm right here!_`;
-
-    if (clean.length > 3500) {
-      clean = `${clean.slice(0, 3420)}...\n\n💡 _Reply with a specific board or branch and I'll break it down step by step!_`;
+    if (clean.length > 1200) {
+      clean = `${clean.slice(0, 1170).trim()}...`;
     }
     return clean;
   }
@@ -332,18 +276,18 @@ export class WhatsappService {
       return { replyText: '' };
     }
 
-    // Per-user hourly rate limit (15 messages/hour)
+    // Per-user hourly rate limit (20 messages/hour)
     const rlKey = `wa:rl:${last10}`;
     const currentCount = (await this.cache.get<number>(rlKey)) ?? 0;
-    if (currentCount >= 15) {
+    if (currentCount >= 20) {
       return {
         replyText:
-          'You have reached the hourly WhatsApp AI message limit. Please try again in a little while or use the Rank Predictor on https://collegeinfo.dpdns.org',
+          'Hey, we have hit the hourly message limit here 😅 Please message again in a little while or check https://collegeinfo.dpdns.org',
       };
     }
     await this.cache.set(rlKey, currentCount + 1, 3600);
 
-    // Hydrate student profile from latest enrollment or lead
+    // Hydrate student profile from latest enrollment
     const enrollment = await this.prisma.enrollment.findFirst({
       where: { phone: { endsWith: last10 } },
       orderBy: { createdAt: 'desc' },
@@ -361,25 +305,38 @@ export class WhatsappService {
       enrollment?.studentName?.trim().split(/\s+/)[0] ||
       payload.pushName?.trim().split(/\s+/)[0];
 
-    const result = await this.chatService.reply(cleanText, [], profile);
-    const replyText = this.formatForWhatsApp(
-      result.reply,
-      result.collegeMatches,
-      result.recommendedBoards,
-      result.suggestedCourses,
-      {
-        firstName: studentFirstName,
-        enrolledCourseTitle:
-          enrollment?.paymentStatus === 'VERIFIED'
-            ? enrollment.course?.title
-            : undefined,
-      },
-    );
+    const histKey = `wa:hist:${last10}`;
+    const turnKey = `wa:turns:${last10}`;
+    const history = (await this.cache.get<ChatTurn[]>(histKey)) ?? [];
+    const turnCount = ((await this.cache.get<number>(turnKey)) ?? 0) + 1;
+    await this.cache.set(turnKey, turnCount, 86400);
+
+    const result = await this.chatService.reply(cleanText, history, profile, {
+      channel: 'whatsapp',
+      studentFirstName,
+      enrolledCourseTitle:
+        enrollment?.paymentStatus === 'VERIFIED'
+          ? enrollment.course?.title
+          : undefined,
+      turnCount,
+    });
+
+    const replyText = this.formatForWhatsApp(result.reply);
+
+    const updatedHistory: ChatTurn[] = (
+      [
+        ...history,
+        { role: 'user' as const, text: cleanText },
+        { role: 'model' as const, text: replyText },
+      ] satisfies ChatTurn[]
+    ).slice(-6);
+    await this.cache.set(histKey, updatedHistory, 7200);
 
     return {
       replyText,
       poweredBy: result.poweredBy,
       studentMatched: Boolean(enrollment),
+      turnCount,
     };
   }
 }

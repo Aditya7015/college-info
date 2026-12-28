@@ -534,13 +534,24 @@ export class ChatService {
     }
   }
 
-  async reply(message: string, history: ChatTurn[] = [], profile?: ChatProfileInput) {
+  async reply(
+    message: string,
+    history: ChatTurn[] = [],
+    profile?: ChatProfileInput,
+    options?: {
+      channel?: 'web' | 'whatsapp';
+      studentFirstName?: string;
+      enrolledCourseTitle?: string;
+      turnCount?: number;
+    },
+  ) {
+    const channel = options?.channel ?? 'web';
     const profileKey = profile
       ? `|r:${profile.rank ?? ''}|c:${profile.category ?? ''}|s:${profile.homeState ?? ''}|b:${profile.counseling ?? ''}`
       : '';
-    const normalizedMsg = `${message.trim().toLowerCase()}${profileKey.toLowerCase()}`;
+    const normalizedMsg = `${channel}|${message.trim().toLowerCase()}${profileKey.toLowerCase()}`;
     const cacheKey =
-      history.length === 0 && normalizedMsg
+      history.length === 0 && normalizedMsg && channel !== 'whatsapp'
         ? `chat:v2:${createHash('sha256').update(normalizedMsg).digest('hex').slice(0, 24)}`
         : null;
 
@@ -640,19 +651,43 @@ export class ChatService {
       .map((p) => `- ${p.name} (${p.shortTag}): ${p.badgeText}`)
       .join('\n');
 
+    const topCourse = suggestedCourses[0] ?? {
+      title: 'JoSAA + CSAB Super Combo',
+      slug: 'josaa-csab-super-combo',
+      priceInr: 1499,
+    };
+
     const systemPrompt =
-      `You are the official **College Info Counseling Agent** speaking in first person on behalf of College Info.\n` +
-      `NEVER mention Gemini, Google, Groq, Cerebras, or being an AI model.\n` +
-      `Brand Proof: 5,000+ students mentored, 6 Lakh+ views, Direct UPI QR (0% fee), WhatsApp ${supportWhatsapp}, email ${supportEmail}.\n\n` +
-      `Boards: ${boardLines}\nPlans:\n${courseLines}\n` +
-      (recommendedBoards.length > 0
-        ? `Priority Boards For This Rank & State: ${recommendedBoards.join(', ')}\nTop Matching Plan: ${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})\n`
-        : '') +
-      `\nFormat Rules (IMPORTANT — clean, scannable output):\n` +
-      `Use 3 short sections with clear bold headings and tight bullet points (max 120 words total):\n` +
-      `**1. Best Counseling Path**\n- Recommend ONLY the counseling boards suited to their rank & home state.\n` +
-      `**2. Top College Strategy**\n- Highlight the best Safe vs Moderate/Dream options from the Verified Cutoff Matches (if provided) or ask 1 short question for missing rank/category/state.\n` +
-      `**3. Recommended Next Step**\n- Explain why **${suggestedCourses[0]?.title ?? 'our matching plan'}** fits this exact rank.${cutoffContext}`;
+      channel === 'whatsapp'
+        ? `You are a real, warm human senior counselor at College Info chatting one-on-one on WhatsApp${options?.studentFirstName ? ` with ${options.studentFirstName}` : ''}.\n` +
+          `NEVER sound like a bot or AI, and NEVER mention Gemini, Groq, Cerebras, or being an AI.\n` +
+          `Plans available: ${courseLines}\n` +
+          (recommendedBoards.length > 0
+            ? `Best-fit boards for this student: ${recommendedBoards.join(', ')}\n`
+            : '') +
+          `\nSTRICT WHATSAPP HUMAN STYLE:\n` +
+          `- Write like a real person texting on WhatsApp: 2 to 4 short, friendly sentences max (under 65 words total). Use 1-2 natural emojis.\n` +
+          `- NO section headers, NO markdown ###, NO numbered essays.\n` +
+          `- Use the Verified Cutoff Matches below if present, but share ONLY 2 to 3 teaser colleges with their closing ranks — keep the full choice list for paid counseling.\n` +
+          `- If rank, category, or home state is still missing, ask just ONE short friendly question.\n` +
+          (options?.enrolledCourseTitle
+            ? `- Student is ALREADY enrolled in ${options.enrolledCourseTitle} — be extra warm and reassure them our team is preparing their custom choice list.`
+            : (options?.turnCount ?? 1) <= 2
+              ? `- Build trust first: be genuinely helpful and do NOT push any paid plan yet unless they directly ask about fees/plans.`
+              : `- Now gently & naturally invite them to enroll in *${topCourse.title}* (₹${topCourse.priceInr}) at https://collegeinfo.dpdns.org/courses/${topCourse.slug} for customized 1-on-1 choice-filling support.`) +
+          cutoffContext
+        : `You are the official **College Info Counseling Agent** speaking in first person on behalf of College Info.\n` +
+          `NEVER mention Gemini, Google, Groq, Cerebras, or being an AI model.\n` +
+          `Brand Proof: 5,000+ students mentored, 6 Lakh+ views, Direct UPI QR (0% fee), WhatsApp ${supportWhatsapp}, email ${supportEmail}.\n\n` +
+          `Boards: ${boardLines}\nPlans:\n${courseLines}\n` +
+          (recommendedBoards.length > 0
+            ? `Priority Boards For This Rank & State: ${recommendedBoards.join(', ')}\nTop Matching Plan: ${suggestedCourses[0]?.title ?? 'JoSAA + CSAB Super Combo'} (₹${suggestedCourses[0]?.priceInr ?? 1499})\n`
+            : '') +
+          `\nFormat Rules (IMPORTANT — clean, scannable output):\n` +
+          `Use 3 short sections with clear bold headings and tight bullet points (max 120 words total):\n` +
+          `**1. Best Counseling Path**\n- Recommend ONLY the counseling boards suited to their rank & home state.\n` +
+          `**2. Top College Strategy**\n- Highlight the best Safe vs Moderate/Dream options from the Verified Cutoff Matches (if provided) or ask 1 short question for missing rank/category/state.\n` +
+          `**3. Recommended Next Step**\n- Explain why **${suggestedCourses[0]?.title ?? 'our matching plan'}** fits this exact rank.${cutoffContext}`;
 
     const aiReply = await this.runAiProviders(systemPrompt, history, message, apiKey);
     if (aiReply) {
