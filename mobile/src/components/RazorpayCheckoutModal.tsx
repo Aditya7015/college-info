@@ -35,7 +35,7 @@ const CATEGORIES = ['GENERAL', 'OBC-NCL', 'EWS', 'SC', 'ST'];
 
 export function RazorpayCheckoutModal({
   course,
-  whatsappNumber = '+917015872386',
+  whatsappNumber = '+919416341454',
   onClose,
 }: RazorpayCheckoutModalProps) {
   const { colors } = useTheme();

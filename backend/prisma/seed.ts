@@ -343,7 +343,7 @@ async function main() {
   const settings = [
     { key: 'upi_vpa', value: 'collegeinfo@upi' },
     { key: 'upi_name', value: 'College Info Counseling' },
-    { key: 'support_whatsapp', value: '+91 98765 43210' },
+    { key: 'support_whatsapp', value: '+91 94163 41454' },
     { key: 'support_email', value: 'support@collegeinfo.in' },
     { key: 'subscribers_count', value: '15,400+' },
     { key: 'total_views', value: '6 Lakh+' },

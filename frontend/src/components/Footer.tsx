@@ -19,7 +19,7 @@ export function Footer({
   subscribersCount = '15,400+',
   totalViews = '6 Lakh+',
   mentoredCount = '5,000+',
-  supportWhatsapp = '+91 98765 43210',
+  supportWhatsapp = '+91 94163 41454',
   supportEmail = 'support@collegeinfo.in',
   youtubeUrl,
   instagramUrl,

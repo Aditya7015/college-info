@@ -96,7 +96,7 @@ export function useStoreData() {
         settings.facebook_url ?? 'https://www.facebook.com/collegeinfo77/',
       linkedinUrl:
         settings.linkedin_url ?? 'https://www.linkedin.com/company/college-info7',
-      whatsappNumber: settings.support_whatsapp ?? '+917015872386',
+      whatsappNumber: settings.support_whatsapp ?? '+919416341454',
       supportEmail: settings.support_email ?? 'support@collegeinfo.in',
     },
   };
