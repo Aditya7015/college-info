@@ -1,4 +1,4 @@
-export const API_URL = 'https://college-info-api-l38v.onrender.com/api';
+export const API_URL = 'https://api.collegeinfo.app/api';
 export const WEB_URL = 'https://collegeinfo.app';
 
 export interface CounselingPlatform {
