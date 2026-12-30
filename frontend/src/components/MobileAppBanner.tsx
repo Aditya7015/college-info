@@ -16,7 +16,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 
-const DIRECT_APK_URL = 'https://collegeinfo.dpdns.org/college-info.apk?v=1.0.7';
+const DIRECT_APK_URL = 'https://collegeinfo.app/college-info.apk?v=1.0.7';
 
 const APP_HIGHLIGHTS = [
   {

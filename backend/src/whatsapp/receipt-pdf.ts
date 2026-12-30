@@ -194,7 +194,7 @@ export async function generatePaymentReceiptPdf(
       .font('Helvetica')
       .fontSize(9)
       .text(
-        'College Info • https://collegeinfo.dpdns.org • This is a computer-generated official receipt and does not require a physical signature.',
+        'College Info • https://collegeinfo.app • This is a computer-generated official receipt and does not require a physical signature.',
         48,
         footerY + 14,
         { align: 'center', width: doc.page.width - 96 },

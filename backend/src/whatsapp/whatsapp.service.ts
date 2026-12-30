@@ -297,7 +297,7 @@ export class WhatsappService implements OnModuleInit {
     if (currentCount >= 20) {
       return {
         replyText:
-          'Hey, we have hit the hourly message limit here 😅 Please message again in a little while or check https://collegeinfo.dpdns.org',
+          'Hey, we have hit the hourly message limit here 😅 Please message again in a little while or check https://collegeinfo.app',
       };
     }
     await this.cache.set(rlKey, currentCount + 1, 3600);

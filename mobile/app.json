@@ -36,7 +36,7 @@
     },
     "extra": {
       "apiUrl": "https://college-info-api-l38v.onrender.com/api",
-      "webUrl": "https://collegeinfo.dpdns.org"
+      "webUrl": "https://collegeinfo.app"
     },
     "plugins": [
       "expo-audio"

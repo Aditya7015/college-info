@@ -675,7 +675,7 @@ export class ChatService {
             ? `- Student is ALREADY enrolled in ${options.enrolledCourseTitle} — be extra warm and reassure them our team is preparing their custom choice list.`
             : (options?.turnCount ?? 1) <= 2
               ? `- Build trust first: be genuinely helpful and do NOT push any paid plan yet unless they directly ask about fees/plans.`
-              : `- Now gently & naturally invite them to enroll in *${topCourse.title}* (₹${topCourse.priceInr}) at https://collegeinfo.dpdns.org/courses/${topCourse.slug} for customized 1-on-1 choice-filling support.`) +
+              : `- Now gently & naturally invite them to enroll in *${topCourse.title}* (₹${topCourse.priceInr}) at https://collegeinfo.app/courses/${topCourse.slug} for customized 1-on-1 choice-filling support.`) +
           cutoffContext
         : `You are the official **College Info Counseling Agent** speaking in first person on behalf of College Info.\n` +
           `NEVER mention Gemini, Google, Groq, Cerebras, or being an AI model.\n` +

@@ -4,7 +4,7 @@ import { AppService } from './app.service.js';
 
 const PUBLIC_APK_URL =
   process.env.MOBILE_APK_URL ||
-  'https://college-info-sepia.vercel.app/college-info.apk';
+  'https://collegeinfo.app/college-info.apk';
 
 @Controller()
 export class AppController {
