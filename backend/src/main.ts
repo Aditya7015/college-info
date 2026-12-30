@@ -12,6 +12,8 @@ function isAllowedOrigin(origin: string, extraOrigins: string[]): boolean {
     origin === 'http://127.0.0.1:3000' ||
     origin === 'https://collegeinfo.dpdns.org' ||
     origin === 'https://www.collegeinfo.dpdns.org' ||
+    origin === 'https://collegeinfo.app' ||
+    origin === 'https://www.collegeinfo.app' ||
     origin === 'https://college-info-sepia.vercel.app' ||
     extraOrigins.includes(origin)
   ) {
