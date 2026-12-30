@@ -16,6 +16,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://collegeinfo.app'),
   title: 'College Info | JoSAA, CSAB, AKTU & State Engineering Counseling',
   description:
     'Trusted by 15,400+ engineering aspirants. Personalized choice filling, rank analysis, and 1-on-1 mentorship for JoSAA, CSAB, AKTU, JAC Delhi, IPU, MPDTE & HSTES.',
