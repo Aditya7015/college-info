@@ -213,8 +213,8 @@ export function HeroSection({
                   Free Rank Simulator
                 </Link>
                 <a
-                  href="/college-info.apk?v=1.0.7"
-                  download="college-info-v1.0.7.apk"
+                  href="/college-info.apk?v=1.0.8"
+                  download="college-info-v1.0.8.apk"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50/90 px-4 py-3 text-xs font-bold text-emerald-800 shadow-sm backdrop-blur transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25 sm:text-sm"
                 >
                   <Download className="h-4 w-4 shrink-0" />
