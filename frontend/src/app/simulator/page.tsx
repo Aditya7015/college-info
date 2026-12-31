@@ -50,6 +50,52 @@ export default function SimulatorPage() {
       <main>
         <RankSimulator />
 
+        {/* SEO Guide & FAQ Section for Organic Search */}
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0B1221] sm:p-10">
+            <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+              How the College Info Rank &amp; Seat Predictor Works
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Our JEE Main &amp; State Engineering College Predictor compares your CRL or
+              category rank against verified opening and closing cutoffs across 9 major
+              counseling boards: JoSAA (IITs, NITs, IIITs, GFTIs), CSAB Special Rounds,
+              JAC Delhi (DTU, NSUT, IIIT-D, IGDTUW), IPU (GGSIPU), AKTU (UPTAC), JAC
+              Chandigarh, MPDTE, WBJEE, and Rajasthan REAP.
+            </p>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  1. Safe, Moderate &amp; Dream Tiers
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Colleges are grouped by admission probability so you can lock safe backups
+                  while still targeting ambitious branches in later float/slide rounds.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  2. Home State vs. Other State Quotas
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  State boards like AKTU, JAC Delhi, and MPDTE reserve up to 85% of seats for
+                  home-state candidates, dramatically improving your cutoff range.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  3. Custom Choice-Filling Order PDF
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Need a ready-to-upload priority list? Enroll in any counseling plan below for
+                  a mentor-verified preference order PDF and round-by-round WhatsApp support.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {!loading && (
           <CourseCatalog
             courses={courses}
