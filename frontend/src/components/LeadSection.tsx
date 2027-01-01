@@ -23,7 +23,7 @@ interface LeadSectionProps {
 
 export function LeadSection({
   supportWhatsapp = '+91 94163 41454',
-  supportEmail = 'support@collegeinfo.in',
+  supportEmail = 'support@collegeinfo.app',
   youtubeUrl = 'https://www.youtube.com/@collegeinfo77',
   instagramUrl = 'https://www.instagram.com/collegeinfo7/',
   facebookUrl = 'https://www.facebook.com/collegeinfo77/',

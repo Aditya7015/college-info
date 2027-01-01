@@ -172,9 +172,13 @@ export class SocialService {
       .sort((a, b) => b.views - a.views)
       .slice(0, 8);
 
+    const formattedLiveSubs = yt.liveSubscribers
+      ? yt.liveSubscribers.replace(/\s*subscribers$/i, '').trim() + '+'
+      : null;
+
     return {
       stats: {
-        subscribers: settings.subscribers_count ?? '15,400+',
+        subscribers: formattedLiveSubs ?? settings.subscribers_count ?? '14,000+',
         totalViews: settings.total_views ?? '6 Lakh+',
         mentoredStudents: settings.mentored_count ?? '5,000+',
         videoCount: yt.liveVideoCount ?? '162+ videos',

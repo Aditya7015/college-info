@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { useStoreData } from '@/lib/useStoreData';
 
 export default function TermsPage() {
-  const { settings, savedIds, stats, socials } = useStoreData();
+  const { settings, savedIds, stats, socials, loading } = useStoreData();
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-[#060B18] dark:text-slate-100">
@@ -67,8 +67,15 @@ export default function TermsPage() {
               </h2>
               <p className="mt-1">
                 For questions regarding these terms, contact{' '}
-                <strong>{settings.support_email ?? 'support@collegeinfo.in'}</strong> or
-                WhatsApp <strong>{settings.support_whatsapp ?? '+91 98765 43210'}</strong>.
+                {loading ? (
+                  <span className="inline-block h-3.5 w-40 animate-pulse rounded bg-slate-200 align-middle dark:bg-white/10" />
+                ) : (
+                  <>
+                    <strong>{settings.support_email ?? 'support@collegeinfo.app'}</strong> or
+                    WhatsApp <strong>{settings.support_whatsapp ?? '+91 94163 41454'}</strong>
+                  </>
+                )}
+                .
               </p>
             </section>
           </div>

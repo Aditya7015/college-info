@@ -121,6 +121,29 @@ const CATEGORIES = [
   { key: 'ST', label: 'ST' },
 ];
 
+const MAX_RANK = 2000000;
+
+function validateRankInput(raw: string): { valid: true; value: number } | { valid: false; error: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: false, error: 'Please enter your rank (1 to 2,000,000).' };
+  }
+  if (!/^[1-9]\d*$/.test(trimmed)) {
+    return {
+      valid: false,
+      error: 'Rank must be a positive whole number (1 or higher). Zero, negative, or decimal values are invalid.',
+    };
+  }
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num) || num < 1 || num > MAX_RANK) {
+    return {
+      valid: false,
+      error: `Rank must be between 1 and ${MAX_RANK.toLocaleString('en-IN')}.`,
+    };
+  }
+  return { valid: true, value: num };
+}
+
 export function RankSimulator() {
   const [counseling, setCounseling] = useState<CounselingBoard>('JOSAA');
   const [rank, setRank] = useState<string>('35000');
@@ -138,19 +161,20 @@ export function RankSimulator() {
   const [insightsData, setInsightsData] = useState<InsightsResponse | null>(null);
   const [insightsLoading, setInsightsLoading] = useState<boolean>(false);
 
+  const rankValidation = validateRankInput(rank);
+
   useEffect(() => {
     setInsightsData(null);
   }, [counseling, rank, category, homeState, round]);
 
   const fetchAiInsights = async () => {
-    if (insightsLoading) return;
-    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    if (insightsLoading || !rankValidation.valid) return;
     setInsightsLoading(true);
     try {
       const res = await apiFetch<InsightsResponse>('/chat/insights', {
         method: 'POST',
         body: JSON.stringify({
-          rank: numRank,
+          rank: rankValidation.value,
           category,
           homeState,
           counseling,
@@ -170,13 +194,20 @@ export function RankSimulator() {
   }, [counseling, rank, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search]);
 
   useEffect(() => {
-    const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
+    if (!rankValidation.valid) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
+    const validRank = rankValidation.value;
+    let cancelled = false;
+    setData(null);
+    setLoading(true);
     const timer = setTimeout(async () => {
-      setLoading(true);
       try {
         const params = new URLSearchParams({
           counseling,
-          rank: String(numRank),
+          rank: String(validRank),
           examType: counseling === 'JOSAA' ? examType : 'JEE_MAIN',
           category,
           homeState,
@@ -189,15 +220,18 @@ export function RankSimulator() {
           pageSize: '10',
         });
         const res = await apiFetch<PredictorResponse>(`/predictor/cutoffs?${params.toString()}`);
-        setData(res);
+        if (!cancelled) setData(res);
       } catch {
-        setData(null);
+        if (!cancelled) setData(null);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }, 260);
-    return () => clearTimeout(timer);
-  }, [counseling, rank, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search, page]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [counseling, rank, rankValidation.valid, rankValidation.valid ? rankValidation.value : 0, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search, page]);
 
   const activeBoard = COUNSELING_BOARDS.find((b) => b.key === counseling) ?? COUNSELING_BOARDS[0];
 
@@ -292,12 +326,23 @@ export function RankSimulator() {
             <input
               type="number"
               min={1}
-              max={1500000}
+              max={MAX_RANK}
+              step={1}
               value={rank}
               onChange={(e) => setRank(e.target.value)}
+              aria-invalid={!rankValidation.valid}
               placeholder="e.g. 35000"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-[#060B18] dark:text-white"
+              className={`mt-1.5 w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none dark:bg-[#060B18] dark:text-white ${
+                rankValidation.valid
+                  ? 'border-slate-300 focus:border-blue-500 dark:border-white/15'
+                  : 'border-rose-500 focus:border-rose-500 dark:border-rose-500'
+              }`}
             />
+            {!rankValidation.valid && (
+              <p role="alert" className="mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                {rankValidation.error}
+              </p>
+            )}
           </div>
 
           <div>
@@ -384,10 +429,10 @@ export function RankSimulator() {
           <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-white/10 dark:bg-[#060B18] sm:inline-flex sm:flex-wrap">
             {(
               [
-                { key: 'ALL', label: `All (${data?.totalMatches ?? 0})` },
-                { key: 'Safe', label: `Safe (${data?.summary.safeCount ?? 0})` },
-                { key: 'Moderate', label: `Moderate (${data?.summary.moderateCount ?? 0})` },
-                { key: 'Ambitious', label: `Dream (${data?.summary.ambitiousCount ?? 0})` },
+                { key: 'ALL', label: loading ? 'All (…)' : `All (${data?.totalMatches ?? 0})` },
+                { key: 'Safe', label: loading ? 'Safe (…)' : `Safe (${data?.summary.safeCount ?? 0})` },
+                { key: 'Moderate', label: loading ? 'Moderate (…)' : `Moderate (${data?.summary.moderateCount ?? 0})` },
+                { key: 'Ambitious', label: loading ? 'Dream (…)' : `Dream (${data?.summary.ambitiousCount ?? 0})` },
               ] as const
             ).map((f) => (
               <button
@@ -407,7 +452,14 @@ export function RankSimulator() {
         </div>
 
         {/* Simplified Scannable Result Rows */}
-        {loading ? (
+        {!rankValidation.valid ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/80 p-6 text-center text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+          >
+            {rankValidation.error}
+          </div>
+        ) : loading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-xs font-semibold text-slate-500 dark:text-slate-400">
             <Loader2 className="h-4 w-4 animate-spin text-blue-600 dark:text-cyan-400" />
             Fetching matching colleges...

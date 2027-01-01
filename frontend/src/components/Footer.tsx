@@ -16,11 +16,11 @@ interface FooterProps {
 }
 
 export function Footer({
-  subscribersCount = '15,400+',
+  subscribersCount = '14,000+',
   totalViews = '6 Lakh+',
   mentoredCount = '5,000+',
   supportWhatsapp = '+91 94163 41454',
-  supportEmail = 'support@collegeinfo.in',
+  supportEmail = 'support@collegeinfo.app',
   youtubeUrl,
   instagramUrl,
   facebookUrl,

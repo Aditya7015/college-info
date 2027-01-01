@@ -99,7 +99,7 @@ const ANNOUNCEMENT_PILLS = [
   '6 Lakh+ Views Across YouTube, Instagram & LinkedIn',
   'JoSAA + CSAB Super Combo Live — 50% Launch Offer',
   '0% Gateway Charges — Pay Direct via UPI QR',
-  '15,400+ YouTube Community Backing College Info',
+  '14,000+ YouTube Community Backing College Info',
   'Custom 100+ College Preference Order PDF Included',
 ];
 

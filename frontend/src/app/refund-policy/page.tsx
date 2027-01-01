@@ -58,7 +58,7 @@ export default function RefundPolicyPage() {
                 In case of duplicate charges or failed checkout settlement, approved
                 refunds are processed back to the original payment source within{' '}
                 <strong>5–7 business days</strong>. Write to{' '}
-                <strong>{settings.support_email ?? 'support@collegeinfo.in'}</strong> with
+                <strong>{settings.support_email ?? 'support@collegeinfo.app'}</strong> with
                 your Payment ID.
               </p>
             </section>

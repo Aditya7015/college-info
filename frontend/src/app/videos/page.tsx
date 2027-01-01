@@ -8,7 +8,7 @@ import { ArrowRight, Award, TrendingUp, Tv, Users } from 'lucide-react';
 import Link from 'next/link';
 
 export default function VideosPage() {
-  const { settings, socialFeed, savedIds, stats, socials } = useStoreData();
+  const { settings, socialFeed, savedIds, stats, socials, loading } = useStoreData();
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-[#060B18] dark:text-slate-100">
@@ -90,6 +90,7 @@ export default function VideosPage() {
       <main>
         <SocialVideoShowcase
           feed={socialFeed}
+          loading={loading}
           youtubeUrl={socials.youtubeUrl}
           instagramUrl={socials.instagramUrl}
           linkedinUrl={socials.linkedinUrl}

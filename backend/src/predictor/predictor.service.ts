@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -397,7 +397,17 @@ export class PredictorService implements OnModuleInit {
 
   async predict(query: PredictorQuery) {
     const counseling = (query.counseling ?? 'JOSAA').toUpperCase() as CounselingBoard;
-    const rank = Math.max(1, Math.round(query.rank || 35000));
+    if (
+      !Number.isFinite(query.rank) ||
+      !Number.isInteger(query.rank) ||
+      query.rank < 1 ||
+      query.rank > 2000000
+    ) {
+      throw new BadRequestException(
+        'rank must be a positive integer between 1 and 2000000.',
+      );
+    }
+    const rank = query.rank;
     const rawCat = (query.category ?? 'OPEN').toUpperCase();
     const seatType = rawCat === 'GENERAL' ? 'OPEN' : rawCat;
     const gender = query.gender === 'Female-only' ? 'Female-only' : 'Gender-Neutral';
@@ -414,12 +424,11 @@ export class PredictorService implements OnModuleInit {
         : this.getDefaultRound(counseling);
 
     const minClosing = Math.max(1, Math.floor(rank * 0.5));
-    const maxClosing = Math.ceil(rank * 1.45);
 
     const where: any = {
       seatType,
       gender,
-      closingRank: { gte: minClosing, lte: maxClosing },
+      closingRank: { gte: minClosing },
     };
 
     if (counseling !== 'ALL') {

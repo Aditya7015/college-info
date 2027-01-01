@@ -71,7 +71,7 @@ export function useStoreData() {
     loading,
     stats: {
       subscribersCount:
-        socialFeed?.stats.subscribers ?? settings.subscribers_count ?? '15,400+',
+        socialFeed?.stats.subscribers ?? settings.subscribers_count ?? '14,000+',
       totalViews:
         socialFeed?.stats.totalViews ?? settings.total_views ?? '6 Lakh+',
       mentoredStudents:

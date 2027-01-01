@@ -117,7 +117,7 @@ const REEL_CHAPTERS = [
 ];
 
 export function HeroSection({
-  subscribersCount = '15,400+',
+  subscribersCount = '14,000+',
   totalViews = '6 Lakh+',
   mentoredCount = '5,000+',
   yearsExperience = '5+ Years',

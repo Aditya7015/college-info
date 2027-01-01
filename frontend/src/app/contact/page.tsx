@@ -7,7 +7,7 @@ import { useStoreData } from '@/lib/useStoreData';
 import { Clock, Mail, MapPin, MessageSquare } from 'lucide-react';
 
 export default function ContactPage() {
-  const { settings, savedIds, stats, socials } = useStoreData();
+  const { settings, savedIds, stats, socials, loading } = useStoreData();
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-[#060B18] dark:text-slate-100">
@@ -36,7 +36,11 @@ export default function ContactPage() {
                 WhatsApp Support
               </p>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                {settings.support_whatsapp ?? '+91 98765 43210'}
+                {loading ? (
+                  <span className="inline-block h-3.5 w-28 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+                ) : (
+                  settings.support_whatsapp ?? '+91 94163 41454'
+                )}
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
@@ -45,7 +49,11 @@ export default function ContactPage() {
                 Official Email
               </p>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                {settings.support_email ?? 'support@collegeinfo.in'}
+                {loading ? (
+                  <span className="inline-block h-3.5 w-36 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+                ) : (
+                  settings.support_email ?? 'support@collegeinfo.app'
+                )}
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.03]">

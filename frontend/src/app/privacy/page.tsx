@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { useStoreData } from '@/lib/useStoreData';
 
 export default function PrivacyPage() {
-  const { settings, savedIds, stats, socials } = useStoreData();
+  const { settings, savedIds, stats, socials, loading } = useStoreData();
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] text-slate-900 dark:bg-[#060B18] dark:text-slate-100">
@@ -41,23 +41,53 @@ export default function PrivacyPage() {
 
             <section>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                2. Payment Processing
+                2. Payment Processing (Razorpay &amp; Direct UPI QR)
               </h2>
               <p className="mt-1">
-                Online payments are processed securely via Razorpay’s encrypted payment
-                gateway. College Info does not store your debit/credit card numbers, UPI
-                PINs, or banking passwords on its servers.
+                Depending on the selected checkout option, payments are processed either
+                via <strong>Razorpay’s encrypted payment gateway</strong> (cards,
+                netbanking, wallets, and UPI Instant Checkout) or via{' '}
+                <strong>Direct UPI QR</strong> (where you submit your 12-digit UPI UTR /
+                reference number for enrollment verification). College Info does not store
+                your debit/credit card numbers, CVVs, UPI PINs, or banking passwords on
+                its servers.
               </p>
             </section>
 
             <section>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                3. Data Confidentiality
+                3. Service Providers &amp; Processor Categories
               </h2>
               <p className="mt-1">
-                Your contact information and JEE rank records are never sold or shared
-                with unrelated third-party advertisers. To request data deletion, email{' '}
-                <strong>{settings.support_email ?? 'support@collegeinfo.in'}</strong>.
+                We rely on vetted third-party service providers solely to operate the
+                platform: (a) <strong>Payment &amp; Banking Partners</strong> (Razorpay
+                and UPI payment rails for transaction settlement), (b) <strong>Cloud
+                Hosting &amp; Database Infrastructure</strong> (Microsoft Azure, Vercel,
+                and managed PostgreSQL/Redis providers for web, API, and session state),
+                and (c) <strong>Messaging &amp; AI Support Providers</strong> (WhatsApp
+                delivery infrastructure and AI inference providers for counseling chat and
+                voice assistance).
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                4. Data Retention &amp; Deletion
+              </h2>
+              <p className="mt-1">
+                Callback and inquiry leads are retained for up to{' '}
+                <strong>12 months</strong> (one counseling cycle) or until you request
+                deletion. Enrollment, payment, and receipt records are retained for up to{' '}
+                <strong>7 years</strong> as required for accounting, tax, and audit
+                compliance. Voice and chat prompts are processed transiently to answer
+                your counseling questions and are never sold to third-party advertisers.
+                To request data access or deletion, email{' '}
+                {loading ? (
+                  <span className="inline-block h-3.5 w-36 animate-pulse rounded bg-slate-200 align-middle dark:bg-white/10" />
+                ) : (
+                  <strong>{settings.support_email ?? 'support@collegeinfo.app'}</strong>
+                )}
+                .
               </p>
             </section>
           </div>

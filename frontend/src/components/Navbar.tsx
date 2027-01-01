@@ -37,7 +37,7 @@ const NAV_ROUTES = [
 ];
 
 export function Navbar({
-  subscribersCount = '15,400+',
+  subscribersCount = '14,000+',
   totalViews = '6 Lakh+',
   mentoredCount = '5,000+',
   youtubeUrl = 'https://www.youtube.com/@collegeinfo77',

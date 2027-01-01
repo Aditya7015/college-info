@@ -1,6 +1,25 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import type { CounselingBoard } from './predictor.service.js';
 import { PredictorService } from './predictor.service.js';
+
+const MAX_RANK = 2000000;
+
+export function parsePositiveRank(raw?: string): number {
+  if (raw === undefined) return 35000;
+  const trimmed = raw.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) {
+    throw new BadRequestException(
+      `Invalid rank "${raw}". Enter a positive integer between 1 and ${MAX_RANK.toLocaleString('en-US')}.`,
+    );
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > MAX_RANK) {
+    throw new BadRequestException(
+      `Rank must be between 1 and ${MAX_RANK.toLocaleString('en-US')}.`,
+    );
+  }
+  return parsed;
+}
 
 @Controller('predictor')
 export class PredictorController {
@@ -28,7 +47,7 @@ export class PredictorController {
     @Query('pageSize') pageSize?: string,
     @Query('limit') limit?: string,
   ) {
-    const parsedRank = Math.min(2000000, Math.max(1, Number.parseInt(rank ?? '35000', 10) || 35000));
+    const parsedRank = parsePositiveRank(rank);
     const parsedPage = Math.min(500, Math.max(1, Number.parseInt(page ?? '1', 10) || 1));
     const parsedPageSize = pageSize
       ? Math.min(50, Math.max(1, Number.parseInt(pageSize, 10) || 10))

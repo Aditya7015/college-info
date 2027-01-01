@@ -1,4 +1,5 @@
 import { AiChatbotWidget } from '@/components/AiChatbotWidget';
+import { ScrollToTop } from '@/components/ScrollToTop';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     template: '%s | College Info',
   },
   description:
-    'Trusted by 15,400+ engineering aspirants. Personalized choice filling, JEE rank college predictor, and 1-on-1 mentorship for JoSAA, CSAB, AKTU, JAC Delhi, IPU, MPDTE & HSTES.',
+    'Trusted by 14,000+ engineering aspirants. Personalized choice filling, JEE rank college predictor, and 1-on-1 mentorship for JoSAA, CSAB, AKTU, JAC Delhi, IPU, MPDTE & HSTES.',
   keywords: [
     'JoSAA counseling 2026',
     'CSAB special round',
@@ -179,6 +180,9 @@ export default function RootLayout({
           </>
         ) : null}
         <ThemeProvider>
+          <Suspense fallback={null}>
+            <ScrollToTop />
+          </Suspense>
           {children}
           <Suspense fallback={null}>
             <AiChatbotWidget />

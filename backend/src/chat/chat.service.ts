@@ -582,8 +582,8 @@ export class ChatService {
     ]);
 
     const settings = Object.fromEntries(settingsRows.map((s) => [s.key, s.value]));
-    const supportWhatsapp = settings.support_whatsapp ?? '+91 98765 43210';
-    const supportEmail = settings.support_email ?? 'support@collegeinfo.in';
+    const supportWhatsapp = settings.support_whatsapp ?? '+91 94163 41454';
+    const supportEmail = settings.support_email ?? 'support@collegeinfo.app';
     const combinedContext = `${history.map((h) => h.text).join(' ')} ${message}`;
 
     const parsed = this.extractRankContext(combinedContext);

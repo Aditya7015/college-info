@@ -16,6 +16,7 @@ import { useState } from 'react';
 
 interface SocialVideoShowcaseProps {
   feed: SocialFeedResponse | null;
+  loading?: boolean;
   youtubeUrl: string;
   instagramUrl: string;
   linkedinUrl: string;
@@ -23,6 +24,7 @@ interface SocialVideoShowcaseProps {
 
 export function SocialVideoShowcase({
   feed,
+  loading = false,
   youtubeUrl,
   instagramUrl,
   linkedinUrl,
@@ -31,7 +33,34 @@ export function SocialVideoShowcase({
   const [paused, setPaused] = useState(false);
   const [activeVideo, setActiveVideo] = useState<YouTubeVideoItem | null>(null);
 
-  if (!feed) return null;
+  if (!feed) {
+    if (!loading) return null;
+    return (
+      <section
+        id="videos"
+        aria-busy="true"
+        aria-label="Loading channel videos"
+        className="min-h-[520px] border-b border-slate-200/80 bg-[#F8F9FC] py-12 dark:border-white/10 dark:bg-[#060B18]"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="h-4 w-44 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+          <div className="mt-3 h-8 w-80 max-w-full animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-[#0B1221]"
+              >
+                <div className="aspect-video w-full animate-pulse rounded-xl bg-slate-200 dark:bg-white/10" />
+                <div className="mt-3 h-4 w-5/6 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const videos = tab === 'top' ? feed.topViewedVideos : feed.latestVideos;
 
