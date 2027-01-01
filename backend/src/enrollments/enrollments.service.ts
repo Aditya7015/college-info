@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as crypto from 'node:crypto';
+import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WhatsappService } from '../whatsapp/whatsapp.service.js';
 
@@ -16,6 +17,7 @@ export class EnrollmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly whatsappService: WhatsappService,
+    private readonly emailService: EmailService,
   ) {}
 
   private async resolveRazorpayCreds() {
@@ -291,6 +293,7 @@ export class EnrollmentsService {
     });
 
     void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+    void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
 
     return { verified: true, enrollment: updated };
   }
@@ -343,6 +346,7 @@ export class EnrollmentsService {
           include: { course: true },
         });
         void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+        void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
         return { matched: true, enrollmentId };
       }
     }
@@ -399,6 +403,7 @@ export class EnrollmentsService {
     });
     if (paymentStatus === 'VERIFIED') {
       void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+      void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
     }
     return updated;
   }
@@ -417,6 +422,7 @@ export class EnrollmentsService {
     });
     if (status === 'VERIFIED') {
       void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
+      void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
     }
     return { matched: true, enrollment: updated };
   }

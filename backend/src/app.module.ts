@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { CoursesModule } from './courses/courses.module.js';
+import { EmailModule } from './email/email.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PlatformsModule } from './platforms/platforms.module.js';
@@ -26,6 +27,7 @@ import { WhatsappModule } from './whatsapp/whatsapp.module.js';
     SocialModule,
     ChatModule,
     WhatsappModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService],

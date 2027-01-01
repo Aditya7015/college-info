@@ -56,6 +56,7 @@ type Tab =
   | 'enrollments'
   | 'leads'
   | 'social'
+  | 'email'
   | 'settings';
 type ChartRange = 'weekly' | 'monthly';
 
@@ -98,6 +99,30 @@ export default function AdminPage() {
   const [sUrl, setSUrl] = useState('');
   const [sMetric, setSMetric] = useState('Featured Reel');
 
+  // Promotional Email Campaigns State
+  const [emailStats, setEmailStats] = useState<{
+    configured: boolean;
+    provider: string;
+    fromEmail: string;
+    leadsCount: number;
+    enrolledCount: number;
+    uniqueRecipientsCount: number;
+  } | null>(null);
+  const [campAudience, setCampAudience] = useState<'all' | 'leads' | 'enrolled' | 'custom'>('all');
+  const [campCustomEmails, setCampCustomEmails] = useState('');
+  const [campSubject, setCampSubject] = useState('');
+  const [campHeadline, setCampHeadline] = useState('');
+  const [campBody, setCampBody] = useState('');
+  const [campCtaText, setCampCtaText] = useState('Explore Counseling Plans');
+  const [campCtaUrl, setCampCtaUrl] = useState('https://collegeinfo.app/courses');
+  const [sendingCampaign, setSendingCampaign] = useState(false);
+  const [campaignResult, setCampaignResult] = useState<{
+    totalRecipients: number;
+    sentCount: number;
+    failedCount: number;
+    errors?: string[];
+  } | null>(null);
+
   // New Platform Modal State
   const [showPlatformForm, setShowPlatformForm] = useState(false);
   const [pName, setPName] = useState('');
@@ -115,13 +140,21 @@ export default function AdminPage() {
   const loadAll = useCallback(async (authToken: string) => {
     setRefreshing(true);
     try {
-      const [p, c, e, l, s, h] = await Promise.all([
+      const [p, c, e, l, s, h, es] = await Promise.all([
         apiFetch<CounselingPlatform[]>('/platforms/admin/all', { token: authToken }),
         apiFetch<Course[]>('/courses/admin/all', { token: authToken }),
         apiFetch<Enrollment[]>('/enrollments', { token: authToken }),
         apiFetch<Lead[]>('/leads', { token: authToken }),
         apiFetch<Record<string, string>>('/settings/admin', { token: authToken }),
         apiFetch<SocialHighlight[]>('/social/highlights', { token: authToken }),
+        apiFetch<{
+          configured: boolean;
+          provider: string;
+          fromEmail: string;
+          leadsCount: number;
+          enrolledCount: number;
+          uniqueRecipientsCount: number;
+        }>('/email/stats', { token: authToken }).catch(() => null),
       ]);
       setPlatforms(p);
       setCourses(c);
@@ -129,6 +162,7 @@ export default function AdminPage() {
       setLeads(l);
       setSettings(s);
       setHighlights(h);
+      if (es) setEmailStats(es);
     } catch {
       localStorage.removeItem('ci_admin_token');
       setToken('');
@@ -577,6 +611,7 @@ export default function AdminPage() {
     { id: 'enrollments', label: 'Orders & Payments', count: enrollments.length, icon: IndianRupee },
     { id: 'leads', label: 'Student Leads', count: leads.length, icon: Users },
     { id: 'social', label: 'Social & Reels', count: highlights.length, icon: Tv },
+    { id: 'email', label: 'Email Campaigns', count: emailStats?.uniqueRecipientsCount, icon: Mail },
     { id: 'settings', label: 'Site & Gateway', icon: Settings },
   ];
 
@@ -1694,6 +1729,67 @@ export default function AdminPage() {
                 />
               </div>
 
+              <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-4 dark:border-indigo-500/25 dark:bg-indigo-500/5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-bold text-slate-800 dark:text-white">
+                    Transactional &amp; Promotional Email Service (Free Brevo / Resend)
+                  </label>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                      emailStats?.configured
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    {emailStats?.configured ? `${emailStats.provider} Active` : 'Key Needed'}
+                  </span>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Sender Email (@collegeinfo.app)
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="support@collegeinfo.app"
+                      value={settings.email_from ?? 'support@collegeinfo.app'}
+                      onChange={(e) =>
+                        setSettings((prev) => ({ ...prev, email_from: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Brevo API Key (300/day free)
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="xkeysib-..."
+                      value={settings.brevo_api_key ?? ''}
+                      onChange={(e) =>
+                        setSettings((prev) => ({ ...prev, brevo_api_key: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      Resend API Key (3,000/mo free)
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="re_..."
+                      value={settings.resend_api_key ?? ''}
+                      onChange={(e) =>
+                        setSettings((prev) => ({ ...prev, resend_api_key: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <button
                 disabled={savingSettings}
                 type="submit"
@@ -1702,6 +1798,239 @@ export default function AdminPage() {
                 {savingSettings ? 'Saving...' : 'Save Live Settings'}
               </button>
             </form>
+          )}
+
+          {/* EMAIL CAMPAIGNS TAB */}
+          {activeTab === 'email' && (
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Email Provider Status
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+                    {emailStats?.configured
+                      ? `${emailStats.provider.toUpperCase()} Connected`
+                      : 'Not Configured'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    From: {emailStats?.fromEmail ?? 'support@collegeinfo.app'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Unique Candidate Emails
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+                    {emailStats?.uniqueRecipientsCount ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {emailStats?.leadsCount ?? 0} Leads • {emailStats?.enrolledCount ?? 0} Enrolled
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Booking Auto-Emails
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    Enabled on Enrollment
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Fires automatically on Razorpay &amp; verified UPI
+                  </p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setSendingCampaign(true);
+                  setCampaignResult(null);
+                  try {
+                    const res = await apiFetch<{
+                      totalRecipients: number;
+                      sentCount: number;
+                      failedCount: number;
+                      errors?: string[];
+                    }>('/email/campaign', {
+                      method: 'POST',
+                      token,
+                      body: JSON.stringify({
+                        audience: campAudience,
+                        customEmails: campCustomEmails,
+                        subject: campSubject,
+                        headline: campHeadline,
+                        body: campBody,
+                        ctaText: campCtaText,
+                        ctaUrl: campCtaUrl,
+                      }),
+                    });
+                    setCampaignResult(res);
+                    showToast(`Sent ${res.sentCount}/${res.totalRecipients} emails!`);
+                  } catch (err: unknown) {
+                    const msg =
+                      err instanceof Error ? err.message : 'Failed to send campaign';
+                    showToast(msg);
+                  } finally {
+                    setSendingCampaign(false);
+                  }
+                }}
+                className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+                      Send Promotional Email Campaign
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Broadcast counseling deadlines, Rank Predictor offers, or plan discounts from{' '}
+                      <strong>{emailStats?.fromEmail ?? 'support@collegeinfo.app'}</strong>.
+                    </p>
+                  </div>
+                  {!emailStats?.configured && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('settings')}
+                      className="rounded-xl border border-amber-400/50 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300"
+                    >
+                      Add Free Brevo / Resend Key →
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Target Audience
+                    </label>
+                    <select
+                      value={campAudience}
+                      onChange={(e) =>
+                        setCampAudience(
+                          e.target.value as 'all' | 'leads' | 'enrolled' | 'custom',
+                        )
+                      }
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    >
+                      <option value="all">
+                        All Candidates ({emailStats?.uniqueRecipientsCount ?? 0})
+                      </option>
+                      <option value="leads">
+                        Leads Only ({emailStats?.leadsCount ?? 0})
+                      </option>
+                      <option value="enrolled">
+                        Enrolled Students ({emailStats?.enrolledCount ?? 0})
+                      </option>
+                      <option value="custom">Custom Email List</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Email Subject
+                    </label>
+                    <input
+                      required
+                      value={campSubject}
+                      onChange={(e) => setCampSubject(e.target.value)}
+                      placeholder="e.g. JoSAA Round 1 Choice Filling Closing Soon!"
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                {campAudience === 'custom' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Recipient Emails (comma or newline separated)
+                    </label>
+                    <textarea
+                      required
+                      rows={2}
+                      value={campCustomEmails}
+                      onChange={(e) => setCampCustomEmails(e.target.value)}
+                      placeholder="student1@gmail.com, student2@gmail.com"
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Email Headline
+                  </label>
+                  <input
+                    required
+                    value={campHeadline}
+                    onChange={(e) => setCampHeadline(e.target.value)}
+                    placeholder="e.g. Don't Miss Your Best NIT/IIIT Branch!"
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Message Body
+                  </label>
+                  <textarea
+                    required
+                    rows={5}
+                    value={campBody}
+                    onChange={(e) => setCampBody(e.target.value)}
+                    placeholder="Write your counseling update, deadline reminder, or promotional offer..."
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Button Text
+                    </label>
+                    <input
+                      value={campCtaText}
+                      onChange={(e) => setCampCtaText(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Button URL
+                    </label>
+                    <input
+                      value={campCtaUrl}
+                      onChange={(e) => setCampCtaUrl(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 dark:border-white/15 dark:bg-black/40 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  disabled={sendingCampaign}
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-2.5 text-xs font-extrabold text-white shadow-md shadow-blue-600/20 transition hover:brightness-110 disabled:opacity-60"
+                >
+                  <Mail className="h-4 w-4" />
+                  {sendingCampaign ? 'Sending Campaign...' : 'Send Promotional Campaign'}
+                </button>
+
+                {campaignResult && (
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-800 dark:text-emerald-200">
+                    <p className="font-bold">
+                      Campaign finished: {campaignResult.sentCount} sent /{' '}
+                      {campaignResult.failedCount} failed (out of{' '}
+                      {campaignResult.totalRecipients} recipients)
+                    </p>
+                    {campaignResult.errors && campaignResult.errors.length > 0 && (
+                      <ul className="mt-1.5 list-disc pl-4 text-rose-600 dark:text-rose-300">
+                        {campaignResult.errors.map((err, i) => (
+                          <li key={i}>{err}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </form>
+            </div>
           )}
         </main>
       </div>
