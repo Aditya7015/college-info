@@ -1,14 +1,17 @@
 'use client';
 
 import { apiFetch } from '@/lib/api';
+import { useStudentAuth } from '@/lib/studentAuth';
 import {
   ArrowUpRight,
   Calculator,
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Lock,
   Search,
   Sparkles,
+  UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -145,6 +148,7 @@ function validateRankInput(raw: string): { valid: true; value: number } | { vali
 }
 
 export function RankSimulator() {
+  const { user, ready, openAuthModal } = useStudentAuth();
   const [counseling, setCounseling] = useState<CounselingBoard>('JOSAA');
   const [rank, setRank] = useState<string>('35000');
   const [category, setCategory] = useState<string>('OPEN');
@@ -167,7 +171,22 @@ export function RankSimulator() {
     setInsightsData(null);
   }, [counseling, rank, category, homeState, round]);
 
+  const openPredictorGate = (mode: 'register' | 'login' = 'register') => {
+    openAuthModal({
+      mode,
+      reason:
+        'Create a free College Info account to unlock live cutoff predictions across 9 counseling boards and save your rank.',
+      prefillRank: rankValidation.valid ? String(rankValidation.value) : undefined,
+      prefillCounseling: counseling,
+      prefillHomeState: homeState,
+    });
+  };
+
   const fetchAiInsights = async () => {
+    if (!user) {
+      openPredictorGate('register');
+      return;
+    }
     if (insightsLoading || !rankValidation.valid) return;
     setInsightsLoading(true);
     try {
@@ -194,6 +213,11 @@ export function RankSimulator() {
   }, [counseling, rank, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search]);
 
   useEffect(() => {
+    if (!ready || !user) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     if (!rankValidation.valid) {
       setData(null);
       setLoading(false);
@@ -231,7 +255,7 @@ export function RankSimulator() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [counseling, rank, rankValidation.valid, rankValidation.valid ? rankValidation.value : 0, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search, page]);
+  }, [ready, user, counseling, rank, rankValidation.valid, rankValidation.valid ? rankValidation.value : 0, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search, page]);
 
   const activeBoard = COUNSELING_BOARDS.find((b) => b.key === counseling) ?? COUNSELING_BOARDS[0];
 
@@ -458,6 +482,40 @@ export function RankSimulator() {
             className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/80 p-6 text-center text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
           >
             {rankValidation.error}
+          </div>
+        ) : !user ? (
+          <div className="mt-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-cyan-50 p-6 text-center shadow-sm dark:border-cyan-500/25 dark:from-[#0E1B33] dark:via-[#0B1221] dark:to-[#091828] sm:p-8">
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/10 text-blue-600 dark:bg-cyan-500/15 dark:text-cyan-400">
+              <Lock className="h-6 w-6" />
+            </div>
+            <h3 className="font-display mt-3 text-lg font-extrabold text-slate-900 dark:text-white">
+              Create a Free Account to View Your College Matches
+            </h3>
+            <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              Sign up in 15 seconds to unlock live Safe, Moderate &amp; Dream predictions for rank{' '}
+              <strong className="text-slate-900 dark:text-white">
+                {rankValidation.value.toLocaleString('en-IN')}
+              </strong>{' '}
+              in <strong className="text-slate-900 dark:text-white">{activeBoard.label}</strong>, plus
+              free cutoff &amp; counseling alerts.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => openPredictorGate('register')}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:brightness-110"
+              >
+                <UserPlus className="h-4 w-4" />
+                Create Free Account &amp; Predict
+              </button>
+              <button
+                type="button"
+                onClick={() => openPredictorGate('login')}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
+              >
+                Already have an account? Sign In
+              </button>
+            </div>
           </div>
         ) : loading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-xs font-semibold text-slate-500 dark:text-slate-400">

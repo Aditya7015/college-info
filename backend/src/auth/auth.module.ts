@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AdminGuard } from './admin.guard.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
 
 @Global()
 @Module({
@@ -13,7 +14,7 @@ import { AuthService } from './auth.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AdminGuard],
-  exports: [JwtModule, AdminGuard],
+  providers: [AuthService, AdminGuard, JwtAuthGuard],
+  exports: [JwtModule, AdminGuard, JwtAuthGuard],
 })
 export class AuthModule {}

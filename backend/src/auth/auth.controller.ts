@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { Body, Controller, Get, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AdminGuard } from './admin.guard.js';
 import { AuthService } from './auth.service.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
 
 class LoginDto {
   @IsEmail()
@@ -14,9 +15,72 @@ class LoginDto {
   password!: string;
 }
 
+class RegisterDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name!: string;
+
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+
+  @IsString()
+  @MinLength(7)
+  @MaxLength(25)
+  phone!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(120)
+  password!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  examRank?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  targetCounseling?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  homeState?: string;
+}
+
+class UpdateStudentProfileDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  examRank?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  targetCounseling?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  homeState?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(25)
+  phone?: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.registerStudent(dto);
+  }
 
   @Post('login')
   login(@Body() dto: LoginDto) {
@@ -27,5 +91,26 @@ export class AuthController {
   @Get('me')
   me(@Req() req: { user: unknown }) {
     return { user: req.user };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('student/me')
+  studentMe(@Req() req: { user: { sub: string } }) {
+    return this.authService.getProfile(req.user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('student/me')
+  updateStudentMe(
+    @Req() req: { user: { sub: string } },
+    @Body() dto: UpdateStudentProfileDto,
+  ) {
+    return this.authService.updateProfile(req.user.sub, dto);
+  }
+
+  @UseGuards(AdminGuard)
+  @Get('students')
+  listStudents() {
+    return this.authService.listStudentsAdmin();
   }
 }

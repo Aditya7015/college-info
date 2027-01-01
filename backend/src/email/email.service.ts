@@ -327,17 +327,21 @@ export class EmailService implements OnModuleInit {
   }
 
   async getStats() {
-    const [cfg, leads, enrollments, queueDepth] = await Promise.all([
+    const [cfg, leads, enrollments, students, queueDepth] = await Promise.all([
       this.resolveConfig(),
       this.prisma.lead.findMany({ select: { email: true } }),
       this.prisma.enrollment.findMany({
         select: { email: true, paymentStatus: true },
       }),
+      this.prisma.user.findMany({
+        where: { role: 'STUDENT' },
+        select: { email: true },
+      }),
       this.emailQueue.getQueueDepth(),
     ]);
 
     const leadEmails = new Set(
-      leads.map((l) => l.email?.trim().toLowerCase()).filter(isValidEmail),
+      [...leads, ...students].map((l) => l.email?.trim().toLowerCase()).filter(isValidEmail),
     );
     const enrolledEmails = new Set(
       enrollments.map((e) => e.email?.trim().toLowerCase()).filter(isValidEmail),
@@ -377,10 +381,14 @@ export class EmailService implements OnModuleInit {
       }
     } else {
       if (payload.audience === 'all' || payload.audience === 'leads') {
-        const leads = await this.prisma.lead.findMany({
-          select: { email: true, name: true },
-        });
-        for (const l of leads) {
+        const [leads, students] = await Promise.all([
+          this.prisma.lead.findMany({ select: { email: true, name: true } }),
+          this.prisma.user.findMany({
+            where: { role: 'STUDENT' },
+            select: { email: true, name: true },
+          }),
+        ]);
+        for (const l of [...leads, ...students]) {
           if (isValidEmail(l.email)) {
             const addr = l.email.trim().toLowerCase();
             if (!recipientNames.has(addr)) recipientNames.set(addr, l.name?.trim() || '');

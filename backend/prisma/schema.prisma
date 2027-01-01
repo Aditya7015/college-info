@@ -8,12 +8,16 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         String   @default("STUDENT")
-  createdAt    DateTime @default(now())
+  id               String   @id @default(cuid())
+  email            String   @unique
+  name             String
+  phone            String?
+  examRank         String?
+  targetCounseling String?
+  homeState        String?
+  passwordHash     String
+  role             String   @default("STUDENT")
+  createdAt        DateTime @default(now())
 }
 
 model CounselingPlatform {

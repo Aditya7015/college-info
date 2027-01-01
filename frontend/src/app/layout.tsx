@@ -1,6 +1,8 @@
 import { AiChatbotWidget } from '@/components/AiChatbotWidget';
 import { ScrollToTop } from '@/components/ScrollToTop';
+import { StudentAuthModal } from '@/components/StudentAuthModal';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { StudentAuthProvider } from '@/lib/studentAuth';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { Outfit, Plus_Jakarta_Sans } from 'next/font/google';
@@ -181,13 +183,16 @@ export default function RootLayout({
           </>
         ) : null}
         <ThemeProvider>
-          <Suspense fallback={null}>
-            <ScrollToTop />
-          </Suspense>
-          {children}
-          <Suspense fallback={null}>
-            <AiChatbotWidget />
-          </Suspense>
+          <StudentAuthProvider>
+            <Suspense fallback={null}>
+              <ScrollToTop />
+            </Suspense>
+            {children}
+            <StudentAuthModal />
+            <Suspense fallback={null}>
+              <AiChatbotWidget />
+            </Suspense>
+          </StudentAuthProvider>
         </ThemeProvider>
       </body>
     </html>

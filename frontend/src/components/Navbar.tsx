@@ -1,18 +1,21 @@
 'use client';
 
 import { useTheme } from '@/components/ThemeProvider';
+import { useStudentAuth } from '@/lib/studentAuth';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   Download,
   Flame,
   Heart,
+  LogOut,
   Menu,
   Moon,
   Play,
   ShieldCheck,
   Sun,
   Tv,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -45,6 +48,7 @@ export function Navbar({
   onWatchDemo,
 }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
+  const { user, openAuthModal, logout } = useStudentAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -194,6 +198,31 @@ export function Navbar({
             )}
           </button>
 
+          {user ? (
+            <div className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 sm:inline-flex">
+              <UserCircle2 className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
+              <span className="max-w-[90px] truncate">{user.name.split(' ')[0]}</span>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out"
+                aria-label="Sign out"
+                className="ml-1 rounded-full p-0.5 text-slate-400 transition hover:text-rose-500"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAuthModal({ mode: 'login' })}
+              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 sm:inline-flex"
+            >
+              <UserCircle2 className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
+              Sign In
+            </button>
+          )}
+
           <Link
             href="/courses"
             className="hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/20 transition hover:brightness-110 sm:inline-flex"
@@ -239,6 +268,37 @@ export function Navbar({
                 </Link>
               );
             })}
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
+                className="mt-1 flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <UserCircle2 className="h-4 w-4 text-blue-600 dark:text-cyan-400" />
+                  Signed in as {user.name.split(' ')[0]}
+                </span>
+                <span className="text-xs font-extrabold text-rose-500">Sign Out</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openAuthModal({ mode: 'register' });
+                }}
+                className="mt-1 flex min-h-[44px] items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-bold text-blue-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <UserCircle2 className="h-4 w-4" />
+                  Student Account / Sign In
+                </span>
+                <span className="text-[10px] font-extrabold uppercase">Free</span>
+              </button>
+            )}
             <a
               href="/college-info.apk?v=1.0.8"
               download="college-info-v1.0.8.apk"
