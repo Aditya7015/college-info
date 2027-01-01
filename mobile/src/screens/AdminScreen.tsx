@@ -392,7 +392,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
                   textContentType="emailAddress"
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
-                  placeholder="aditya.tiwari@collegeinfo.app"
+                  placeholder="Enter admin email"
                   placeholderTextColor={colors.textSubtle}
                   style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
                 />

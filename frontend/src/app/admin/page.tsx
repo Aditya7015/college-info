@@ -644,7 +644,7 @@ export default function AdminPage() {
                   type="email"
                   required
                   autoComplete="username"
-                  placeholder="aditya.tiwari@collegeinfo.app"
+                  placeholder="Enter admin email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
