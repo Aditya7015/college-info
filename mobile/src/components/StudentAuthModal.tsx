@@ -39,13 +39,24 @@ function validateClientPhone(raw: string): string | null {
 
 export function StudentAuthModal() {
   const { colors } = useTheme();
-  const { modalOpen, modalOptions, closeAuthModal, sendOtp, login, register } = useStudentAuth();
-  const [mode, setMode] = useState<'register' | 'login'>('register');
+  const {
+    modalOpen,
+    modalOptions,
+    closeAuthModal,
+    sendOtp,
+    forgotPassword,
+    resetPassword,
+    login,
+    register,
+  } = useStudentAuth();
+  const [mode, setMode] = useState<'register' | 'login' | 'forgot'>('register');
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [examRank, setExamRank] = useState('');
@@ -53,13 +64,17 @@ export function StudentAuthModal() {
   const [homeState, setHomeState] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (!modalOpen) return;
     setMode(modalOptions.mode ?? 'register');
     setStep('details');
     setOtp('');
+    setNewPassword('');
+    setShowPassword(false);
     setError('');
+    setNotice('');
     if (modalOptions.prefillRank) setExamRank(modalOptions.prefillRank);
     if (modalOptions.prefillCounseling && modalOptions.prefillCounseling !== 'ALL') {
       setTargetCounseling(modalOptions.prefillCounseling);
@@ -73,7 +88,7 @@ export function StudentAuthModal() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  const handleRequestOtp = async () => {
+  const handleRequestSignupOtp = async () => {
     const cleanName = name.trim();
     const cleanEmail = email.trim();
     const normalizedPhone = validateClientPhone(phone);
@@ -95,6 +110,7 @@ export function StudentAuthModal() {
     }
 
     setError('');
+    setNotice('');
     setLoading(true);
     try {
       const res = await sendOtp({ name: cleanName, email: cleanEmail, phone: normalizedPhone });
@@ -107,8 +123,29 @@ export function StudentAuthModal() {
     }
   };
 
+  const handleRequestResetOtp = async () => {
+    const cleanEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter your registered email address.');
+      return;
+    }
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const res = await forgotPassword(cleanEmail);
+      setCooldown(res.cooldownSeconds || 45);
+      setStep('otp');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send reset code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async () => {
     setError('');
+    setNotice('');
     if (mode === 'login') {
       if (!email.trim() || password.trim().length < 6) {
         setError('Please enter your email and password.');
@@ -125,14 +162,49 @@ export function StudentAuthModal() {
       return;
     }
 
+    if (mode === 'forgot') {
+      if (step === 'details') {
+        await handleRequestResetOtp();
+        return;
+      }
+      const cleanOtp = otp.trim();
+      if (!/^\d{6}$/.test(cleanOtp)) {
+        setError('Please enter the 6-digit reset code.');
+        return;
+      }
+      if (newPassword.trim().length < 6) {
+        setError('New password must be at least 6 characters.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await resetPassword({
+          email: email.trim(),
+          otp: cleanOtp,
+          newPassword: newPassword.trim(),
+        });
+        setPassword('');
+        setNewPassword('');
+        setOtp('');
+        setMode('login');
+        setStep('details');
+        setNotice(res.message || 'Password updated! Sign in with your new password.');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Password reset failed.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     if (step === 'details') {
-      await handleRequestOtp();
+      await handleRequestSignupOtp();
       return;
     }
 
     const cleanOtp = otp.trim();
     if (!/^\d{6}$/.test(cleanOtp)) {
-      setError('Please enter the 6-digit verification code sent to your email.');
+      setError('Please enter the 6-digit verification code.');
       return;
     }
 
@@ -165,14 +237,18 @@ export function StudentAuthModal() {
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.kicker, { color: colors.primary }]}>
-                100% FREE VERIFIED ACCOUNT
+                {mode === 'forgot' ? 'ACCOUNT RECOVERY' : 'COLLEGE INFO STUDENT PORTAL'}
               </Text>
               <Text style={[styles.title, { color: colors.text }]}>
-                {mode === 'login'
-                  ? 'Welcome Back'
-                  : step === 'otp'
-                    ? 'Verify Your Email'
-                    : 'Unlock Rank Predictor'}
+                {mode === 'forgot'
+                  ? step === 'otp'
+                    ? 'Enter OTP & New Password'
+                    : 'Reset Your Password'
+                  : mode === 'login'
+                    ? 'Welcome Back'
+                    : step === 'otp'
+                      ? 'Verify Email & WhatsApp'
+                      : 'Create Free Account'}
               </Text>
             </View>
             <TouchableOpacity
@@ -184,50 +260,66 @@ export function StudentAuthModal() {
           </View>
 
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            {mode === 'register' && step === 'otp'
-              ? `Enter the 6-digit code sent to ${email.trim()} and your WhatsApp (${phone.trim()}).`
-              : modalOptions.reason ||
-                'Create a free account to unlock live 9-board cutoff predictions, save your rank, and receive counseling alerts.'}
+            {mode === 'forgot'
+              ? step === 'otp'
+                ? `Enter the 6-digit reset code sent to ${email.trim()} and your WhatsApp.`
+                : 'Enter your registered email and we will send a 6-digit reset code to Email & WhatsApp.'
+              : mode === 'register' && step === 'otp'
+                ? `Enter the 6-digit code sent to ${email.trim()} and your WhatsApp (${phone.trim()}).`
+                : modalOptions.reason ||
+                  'Create a free account to unlock live 9-board cutoff predictions, save your rank, and receive counseling alerts.'}
           </Text>
 
-          <View style={[styles.tabs, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
-            <TouchableOpacity
-              onPress={() => {
-                setMode('register');
-                setStep('details');
-                setError('');
-              }}
-              style={[styles.tabBtn, mode === 'register' && { backgroundColor: colors.card }]}
-            >
-              <Text
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: '800',
-                  color: mode === 'register' ? colors.primary : colors.textMuted,
+          {mode !== 'forgot' && (
+            <View style={[styles.tabs, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
+              <TouchableOpacity
+                onPress={() => {
+                  setMode('register');
+                  setStep('details');
+                  setError('');
+                  setNotice('');
                 }}
+                style={[styles.tabBtn, mode === 'register' && { backgroundColor: colors.card }]}
               >
-                Create Account
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                setMode('login');
-                setStep('details');
-                setError('');
-              }}
-              style={[styles.tabBtn, mode === 'login' && { backgroundColor: colors.card }]}
-            >
-              <Text
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: '800',
-                  color: mode === 'login' ? colors.primary : colors.textMuted,
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: '800',
+                    color: mode === 'register' ? colors.primary : colors.textMuted,
+                  }}
+                >
+                  Create Account
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setMode('login');
+                  setStep('details');
+                  setError('');
+                  setNotice('');
                 }}
+                style={[styles.tabBtn, mode === 'login' && { backgroundColor: colors.card }]}
               >
-                Sign In
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: '800',
+                    color: mode === 'login' ? colors.primary : colors.textMuted,
+                  }}
+                >
+                  Sign In
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {!!notice && (
+            <View style={[styles.errorBox, { backgroundColor: colors.emeraldSoft }]}>
+              <Text style={{ color: colors.emerald, fontSize: 12, fontWeight: '700' }}>
+                {notice}
               </Text>
-            </TouchableOpacity>
-          </View>
+            </View>
+          )}
 
           {!!error && (
             <View style={[styles.errorBox, { backgroundColor: colors.roseSoft }]}>
@@ -236,11 +328,145 @@ export function StudentAuthModal() {
           )}
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            {mode === 'register' && step === 'otp' ? (
+            {mode === 'forgot' ? (
+              step === 'details' ? (
+                <>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Registered Email *</Text>
+                  <TextInput
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    placeholder="you@example.com"
+                    placeholderTextColor={colors.textSubtle}
+                    style={[
+                      styles.input,
+                      { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                    ]}
+                  />
+
+                  <TouchableOpacity
+                    disabled={loading}
+                    onPress={handleSubmit}
+                    style={[
+                      styles.submitBtn,
+                      { backgroundColor: colors.primary, opacity: loading ? 0.65 : 1 },
+                    ]}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.submitText}>Send Reset OTP</Text>
+                    )}
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      setMode('login');
+                      setStep('details');
+                      setError('');
+                    }}
+                    style={{ alignItems: 'center', paddingVertical: 6 }}
+                  >
+                    <Text style={{ color: colors.textMuted, fontSize: 12.5, fontWeight: '700' }}>
+                      ← Back to Sign In
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>6-Digit Reset OTP *</Text>
+                  <TextInput
+                    value={otp}
+                    onChangeText={(t) => setOtp(t.replace(/\D/g, '').slice(0, 6))}
+                    keyboardType="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit code"
+                    placeholderTextColor={colors.textSubtle}
+                    style={[
+                      styles.input,
+                      {
+                        color: colors.text,
+                        borderColor: colors.primary,
+                        backgroundColor: colors.cardAlt,
+                        textAlign: 'center',
+                        fontSize: 20,
+                        fontWeight: '900',
+                        letterSpacing: 8,
+                      },
+                    ]}
+                  />
+
+                  <Text style={[styles.label, { color: colors.textMuted }]}>New Password *</Text>
+                  <View
+                    style={[
+                      styles.passwordRow,
+                      { borderColor: colors.border, backgroundColor: colors.cardAlt },
+                    ]}
+                  >
+                    <TextInput
+                      value={newPassword}
+                      onChangeText={setNewPassword}
+                      secureTextEntry={!showPassword}
+                      placeholder="Minimum 6 characters"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[styles.passwordInput, { color: colors.text }]}
+                    />
+                    <TouchableOpacity
+                      onPress={() => setShowPassword((s) => !s)}
+                      style={styles.eyeBtn}
+                    >
+                      <Ionicons
+                        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                        size={19}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.otpActions}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setStep('details');
+                        setError('');
+                      }}
+                    >
+                      <Text style={{ color: colors.textMuted, fontSize: 12.5, fontWeight: '700' }}>
+                        ← Change email
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity disabled={cooldown > 0 || loading} onPress={handleRequestResetOtp}>
+                      <Text
+                        style={{
+                          color: cooldown > 0 ? colors.textSubtle : colors.primary,
+                          fontSize: 12.5,
+                          fontWeight: '800',
+                        }}
+                      >
+                        {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    disabled={loading}
+                    onPress={handleSubmit}
+                    style={[
+                      styles.submitBtn,
+                      { backgroundColor: colors.primary, opacity: loading ? 0.65 : 1 },
+                    ]}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.submitText}>Reset Password</Text>
+                    )}
+                  </TouchableOpacity>
+                </>
+              )
+            ) : mode === 'register' && step === 'otp' ? (
               <>
-                <Text style={[styles.label, { color: colors.textMuted }]}>
-                  6-Digit Email OTP *
-                </Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>6-Digit OTP *</Text>
                 <TextInput
                   value={otp}
                   onChangeText={(t) => setOtp(t.replace(/\D/g, '').slice(0, 6))}
@@ -273,7 +499,7 @@ export function StudentAuthModal() {
                       ← Edit details
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity disabled={cooldown > 0 || loading} onPress={handleRequestOtp}>
+                  <TouchableOpacity disabled={cooldown > 0 || loading} onPress={handleRequestSignupOtp}>
                     <Text
                       style={{
                         color: cooldown > 0 ? colors.textSubtle : colors.primary,
@@ -393,18 +619,48 @@ export function StudentAuthModal() {
                   ]}
                 />
 
-                <Text style={[styles.label, { color: colors.textMuted }]}>Password *</Text>
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
-                  placeholderTextColor={colors.textSubtle}
+                <View style={styles.passwordLabelRow}>
+                  <Text style={[styles.label, { color: colors.textMuted }]}>Password *</Text>
+                  {mode === 'login' && (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setMode('forgot');
+                        setStep('details');
+                        setError('');
+                        setNotice('');
+                      }}
+                    >
+                      <Text style={{ color: colors.primary, fontSize: 11.5, fontWeight: '800', marginTop: 10 }}>
+                        Forgot password?
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <View
                   style={[
-                    styles.input,
-                    { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                    styles.passwordRow,
+                    { borderColor: colors.border, backgroundColor: colors.cardAlt },
                   ]}
-                />
+                >
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
+                    placeholderTextColor={colors.textSubtle}
+                    style={[styles.passwordInput, { color: colors.text }]}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword((s) => !s)}
+                    style={styles.eyeBtn}
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={19}
+                      color={colors.textMuted}
+                    />
+                  </TouchableOpacity>
+                </View>
 
                 <TouchableOpacity
                   disabled={loading}
@@ -418,7 +674,7 @@ export function StudentAuthModal() {
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
                     <Text style={styles.submitText}>
-                      {mode === 'register' ? 'Send Email OTP & Continue' : 'Sign In'}
+                      {mode === 'register' ? 'Send Email & WhatsApp OTP' : 'Sign In'}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -438,7 +694,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(2, 6, 23, 0.72)',
   },
   sheet: {
-    maxHeight: '88%',
+    maxHeight: '90%',
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     borderTopWidth: 1,
@@ -471,6 +727,11 @@ const styles = StyleSheet.create({
   },
   errorBox: { padding: 10, borderRadius: 10, marginBottom: 8 },
   label: { fontSize: 11.5, fontWeight: '700', marginTop: 10 },
+  passwordLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   input: {
     borderWidth: 1,
     borderRadius: 12,
@@ -478,6 +739,23 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 14,
     marginTop: 5,
+  },
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 12,
+    marginTop: 5,
+    paddingLeft: 13,
+    paddingRight: 6,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 11,
+    fontSize: 14,
+  },
+  eyeBtn: {
+    padding: 8,
   },
   chip: {
     borderWidth: 1,

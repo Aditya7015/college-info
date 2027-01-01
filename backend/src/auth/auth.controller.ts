@@ -94,6 +94,28 @@ class UpdateStudentProfileDto {
   phone?: string;
 }
 
+class ForgotPasswordDto {
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+}
+
+class ResetPasswordDto {
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(6)
+  otp!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(120)
+  newPassword!: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -111,6 +133,16 @@ export class AuthController {
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto.email, dto.password);
+  }
+
+  @Post('forgot-password')
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.sendForgotPasswordOtp(dto.email);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 
   @UseGuards(AdminGuard)

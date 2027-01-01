@@ -213,6 +213,22 @@ export class WhatsappService implements OnModuleInit {
     };
   }
 
+  async sendPasswordResetOtp(input: { name: string; phone: string; otp: string }) {
+    const firstName = input.name.trim().split(/\s+/)[0] || 'Student';
+    const message =
+      `🔑 *College Info Password Reset*\n\n` +
+      `Hi *${firstName}*, your 6-digit password reset code is:\n\n` +
+      `*${input.otp}*\n\n` +
+      `Valid for 10 minutes. Ignore this if you didn't request a reset.`;
+
+    const res = await this.sendText(input.phone, message);
+    const sent = Boolean((res as { sent?: boolean })?.sent);
+    return {
+      sent,
+      error: (res as { error?: string })?.error,
+    };
+  }
+
   private async deliverEnrollmentWelcome(enrollment: EnrollmentWelcomePayload) {
     const firstName = enrollment.studentName.trim().split(/\s+/)[0] || 'Student';
     const courseTitle = enrollment.course?.title || 'College Info Counseling Program';

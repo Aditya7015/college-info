@@ -300,6 +300,98 @@ export class AuthService {
     };
   }
 
+  async sendForgotPasswordOtp(email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: 'insensitive',
+        },
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('No account found with this email address.');
+    }
+
+    if (!this.otpStore || (!this.emailService && !this.whatsappService)) {
+      throw new BadRequestException('OTP service is unavailable right now.');
+    }
+
+    const issued = await this.otpStore.issueOtp(
+      normalizedEmail,
+      user.phone || '',
+      user.name,
+      'reset',
+    );
+
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      this.emailService
+        ? this.emailService.sendPasswordResetOtpEmail({
+            name: user.name,
+            email: normalizedEmail,
+            otp: issued.otp,
+          })
+        : Promise.reject(new Error('Email service unavailable')),
+      this.whatsappService && user.phone
+        ? this.whatsappService.sendPasswordResetOtp({
+            name: user.name,
+            phone: user.phone,
+            otp: issued.otp,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
+
+    const emailSent = emailResult.status === 'fulfilled';
+    const whatsappSent =
+      whatsappResult.status === 'fulfilled' && Boolean(whatsappResult.value?.sent);
+
+    if (!emailSent && !whatsappSent) {
+      await this.otpStore.deleteRecord(normalizedEmail, 'reset');
+      throw new BadRequestException(
+        'Unable to send password reset code via Email or WhatsApp right now. Please try again.',
+      );
+    }
+
+    return {
+      sent: true,
+      email: normalizedEmail,
+      channels: { email: emailSent, whatsapp: whatsappSent },
+      cooldownSeconds: issued.cooldownSeconds,
+      expiresInSeconds: issued.expiresInSeconds,
+    };
+  }
+
+  async resetPassword(input: { email: string; otp: string; newPassword: string }) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: 'insensitive',
+        },
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('No account found with this email address.');
+    }
+
+    if (this.otpStore) {
+      await this.otpStore.verifyOtp(normalizedEmail, user.phone || '', input.otp, 'reset');
+    }
+
+    const passwordHash = await bcrypt.hash(input.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    return {
+      reset: true,
+      message: 'Password updated successfully. You can now sign in with your new password.',
+    };
+  }
+
   async getProfile(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');

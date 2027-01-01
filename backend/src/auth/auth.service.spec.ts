@@ -26,9 +26,11 @@ describe('AuthService', () => {
   let emailService: {
     sendWelcomeEmail: ReturnType<typeof vi.fn>;
     sendVerificationOtpEmail: ReturnType<typeof vi.fn>;
+    sendPasswordResetOtpEmail: ReturnType<typeof vi.fn>;
   };
   let whatsappService: {
     sendSignupOtp: ReturnType<typeof vi.fn>;
+    sendPasswordResetOtp: ReturnType<typeof vi.fn>;
   };
   let otpStore: OtpStoreService;
 
@@ -55,9 +57,11 @@ describe('AuthService', () => {
     emailService = {
       sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
       sendVerificationOtpEmail: vi.fn().mockResolvedValue(undefined),
+      sendPasswordResetOtpEmail: vi.fn().mockResolvedValue(undefined),
     };
     whatsappService = {
       sendSignupOtp: vi.fn().mockResolvedValue({ sent: true }),
+      sendPasswordResetOtp: vi.fn().mockResolvedValue({ sent: true }),
     };
     otpStore = new OtpStoreService();
     service = new AuthService(
@@ -163,6 +167,29 @@ describe('AuthService', () => {
 
     expect(otpRes.sent).toBe(true);
     expect(otpRes.channels).toEqual({ email: false, whatsapp: true });
+  });
+
+  it('sends forgot-password OTP via email & WhatsApp and resets password', async () => {
+    prisma.user.findFirst.mockResolvedValue({
+      id: 'stu_1',
+      name: 'Arjun',
+      email: 'arjun@example.com',
+      phone: '9876543210',
+    });
+    prisma.user.update.mockResolvedValue({ id: 'stu_1' });
+
+    const forgotRes = await service.sendForgotPasswordOtp('arjun@example.com');
+    expect(forgotRes.sent).toBe(true);
+    expect(forgotRes.channels).toEqual({ email: true, whatsapp: true });
+
+    const resetOtp = emailService.sendPasswordResetOtpEmail.mock.calls[0][0].otp;
+    const resetRes = await service.resetPassword({
+      email: 'arjun@example.com',
+      otp: resetOtp,
+      newPassword: 'NewPassword123',
+    });
+    expect(resetRes.reset).toBe(true);
+    expect(prisma.user.update).toHaveBeenCalledOnce();
   });
 
   it('rejects invalid login credentials with UnauthorizedException', async () => {

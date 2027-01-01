@@ -47,6 +47,8 @@ interface StudentAuthContextValue {
   openAuthModal: (options?: AuthModalOptions) => void;
   closeAuthModal: () => void;
   sendOtp: (payload: SendOtpPayload) => Promise<{ cooldownSeconds: number; expiresInSeconds: number }>;
+  forgotPassword: (email: string) => Promise<{ cooldownSeconds: number; channels?: { email: boolean; whatsapp: boolean } }>;
+  resetPassword: (payload: { email: string; otp: string; newPassword: string }) => Promise<{ reset: boolean; message: string }>;
   login: (email: string, password: string) => Promise<StudentUser>;
   register: (payload: RegisterPayload) => Promise<StudentUser>;
   logout: () => void;
@@ -147,6 +149,26 @@ export function StudentAuthProvider({ children }: { children: React.ReactNode })
     });
   }, []);
 
+  const forgotPassword = useCallback(async (email: string) => {
+    return apiFetch<{ cooldownSeconds: number; channels?: { email: boolean; whatsapp: boolean } }>(
+      '/auth/forgot-password',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      },
+    );
+  }, []);
+
+  const resetPassword = useCallback(
+    async (payload: { email: string; otp: string; newPassword: string }) => {
+      return apiFetch<{ reset: boolean; message: string }>('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+    [],
+  );
+
   const register = useCallback(
     async (payload: RegisterPayload) => {
       const res = await apiFetch<{ accessToken: string; user: StudentUser }>('/auth/register', {
@@ -177,6 +199,8 @@ export function StudentAuthProvider({ children }: { children: React.ReactNode })
         openAuthModal,
         closeAuthModal,
         sendOtp,
+        forgotPassword,
+        resetPassword,
         login,
         register,
         logout,

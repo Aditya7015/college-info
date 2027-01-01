@@ -61,12 +61,15 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
       .digest('hex');
   }
 
-  private key(email: string): string {
-    return `auth:otp:${email.toLowerCase()}`;
+  private key(email: string, purpose: 'signup' | 'reset' = 'signup'): string {
+    return `auth:otp:${purpose}:${email.toLowerCase()}`;
   }
 
-  private async getRecord(email: string): Promise<OtpRecord | null> {
-    const k = this.key(email);
+  private async getRecord(
+    email: string,
+    purpose: 'signup' | 'reset' = 'signup',
+  ): Promise<OtpRecord | null> {
+    const k = this.key(email, purpose);
     if (this.redis) {
       const raw = await this.redis.get(k);
       return raw ? (JSON.parse(raw) as OtpRecord) : null;
@@ -79,8 +82,12 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     return rec;
   }
 
-  private async saveRecord(email: string, rec: OtpRecord): Promise<void> {
-    const k = this.key(email);
+  private async saveRecord(
+    email: string,
+    rec: OtpRecord,
+    purpose: 'signup' | 'reset' = 'signup',
+  ): Promise<void> {
+    const k = this.key(email, purpose);
     if (this.redis) {
       const ttl = Math.max(1, Math.ceil((rec.expiresAt - Date.now()) / 1000));
       await this.redis.set(k, JSON.stringify(rec), 'EX', ttl);
@@ -89,16 +96,21 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     this.memoryStore.set(k, rec);
   }
 
-  async deleteRecord(email: string): Promise<void> {
-    const k = this.key(email);
+  async deleteRecord(email: string, purpose: 'signup' | 'reset' = 'signup'): Promise<void> {
+    const k = this.key(email, purpose);
     if (this.redis) {
       await this.redis.del(k);
     }
     this.memoryStore.delete(k);
   }
 
-  async issueOtp(email: string, phone: string, name: string): Promise<{ otp: string; cooldownSeconds: number; expiresInSeconds: number }> {
-    const existing = await this.getRecord(email);
+  async issueOtp(
+    email: string,
+    phone: string,
+    name: string,
+    purpose: 'signup' | 'reset' = 'signup',
+  ): Promise<{ otp: string; cooldownSeconds: number; expiresInSeconds: number }> {
+    const existing = await this.getRecord(email, purpose);
     const now = Date.now();
     if (existing && existing.cooldownUntil > now) {
       const waitSec = Math.ceil((existing.cooldownUntil - now) / 1000);
@@ -118,7 +130,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
       cooldownUntil: now + OTP_COOLDOWN_SECONDS * 1000,
     };
 
-    await this.saveRecord(email, rec);
+    await this.saveRecord(email, rec, purpose);
     return {
       otp,
       cooldownSeconds: OTP_COOLDOWN_SECONDS,
@@ -126,25 +138,30 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async verifyOtp(email: string, phone: string, otp: string): Promise<void> {
+  async verifyOtp(
+    email: string,
+    phone: string,
+    otp: string,
+    purpose: 'signup' | 'reset' = 'signup',
+  ): Promise<void> {
     const cleanOtp = otp.trim();
     if (!/^\d{6}$/.test(cleanOtp)) {
-      throw new BadRequestException('Please enter a valid 6-digit email verification code.');
+      throw new BadRequestException('Please enter a valid 6-digit verification code.');
     }
 
-    const rec = await this.getRecord(email);
+    const rec = await this.getRecord(email, purpose);
     if (!rec || rec.expiresAt <= Date.now()) {
       throw new BadRequestException('Verification code expired. Please request a new code.');
     }
 
-    if (rec.phone !== phone) {
+    if (purpose === 'signup' && rec.phone !== phone) {
       throw new BadRequestException(
         'Mobile number changed after OTP was sent. Please request a new verification code.',
       );
     }
 
     if (rec.attempts >= MAX_OTP_ATTEMPTS) {
-      await this.deleteRecord(email);
+      await this.deleteRecord(email, purpose);
       throw new BadRequestException(
         'Too many invalid verification attempts. Please request a new code.',
       );
@@ -156,7 +173,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
 
     if (!matched) {
       rec.attempts += 1;
-      await this.saveRecord(email, rec);
+      await this.saveRecord(email, rec, purpose);
       const left = MAX_OTP_ATTEMPTS - rec.attempts;
       throw new BadRequestException(
         left > 0
@@ -165,6 +182,6 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
-    await this.deleteRecord(email);
+    await this.deleteRecord(email, purpose);
   }
 }

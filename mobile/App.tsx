@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   LayoutChangeEvent,
   Linking,
+  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -106,6 +107,7 @@ function AppShell() {
   const [checkoutCourse, setCheckoutCourse] = useState<Course | null>(null);
   const [agentOpen, setAgentOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -243,18 +245,20 @@ function AppShell() {
           <TouchableOpacity
             onPress={() =>
               user
-                ? logout()
+                ? setAccountSheetOpen(true)
                 : openAuthModal({ mode: 'login' })
             }
             style={[
               styles.iconPill,
               {
                 backgroundColor: user ? colors.primarySoft : colors.cardAlt,
+                borderWidth: 1,
+                borderColor: user ? colors.primary : colors.border,
               },
             ]}
           >
             <Ionicons
-              name="person-circle-outline"
+              name={user ? 'person-circle' : 'person-circle-outline'}
               size={16}
               color={colors.primary}
             />
@@ -481,6 +485,126 @@ function AppShell() {
       />
 
       <StudentAuthModal />
+
+      {/* Premium Student Account Profile Sheet */}
+      <Modal
+        visible={accountSheetOpen && Boolean(user)}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setAccountSheetOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(2,6,23,0.68)',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 24,
+              borderWidth: 1,
+              borderColor: colors.border,
+              padding: 20,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                <View
+                  style={{
+                    width: 46,
+                    height: 46,
+                    borderRadius: 15,
+                    backgroundColor: colors.primary,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 16 }}>
+                    {(user?.name || 'S')
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text, fontSize: 16, fontWeight: '900' }} numberOfLines={1}>
+                    {user?.name}
+                  </Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 12 }} numberOfLines={1}>
+                    {user?.email}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={() => setAccountSheetOpen(false)}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                  backgroundColor: colors.cardAlt,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name="close" size={18} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View
+              style={{
+                marginTop: 16,
+                borderRadius: 14,
+                backgroundColor: colors.cardAlt,
+                padding: 12,
+                gap: 6,
+              }}
+            >
+              <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                Phone: <Text style={{ color: colors.text, fontWeight: '800' }}>{user?.phone || 'N/A'}</Text>
+              </Text>
+              <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                Target Counseling:{' '}
+                <Text style={{ color: colors.primary, fontWeight: '800' }}>
+                  {user?.targetCounseling || 'JOSAA'}
+                </Text>
+              </Text>
+              {user?.examRank ? (
+                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                  Saved Rank:{' '}
+                  <Text style={{ color: colors.emerald, fontWeight: '800' }}>
+                    #{Number(user.examRank).toLocaleString('en-IN')}
+                  </Text>
+                </Text>
+              ) : null}
+            </View>
+
+            <TouchableOpacity
+              onPress={() => {
+                setAccountSheetOpen(false);
+                logout();
+              }}
+              style={{
+                marginTop: 16,
+                borderRadius: 14,
+                backgroundColor: colors.roseSoft,
+                paddingVertical: 13,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Ionicons name="log-out-outline" size={18} color={colors.rose} />
+              <Text style={{ color: colors.rose, fontWeight: '900', fontSize: 14 }}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {showIntro && <SplashIntro onDone={() => setShowIntro(false)} />}
     </SafeAreaView>
