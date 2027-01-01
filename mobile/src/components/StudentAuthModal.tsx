@@ -37,6 +37,19 @@ function validateClientPhone(raw: string): string | null {
   return null;
 }
 
+function validateClientPassword(password: string): string | null {
+  if (password.length < 8 || password.length > 120) {
+    return 'Password must be at least 8 characters long.';
+  }
+  if (/\s/.test(password)) {
+    return 'Password cannot contain spaces.';
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'Password must include at least one letter and one number.';
+  }
+  return null;
+}
+
 export function StudentAuthModal() {
   const { colors } = useTheme();
   const {
@@ -104,8 +117,9 @@ export function StudentAuthModal() {
       setError('Please enter a valid 10-digit Indian mobile number (starting with 6-9).');
       return;
     }
-    if (password.trim().length < 6) {
-      setError('Password must be at least 6 characters.');
+    const passwordErr = validateClientPassword(password);
+    if (passwordErr) {
+      setError(passwordErr);
       return;
     }
 
@@ -172,8 +186,9 @@ export function StudentAuthModal() {
         setError('Please enter the 6-digit reset code.');
         return;
       }
-      if (newPassword.trim().length < 6) {
-        setError('New password must be at least 6 characters.');
+      const newPassErr = validateClientPassword(newPassword);
+      if (newPassErr) {
+        setError(newPassErr);
         return;
       }
       setLoading(true);
@@ -408,7 +423,7 @@ export function StudentAuthModal() {
                       value={newPassword}
                       onChangeText={setNewPassword}
                       secureTextEntry={!showPassword}
-                      placeholder="Minimum 6 characters"
+                      placeholder="Min 8 chars (letter + number)"
                       placeholderTextColor={colors.textSubtle}
                       style={[styles.passwordInput, { color: colors.text }]}
                     />
@@ -646,7 +661,11 @@ export function StudentAuthModal() {
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry={!showPassword}
-                    placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
+                    placeholder={
+                      mode === 'register'
+                        ? 'Min 8 chars (letter + number)'
+                        : 'Enter your password'
+                    }
                     placeholderTextColor={colors.textSubtle}
                     style={[styles.passwordInput, { color: colors.text }]}
                   />

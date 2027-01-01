@@ -143,6 +143,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     phone: string,
     otp: string,
     purpose: 'signup' | 'reset' = 'signup',
+    consume = true,
   ): Promise<void> {
     const cleanOtp = otp.trim();
     if (!/^\d{6}$/.test(cleanOtp)) {
@@ -182,6 +183,8 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
-    await this.deleteRecord(email, purpose);
+    if (consume) {
+      await this.deleteRecord(email, purpose);
+    }
   }
 }

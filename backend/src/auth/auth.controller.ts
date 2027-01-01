@@ -47,7 +47,7 @@ class RegisterDto {
   phone!: string;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   @MaxLength(120)
   password!: string;
 
@@ -111,7 +111,7 @@ class ResetPasswordDto {
   otp!: string;
 
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   @MaxLength(120)
   newPassword!: string;
 }

@@ -68,3 +68,22 @@ export function parseOptionalRank(raw?: string | null): string | null {
   }
   return String(num);
 }
+
+/**
+ * Enforces production password policy: at least 8 characters, with at least
+ * one letter and one number.
+ */
+export function validatePasswordStrength(password: string): string {
+  if (typeof password !== 'string' || password.length < 8 || password.length > 120) {
+    throw new BadRequestException('Password must be between 8 and 120 characters.');
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    throw new BadRequestException(
+      'Password must include at least one letter and one number.',
+    );
+  }
+  if (/\s/.test(password)) {
+    throw new BadRequestException('Password cannot contain spaces.');
+  }
+  return password;
+}

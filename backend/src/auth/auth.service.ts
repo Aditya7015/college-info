@@ -16,7 +16,12 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { WhatsappService } from '../whatsapp/whatsapp.service.js';
 import { getJwtSecret } from './jwt-secret.js';
 import { OtpStoreService } from './otp-store.service.js';
-import { normalizePhone, parseOptionalRank, phoneLookupVariants } from './phone.util.js';
+import {
+  normalizePhone,
+  parseOptionalRank,
+  phoneLookupVariants,
+  validatePasswordStrength,
+} from './phone.util.js';
 
 export interface SendOtpInput {
   name: string;
@@ -182,6 +187,7 @@ export class AuthService {
     if (cleanName.length < 2) {
       throw new BadRequestException('Please enter your full name.');
     }
+    validatePasswordStrength(input.password);
     const cleanRank = parseOptionalRank(input.examRank);
     const cleanCounseling = input.targetCounseling?.trim() || 'JOSAA';
     const cleanHomeState = input.homeState?.trim() || null;
@@ -363,6 +369,7 @@ export class AuthService {
   }
 
   async resetPassword(input: { email: string; otp: string; newPassword: string }) {
+    validatePasswordStrength(input.newPassword);
     const normalizedEmail = input.email.trim().toLowerCase();
     const user = await this.prisma.user.findFirst({
       where: {
@@ -377,7 +384,18 @@ export class AuthService {
     }
 
     if (this.otpStore) {
-      await this.otpStore.verifyOtp(normalizedEmail, user.phone || '', input.otp, 'reset');
+      await this.otpStore.verifyOtp(normalizedEmail, user.phone || '', input.otp, 'reset', false);
+    }
+
+    const isSameAsPrevious = await bcrypt.compare(input.newPassword, user.passwordHash);
+    if (isSameAsPrevious) {
+      throw new BadRequestException(
+        'New password cannot be the same as your previous password. Please create a new password.',
+      );
+    }
+
+    if (this.otpStore) {
+      await this.otpStore.deleteRecord(normalizedEmail, 'reset');
     }
 
     const passwordHash = await bcrypt.hash(input.newPassword, 10);

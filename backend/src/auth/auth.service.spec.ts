@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service.js';
 import { OtpStoreService } from './otp-store.service.js';
@@ -169,12 +170,14 @@ describe('AuthService', () => {
     expect(otpRes.channels).toEqual({ email: false, whatsapp: true });
   });
 
-  it('sends forgot-password OTP via email & WhatsApp and resets password', async () => {
+  it('sends forgot-password OTP via email & WhatsApp, blocks same previous password, and resets to a new password', async () => {
+    const previousHash = await bcrypt.hash('OldPass123', 10);
     prisma.user.findFirst.mockResolvedValue({
       id: 'stu_1',
       name: 'Arjun',
       email: 'arjun@example.com',
       phone: '9876543210',
+      passwordHash: previousHash,
     });
     prisma.user.update.mockResolvedValue({ id: 'stu_1' });
 
@@ -183,6 +186,18 @@ describe('AuthService', () => {
     expect(forgotRes.channels).toEqual({ email: true, whatsapp: true });
 
     const resetOtp = emailService.sendPasswordResetOtpEmail.mock.calls[0][0].otp;
+
+    // Entering the same previous password must fail
+    await expect(
+      service.resetPassword({
+        email: 'arjun@example.com',
+        otp: resetOtp,
+        newPassword: 'OldPass123',
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+
+    // Entering a new strong password with the same OTP still succeeds
     const resetRes = await service.resetPassword({
       email: 'arjun@example.com',
       otp: resetOtp,
@@ -190,6 +205,18 @@ describe('AuthService', () => {
     });
     expect(resetRes.reset).toBe(true);
     expect(prisma.user.update).toHaveBeenCalledOnce();
+  });
+
+  it('rejects weak passwords during registration', async () => {
+    await expect(
+      service.registerStudent({
+        name: 'Arjun',
+        email: 'arjun@example.com',
+        phone: '9876543210',
+        password: 'weak',
+        otp: '123456',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('rejects invalid login credentials with UnauthorizedException', async () => {
