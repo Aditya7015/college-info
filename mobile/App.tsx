@@ -196,48 +196,32 @@ function AppShell() {
       >
         <TouchableOpacity
           onPress={() => switchTab('home')}
-          style={styles.brandRow}
+          style={[styles.brandRow, { flex: 1, minWidth: 0, marginRight: 8 }]}
           activeOpacity={0.85}
         >
           <View style={[styles.logoFrame, { borderColor: colors.border }]}>
             <Image source={LOGO_IMAGE} style={styles.logo} resizeMode="cover" />
           </View>
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <View style={styles.brandTitleRow}>
-              <Text style={[styles.brandTitle, { color: colors.text }]}>
+              <Text style={[styles.brandTitle, { color: colors.text }]} numberOfLines={1}>
                 College<Text style={{ color: colors.primary }}>Info</Text>
               </Text>
-              <Ionicons name="checkmark-circle" size={15} color={colors.primary} />
+              <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
             </View>
-            <Text style={[styles.brandTag, { color: colors.textSubtle }]}>
-              5+ Yrs • JEE & State Counseling
+            <Text style={[styles.brandTag, { color: colors.textSubtle }]} numberOfLines={1}>
+              5+ Yrs • Counseling
             </Text>
           </View>
         </TouchableOpacity>
 
-        <View style={styles.navActions}>
-          <TouchableOpacity
-            onPress={() => Linking.openURL(store.socials.youtubeUrl).catch(() => {})}
-            style={[
-              styles.ytPill,
-              {
-                backgroundColor: isDark ? 'rgba(239,68,68,0.16)' : '#FEF2F2',
-                borderColor: isDark ? 'rgba(239,68,68,0.35)' : '#FECACA',
-              },
-            ]}
-          >
-            <Ionicons name="logo-youtube" size={14} color="#EF4444" />
-            <Text style={{ color: isDark ? '#FCA5A5' : '#DC2626', fontSize: 11.5, fontWeight: '800' }}>
-              {store.stats.subscribersCount.replace(',000+', 'K+').replace(',400+', '.4K+')}
-            </Text>
-          </TouchableOpacity>
-
+        <View style={[styles.navActions, { flexShrink: 0, gap: 6 }]}>
           <TouchableOpacity
             onPress={() => switchTab('courses')}
-            style={[styles.iconPill, { backgroundColor: colors.cardAlt }]}
+            style={[styles.iconPill, { backgroundColor: colors.cardAlt, paddingHorizontal: 8, paddingVertical: 6 }]}
           >
-            <Ionicons name="heart" size={15} color={colors.rose} />
-            <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>
+            <Ionicons name="heart" size={14} color={colors.rose} />
+            <Text style={{ color: colors.text, fontSize: 11.5, fontWeight: '800' }}>
               {store.savedIds.length}
             </Text>
           </TouchableOpacity>
@@ -254,12 +238,15 @@ function AppShell() {
                 backgroundColor: user ? colors.primarySoft : colors.cardAlt,
                 borderWidth: 1,
                 borderColor: user ? colors.primary : colors.border,
+                paddingHorizontal: 9,
+                paddingVertical: 6,
+                maxWidth: 108,
               },
             ]}
           >
             <Ionicons
               name={user ? 'person-circle' : 'person-circle-outline'}
-              size={16}
+              size={15}
               color={colors.primary}
             />
             <Text
@@ -267,6 +254,7 @@ function AppShell() {
                 color: user ? colors.primary : colors.text,
                 fontSize: 11.5,
                 fontWeight: '800',
+                flexShrink: 1,
               }}
               numberOfLines={1}
             >
@@ -672,19 +660,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   logoFrame: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1,
   },
@@ -698,7 +686,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   brandTitle: {
-    fontSize: 17.5,
+    fontSize: 16,
     fontWeight: '900',
     letterSpacing: -0.2,
   },

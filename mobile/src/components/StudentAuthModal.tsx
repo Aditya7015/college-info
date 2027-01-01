@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStudentAuth } from '../lib/studentAuth';
 import { useTheme } from '../lib/theme';
 
@@ -52,6 +53,7 @@ function validateClientPassword(password: string): string | null {
 
 export function StudentAuthModal() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const {
     modalOpen,
     modalOptions,
@@ -243,12 +245,21 @@ export function StudentAuthModal() {
   };
 
   return (
-    <Modal visible={modalOpen} animationType="slide" transparent onRequestClose={closeAuthModal}>
+    <Modal visible={modalOpen} animationType="slide" transparent statusBarTranslucent onRequestClose={closeAuthModal}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.backdrop}
       >
-        <View style={[styles.sheet, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              paddingBottom: Math.max(insets.bottom, 16) + 10,
+            },
+          ]}
+        >
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.kicker, { color: colors.primary }]}>
@@ -342,7 +353,12 @@ export function StudentAuthModal() {
             </View>
           )}
 
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={{ flexShrink: 1 }}
+            contentContainerStyle={{ paddingBottom: 20 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             {mode === 'forgot' ? (
               step === 'details' ? (
                 <>
@@ -713,11 +729,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(2, 6, 23, 0.72)',
   },
   sheet: {
-    maxHeight: '90%',
+    maxHeight: '88%',
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     borderTopWidth: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 18,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kicker: { fontSize: 10.5, fontWeight: '900', letterSpacing: 1 },
