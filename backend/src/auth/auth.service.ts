@@ -13,6 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { WhatsappService } from '../whatsapp/whatsapp.service.js';
 import { getJwtSecret } from './jwt-secret.js';
 import { OtpStoreService } from './otp-store.service.js';
 import { normalizePhone, parseOptionalRank, phoneLookupVariants } from './phone.util.js';
@@ -43,6 +44,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     @Optional() @Inject(forwardRef(() => EmailService)) private readonly emailService?: EmailService,
     @Optional() private readonly otpStore?: OtpStoreService,
+    @Optional() @Inject(forwardRef(() => WhatsappService)) private readonly whatsappService?: WhatsappService,
   ) {}
 
   private toPublicUser(user: {
@@ -115,26 +117,59 @@ export class AuthService {
 
     await this.ensureNoDuplicateUser(normalizedEmail, normalizedPhone);
 
-    if (!this.otpStore || !this.emailService) {
-      throw new BadRequestException('Email OTP service is unavailable right now.');
+    if (!this.otpStore || (!this.emailService && !this.whatsappService)) {
+      throw new BadRequestException('OTP service is unavailable right now.');
     }
 
     const issued = await this.otpStore.issueOtp(normalizedEmail, normalizedPhone, cleanName);
-    try {
-      await this.emailService.sendVerificationOtpEmail({
-        name: cleanName,
-        email: normalizedEmail,
-        otp: issued.otp,
-      });
-    } catch (err) {
+
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      this.emailService
+        ? this.emailService.sendVerificationOtpEmail({
+            name: cleanName,
+            email: normalizedEmail,
+            otp: issued.otp,
+          })
+        : Promise.reject(new Error('Email service unavailable')),
+      this.whatsappService
+        ? this.whatsappService.sendSignupOtp({
+            name: cleanName,
+            phone: normalizedPhone,
+            otp: issued.otp,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
+
+    const emailSent = emailResult.status === 'fulfilled';
+    const whatsappSent =
+      whatsappResult.status === 'fulfilled' && Boolean(whatsappResult.value?.sent);
+
+    if (!emailSent) {
+      this.logger.warn(
+        `OTP email failed for ${normalizedEmail}: ${
+          emailResult.status === 'rejected' ? emailResult.reason?.message : 'unknown'
+        }`,
+      );
+    }
+    if (!whatsappSent) {
+      this.logger.debug(`OTP WhatsApp not sent for ${normalizedPhone}`);
+    }
+
+    if (!emailSent && !whatsappSent) {
       await this.otpStore.deleteRecord(normalizedEmail);
-      throw err;
+      throw new BadRequestException(
+        'Unable to send verification code via Email or WhatsApp right now. Please try again.',
+      );
     }
 
     return {
       sent: true,
       email: normalizedEmail,
       phone: normalizedPhone,
+      channels: {
+        email: emailSent,
+        whatsapp: whatsappSent,
+      },
       cooldownSeconds: issued.cooldownSeconds,
       expiresInSeconds: issued.expiresInSeconds,
     };

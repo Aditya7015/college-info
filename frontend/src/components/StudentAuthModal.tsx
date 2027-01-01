@@ -176,7 +176,7 @@ export function StudentAuthModal() {
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             {mode === 'register' && step === 'otp'
-              ? `We sent a 6-digit verification code to ${email.trim()}. Enter it below to activate your account.`
+              ? `We sent a 6-digit verification code to ${email.trim()} and your WhatsApp (${phone.trim()}). Enter it below to activate your account.`
               : modalOptions.reason ||
                 'Save your JEE/State rank, view live cutoff predictions across 9 boards, and receive free round-by-round counseling alerts.'}
           </p>

@@ -185,7 +185,7 @@ export function StudentAuthModal() {
 
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
             {mode === 'register' && step === 'otp'
-              ? `Enter the 6-digit verification code sent to ${email.trim()}.`
+              ? `Enter the 6-digit code sent to ${email.trim()} and your WhatsApp (${phone.trim()}).`
               : modalOptions.reason ||
                 'Create a free account to unlock live 9-board cutoff predictions, save your rank, and receive counseling alerts.'}
           </Text>

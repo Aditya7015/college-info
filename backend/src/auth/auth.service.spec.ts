@@ -27,6 +27,9 @@ describe('AuthService', () => {
     sendWelcomeEmail: ReturnType<typeof vi.fn>;
     sendVerificationOtpEmail: ReturnType<typeof vi.fn>;
   };
+  let whatsappService: {
+    sendSignupOtp: ReturnType<typeof vi.fn>;
+  };
   let otpStore: OtpStoreService;
 
   beforeEach(() => {
@@ -53,12 +56,16 @@ describe('AuthService', () => {
       sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
       sendVerificationOtpEmail: vi.fn().mockResolvedValue(undefined),
     };
+    whatsappService = {
+      sendSignupOtp: vi.fn().mockResolvedValue({ sent: true }),
+    };
     otpStore = new OtpStoreService();
     service = new AuthService(
       prisma as never,
       jwtService as unknown as JwtService,
       emailService as never,
       otpStore,
+      whatsappService as never,
     );
   });
 
@@ -84,8 +91,14 @@ describe('AuthService', () => {
     });
     expect(otpRes.sent).toBe(true);
     expect(otpRes.phone).toBe('9876543210');
+    expect(otpRes.channels).toEqual({ email: true, whatsapp: true });
     expect(emailService.sendVerificationOtpEmail).toHaveBeenCalledOnce();
     const sentOtp = emailService.sendVerificationOtpEmail.mock.calls[0][0].otp;
+    expect(whatsappService.sendSignupOtp).toHaveBeenCalledWith({
+      name: 'Arjun Verma',
+      phone: '9876543210',
+      otp: sentOtp,
+    });
 
     const res = await service.registerStudent({
       name: 'Arjun Verma',
@@ -135,6 +148,21 @@ describe('AuthService', () => {
         otp: '000000',
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('succeeds via WhatsApp fallback when email OTP fails', async () => {
+    prisma.user.findFirst.mockResolvedValue(null);
+    emailService.sendVerificationOtpEmail.mockRejectedValue(new Error('Brevo down'));
+    whatsappService.sendSignupOtp.mockResolvedValue({ sent: true });
+
+    const otpRes = await service.sendSignupOtp({
+      name: 'Arjun',
+      email: 'arjun@example.com',
+      phone: '9876543210',
+    });
+
+    expect(otpRes.sent).toBe(true);
+    expect(otpRes.channels).toEqual({ email: false, whatsapp: true });
   });
 
   it('rejects invalid login credentials with UnauthorizedException', async () => {

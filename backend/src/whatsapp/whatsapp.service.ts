@@ -197,6 +197,22 @@ export class WhatsappService implements OnModuleInit {
     return this.deliverEnrollmentWelcome(enrollment);
   }
 
+  async sendSignupOtp(input: { name: string; phone: string; otp: string }) {
+    const firstName = input.name.trim().split(/\s+/)[0] || 'Student';
+    const message =
+      `🔐 *College Info Verification Code*\n\n` +
+      `Hi *${firstName}*, your 6-digit verification code is:\n\n` +
+      `*${input.otp}*\n\n` +
+      `Valid for 10 minutes. Do not share this code with anyone.`;
+
+    const res = await this.sendText(input.phone, message);
+    const sent = Boolean((res as { sent?: boolean })?.sent);
+    return {
+      sent,
+      error: (res as { error?: string })?.error,
+    };
+  }
+
   private async deliverEnrollmentWelcome(enrollment: EnrollmentWelcomePayload) {
     const firstName = enrollment.studentName.trim().split(/\s+/)[0] || 'Student';
     const courseTitle = enrollment.course?.title || 'College Info Counseling Program';
