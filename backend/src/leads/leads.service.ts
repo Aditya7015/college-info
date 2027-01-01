@@ -91,18 +91,44 @@ export class LeadsService {
         (leadEmail && studentEmails.has(leadEmail)) ||
         leadPhones.some((p) => studentPhones.has(p));
 
+      const groupedMap = new Map<
+        string,
+        {
+          courseTitle: string;
+          paymentStatus: string;
+          amountPaidInr: number;
+          createdAt: Date;
+          count: number;
+        }
+      >();
+      const rankStatus = (s: string) => (s === 'VERIFIED' ? 3 : s === 'PENDING' ? 2 : 1);
+      for (const e of matchedEnrollments) {
+        const title = e.course?.title || 'Counseling Plan';
+        const prev = groupedMap.get(title);
+        if (!prev) {
+          groupedMap.set(title, {
+            courseTitle: title,
+            paymentStatus: e.paymentStatus,
+            amountPaidInr: e.amountPaidInr,
+            createdAt: e.createdAt,
+            count: 1,
+          });
+        } else {
+          prev.count += 1;
+          if (rankStatus(e.paymentStatus) > rankStatus(prev.paymentStatus)) {
+            prev.paymentStatus = e.paymentStatus;
+            prev.amountPaidInr = e.amountPaidInr;
+          }
+        }
+      }
+
       return {
         ...lead,
         status: enrolledStatus === 'VERIFIED' ? 'CONVERTED' : lead.status,
         hasAccount,
         enrolledStatus,
         totalPaidInr,
-        enrolledCourses: matchedEnrollments.map((e) => ({
-          courseTitle: e.course?.title || 'Counseling Plan',
-          paymentStatus: e.paymentStatus,
-          amountPaidInr: e.amountPaidInr,
-          createdAt: e.createdAt,
-        })),
+        enrolledCourses: Array.from(groupedMap.values()),
       };
     });
   }

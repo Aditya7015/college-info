@@ -28,10 +28,12 @@ describe('AuthService', () => {
     sendWelcomeEmail: ReturnType<typeof vi.fn>;
     sendVerificationOtpEmail: ReturnType<typeof vi.fn>;
     sendPasswordResetOtpEmail: ReturnType<typeof vi.fn>;
+    sendAdminOtpEmail: ReturnType<typeof vi.fn>;
   };
   let whatsappService: {
     sendSignupOtp: ReturnType<typeof vi.fn>;
     sendPasswordResetOtp: ReturnType<typeof vi.fn>;
+    sendAdminOtp: ReturnType<typeof vi.fn>;
   };
   let otpStore: OtpStoreService;
 
@@ -59,10 +61,12 @@ describe('AuthService', () => {
       sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
       sendVerificationOtpEmail: vi.fn().mockResolvedValue(undefined),
       sendPasswordResetOtpEmail: vi.fn().mockResolvedValue(undefined),
+      sendAdminOtpEmail: vi.fn().mockResolvedValue(undefined),
     };
     whatsappService = {
       sendSignupOtp: vi.fn().mockResolvedValue({ sent: true }),
       sendPasswordResetOtp: vi.fn().mockResolvedValue({ sent: true }),
+      sendAdminOtp: vi.fn().mockResolvedValue({ sent: true }),
     };
     otpStore = new OtpStoreService();
     service = new AuthService(
@@ -217,6 +221,35 @@ describe('AuthService', () => {
         otp: '123456',
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('enforces 2FA OTP for admin login via email & WhatsApp', async () => {
+    const adminHash = await bcrypt.hash('Aditya@777777', 10);
+    prisma.user.findFirst.mockResolvedValue({
+      id: 'adm_1',
+      name: 'Aditya Tiwari',
+      email: 'aditya.tiwari@collegeinfo.app',
+      phone: '7015872386',
+      role: 'ADMIN',
+      passwordHash: adminHash,
+    });
+
+    // Direct /auth/login must reject ADMIN
+    await expect(
+      service.login('aditya.tiwari@collegeinfo.app', 'Aditya@777777'),
+    ).rejects.toThrow(UnauthorizedException);
+
+    const step1 = await service.adminSendLoginOtp(
+      'aditya.tiwari@collegeinfo.app',
+      'Aditya@777777',
+    );
+    expect(step1.otpRequired).toBe(true);
+    expect(step1.channels).toEqual({ email: true, whatsapp: true });
+
+    const otp = emailService.sendAdminOtpEmail.mock.calls[0][0].otp;
+    const step2 = await service.adminVerifyLoginOtp('aditya.tiwari@collegeinfo.app', otp);
+    expect(step2.accessToken).toBe('signed-jwt-token');
+    expect(step2.user.role).toBe('ADMIN');
   });
 
   it('rejects invalid login credentials with UnauthorizedException', async () => {

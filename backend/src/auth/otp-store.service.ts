@@ -61,13 +61,13 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
       .digest('hex');
   }
 
-  private key(email: string, purpose: 'signup' | 'reset' = 'signup'): string {
+  private key(email: string, purpose: 'signup' | 'reset' | 'admin_login' = 'signup'): string {
     return `auth:otp:${purpose}:${email.toLowerCase()}`;
   }
 
   private async getRecord(
     email: string,
-    purpose: 'signup' | 'reset' = 'signup',
+    purpose: 'signup' | 'reset' | 'admin_login' = 'signup',
   ): Promise<OtpRecord | null> {
     const k = this.key(email, purpose);
     if (this.redis) {
@@ -85,7 +85,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
   private async saveRecord(
     email: string,
     rec: OtpRecord,
-    purpose: 'signup' | 'reset' = 'signup',
+    purpose: 'signup' | 'reset' | 'admin_login' = 'signup',
   ): Promise<void> {
     const k = this.key(email, purpose);
     if (this.redis) {
@@ -96,7 +96,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     this.memoryStore.set(k, rec);
   }
 
-  async deleteRecord(email: string, purpose: 'signup' | 'reset' = 'signup'): Promise<void> {
+  async deleteRecord(email: string, purpose: 'signup' | 'reset' | 'admin_login' = 'signup'): Promise<void> {
     const k = this.key(email, purpose);
     if (this.redis) {
       await this.redis.del(k);
@@ -108,7 +108,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     email: string,
     phone: string,
     name: string,
-    purpose: 'signup' | 'reset' = 'signup',
+    purpose: 'signup' | 'reset' | 'admin_login' = 'signup',
   ): Promise<{ otp: string; cooldownSeconds: number; expiresInSeconds: number }> {
     const existing = await this.getRecord(email, purpose);
     const now = Date.now();
@@ -142,7 +142,7 @@ export class OtpStoreService implements OnModuleInit, OnModuleDestroy {
     email: string,
     phone: string,
     otp: string,
-    purpose: 'signup' | 'reset' = 'signup',
+    purpose: 'signup' | 'reset' | 'admin_login' = 'signup',
     consume = true,
   ): Promise<void> {
     const cleanOtp = otp.trim();

@@ -57,6 +57,7 @@ export interface LeadEnrolledCourse {
   paymentStatus: string;
   amountPaidInr: number;
   createdAt: string;
+  count?: number;
 }
 
 export interface Lead {

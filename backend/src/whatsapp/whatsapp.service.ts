@@ -229,6 +229,21 @@ export class WhatsappService implements OnModuleInit {
     };
   }
 
+  async sendAdminOtp(input: { name: string; phone: string; otp: string }) {
+    const message =
+      `🛡️ *College Info Admin 2FA Code*\n\n` +
+      `Your 6-digit Admin Panel login code is:\n\n` +
+      `*${input.otp}*\n\n` +
+      `Valid for 10 minutes. Do not share this code.`;
+
+    const res = await this.sendText(input.phone, message);
+    const sent = Boolean((res as { sent?: boolean })?.sent);
+    return {
+      sent,
+      error: (res as { error?: string })?.error,
+    };
+  }
+
   private async deliverEnrollmentWelcome(enrollment: EnrollmentWelcomePayload) {
     const firstName = enrollment.studentName.trim().split(/\s+/)[0] || 'Student';
     const courseTitle = enrollment.course?.title || 'College Info Counseling Program';

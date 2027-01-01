@@ -95,6 +95,12 @@ export default function AdminPage() {
   const [orderQuery, setOrderQuery] = useState<string>('');
   const [leadFilter, setLeadFilter] = useState<'ALL' | 'NOT_ENROLLED' | 'ENROLLED' | 'NEW' | 'CONTACTED' | 'CONVERTED'>('ALL');
   const [leadViewMode, setLeadViewMode] = useState<'leads' | 'students'>('leads');
+  const [leadQuery, setLeadQuery] = useState('');
+  const [adminOtpStep, setAdminOtpStep] = useState(false);
+  const [adminOtp, setAdminOtp] = useState('');
+  const [adminOtpLoading, setAdminOtpLoading] = useState(false);
+  const [adminOtpCooldown, setAdminOtpCooldown] = useState(0);
+  const [adminOtpTarget, setAdminOtpTarget] = useState('');
 
   const [sPlatform, setSPlatform] = useState<'INSTAGRAM' | 'LINKEDIN' | 'YOUTUBE'>('INSTAGRAM');
   const [sTitle, setSTitle] = useState('');
@@ -184,25 +190,66 @@ export default function AdminPage() {
     }
   }, [loadAll]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (adminOtpCooldown <= 0) return;
+    const t = setTimeout(() => setAdminOtpCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [adminOtpCooldown]);
+
+  const handleSendAdminOtp = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setAuthError('');
+    setAdminOtpLoading(true);
     try {
-      const res = await apiFetch<{ accessToken: string }>('/auth/login', {
+      const res = await apiFetch<{
+        otpRequired: boolean;
+        email: string;
+        phoneMasked: string;
+        cooldownSeconds: number;
+      }>('/auth/admin/send-otp', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });
+      setAdminOtpStep(true);
+      setAdminOtpCooldown(res.cooldownSeconds || 45);
+      setAdminOtpTarget(`${res.email} & WhatsApp (${res.phoneMasked})`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Invalid admin credentials');
+    } finally {
+      setAdminOtpLoading(false);
+    }
+  };
+
+  const handleVerifyAdminOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    setAdminOtpLoading(true);
+    try {
+      const res = await apiFetch<{ accessToken: string }>('/auth/admin/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          otp: adminOtp.trim(),
+        }),
+      });
       localStorage.setItem('ci_admin_token', res.accessToken);
       setToken(res.accessToken);
+      setAdminOtpStep(false);
+      setAdminOtp('');
+      setPassword('');
       loadAll(res.accessToken);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Login failed');
+      setAuthError(err instanceof Error ? err.message : 'OTP verification failed');
+    } finally {
+      setAdminOtpLoading(false);
     }
   };
 
   const handleLogout = () => {
     localStorage.removeItem('ci_admin_token');
     setToken('');
+    setAdminOtpStep(false);
+    setAdminOtp('');
   };
 
   const handleSaveCourse = async (payload: CourseEditorPayload, courseId?: string) => {
@@ -449,26 +496,50 @@ export default function AdminPage() {
   }, [enrollments, courses, orderFilter, orderCounselingFilter, orderQuery]);
 
   const filteredLeads = useMemo(() => {
-    if (leadFilter === 'ALL') return leads;
-    if (leadFilter === 'NOT_ENROLLED') {
-      return leads.filter((l) => (l.enrolledStatus ?? 'NOT_ENROLLED') === 'NOT_ENROLLED');
-    }
-    if (leadFilter === 'ENROLLED') {
-      return leads.filter((l) => l.enrolledStatus === 'VERIFIED');
-    }
-    return leads.filter((l) => l.status === leadFilter);
-  }, [leads, leadFilter]);
+    const q = leadQuery.trim().toLowerCase();
+    return leads.filter((l) => {
+      if (leadFilter === 'NOT_ENROLLED' && (l.enrolledStatus ?? 'NOT_ENROLLED') !== 'NOT_ENROLLED') {
+        return false;
+      }
+      if (leadFilter === 'ENROLLED' && l.enrolledStatus !== 'VERIFIED') return false;
+      if (
+        (leadFilter === 'NEW' || leadFilter === 'CONTACTED' || leadFilter === 'CONVERTED') &&
+        l.status !== leadFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        l.name.toLowerCase().includes(q) ||
+        l.phone.toLowerCase().includes(q) ||
+        (l.email || '').toLowerCase().includes(q) ||
+        (l.examRank || '').toLowerCase().includes(q) ||
+        l.targetCounseling.toLowerCase().includes(q)
+      );
+    });
+  }, [leads, leadFilter, leadQuery]);
 
   const filteredStudents = useMemo(() => {
-    if (leadFilter === 'ALL') return students;
-    if (leadFilter === 'NOT_ENROLLED') {
-      return students.filter((s) => s.enrolledStatus === 'NOT_ENROLLED');
-    }
-    if (leadFilter === 'ENROLLED') {
-      return students.filter((s) => s.enrolledStatus === 'VERIFIED');
-    }
-    return students.filter((s) => s.leadStatus === leadFilter);
-  }, [students, leadFilter]);
+    const q = leadQuery.trim().toLowerCase();
+    return students.filter((s) => {
+      if (leadFilter === 'NOT_ENROLLED' && s.enrolledStatus !== 'NOT_ENROLLED') return false;
+      if (leadFilter === 'ENROLLED' && s.enrolledStatus !== 'VERIFIED') return false;
+      if (
+        (leadFilter === 'NEW' || leadFilter === 'CONTACTED' || leadFilter === 'CONVERTED') &&
+        s.leadStatus !== leadFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        (s.phone || '').toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        (s.examRank || '').toLowerCase().includes(q) ||
+        (s.targetCounseling || '').toLowerCase().includes(q)
+      );
+    });
+  }, [students, leadFilter, leadQuery]);
 
   const courseBreakdown = useMemo(() => {
     const map = new Map<string, { title: string; count: number; revenue: number }>();
@@ -563,52 +634,103 @@ export default function AdminPage() {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Admin Email
-              </label>
-              <input
-                type="email"
-                required
-                autoComplete="username"
-                placeholder="Enter admin email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Password
-              </label>
-              <div className="relative mt-1.5">
+          {!adminOtpStep ? (
+            <form onSubmit={handleSendAdminOtp} className="mt-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Admin Email
+                </label>
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type="email"
                   required
-                  autoComplete="current-password"
-                  placeholder="Enter admin password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                  autoComplete="username"
+                  placeholder="aditya.tiwari@collegeinfo.app"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Password
+                </label>
+                <div className="relative mt-1.5">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter admin password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white dark:focus:border-cyan-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={adminOtpLoading}
+                className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 disabled:opacity-60"
+              >
+                {adminOtpLoading ? 'Sending 2FA OTP...' : 'Verify & Send 2FA OTP'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyAdminOtp} className="mt-6 space-y-4">
+              <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-800 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-200">
+                6-digit security code sent to <strong>{adminOtpTarget}</strong>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  6-Digit 2FA OTP
+                </label>
+                <input
+                  required
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit OTP"
+                  value={adminOtp}
+                  onChange={(e) => setAdminOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="mt-1.5 w-full rounded-xl border border-blue-400 bg-slate-50 px-4 py-3 text-center font-mono text-lg font-extrabold tracking-[0.4em] text-slate-900 outline-none focus:border-blue-600 dark:border-cyan-500/50 dark:bg-black/30 dark:text-white"
+                />
+              </div>
+              <div className="flex items-center justify-between text-xs">
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  onClick={() => {
+                    setAdminOtpStep(false);
+                    setAdminOtp('');
+                    setAuthError('');
+                  }}
+                  className="font-bold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  disabled={adminOtpCooldown > 0 || adminOtpLoading}
+                  onClick={() => handleSendAdminOtp()}
+                  className="font-bold text-blue-600 disabled:text-slate-400 dark:text-cyan-400"
+                >
+                  {adminOtpCooldown > 0 ? `Resend in ${adminOtpCooldown}s` : 'Resend OTP'}
                 </button>
               </div>
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25"
-            >
-              Sign In to Admin Dashboard
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={adminOtpLoading}
+                className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 disabled:opacity-60"
+              >
+                {adminOtpLoading ? 'Verifying OTP...' : 'Unlock Admin Dashboard'}
+              </button>
+            </form>
+          )}
 
           <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
             <span>Protected Admin Portal</span>
@@ -1492,6 +1614,42 @@ export default function AdminPage() {
           {/* LEADS & REGISTERED STUDENTS */}
           {activeTab === 'leads' && (
             <div className="space-y-4">
+              {/* 4-Card Summary KPI Strip */}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Total Leads
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+                    {leads.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Verified Accounts
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-blue-600 dark:text-cyan-400">
+                    {students.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Converted / Enrolled
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {leads.filter((l) => l.enrolledStatus === 'VERIFIED').length}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Not Enrolled (Retarget)
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+                    {leads.filter((l) => (l.enrolledStatus ?? 'NOT_ENROLLED') === 'NOT_ENROLLED').length}
+                  </p>
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
@@ -1499,10 +1657,6 @@ export default function AdminPage() {
                       ? `Student Leads & Conversions (${filteredLeads.length})`
                       : `Registered Student Accounts (${filteredStudents.length})`}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {students.length} registered accounts •{' '}
-                    {leads.filter((l) => l.enrolledStatus === 'VERIFIED').length} converted to paid plans
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -1556,143 +1710,239 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
-                {(['ALL', 'NOT_ENROLLED', 'ENROLLED', 'NEW', 'CONTACTED', 'CONVERTED'] as const).map(
-                  (f) => (
-                    <button
-                      key={f}
-                      onClick={() => setLeadFilter(f)}
-                      className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-                        leadFilter === f
-                          ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
-                          : 'text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      {f.replace('_', ' ')}
-                    </button>
-                  ),
-                )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
+                  {(['ALL', 'NOT_ENROLLED', 'ENROLLED', 'NEW', 'CONTACTED', 'CONVERTED'] as const).map(
+                    (f) => (
+                      <button
+                        key={f}
+                        onClick={() => setLeadFilter(f)}
+                        className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                          leadFilter === f
+                            ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {f.replace('_', ' ')}
+                      </button>
+                    ),
+                  )}
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    value={leadQuery}
+                    onChange={(e) => setLeadQuery(e.target.value)}
+                    placeholder="Search name, phone, email, rank..."
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 dark:border-white/10 dark:bg-[#0B1221] dark:text-white"
+                  />
+                </div>
               </div>
 
               {leadViewMode === 'leads'
-                ? filteredLeads.map((lead) => (
-                    <div
-                      key={lead.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-bold text-slate-900 dark:text-white">{lead.name}</p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                              lead.enrolledStatus === 'VERIFIED'
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                : lead.enrolledStatus === 'PENDING'
-                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                                  : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300'
-                            }`}
-                          >
-                            {lead.enrolledStatus === 'VERIFIED'
-                              ? `ENROLLED (₹${lead.totalPaidInr ?? 0})`
-                              : lead.enrolledStatus === 'PENDING'
-                                ? 'CHECKOUT PENDING'
-                                : 'NOT ENROLLED'}
-                          </span>
-                          {lead.hasAccount && (
-                            <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-700 dark:text-cyan-300">
-                              Verified Account
-                            </span>
+                ? filteredLeads.map((lead) => {
+                    const verifiedCourses = (lead.enrolledCourses ?? []).filter(
+                      (c) => c.paymentStatus === 'VERIFIED',
+                    );
+                    const pendingCount = (lead.enrolledCourses ?? []).filter(
+                      (c) => c.paymentStatus === 'PENDING',
+                    ).length;
+                    return (
+                      <div
+                        key={lead.id}
+                        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 dark:border-white/10 dark:bg-[#0B1221] dark:hover:border-cyan-500/30"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-base font-extrabold text-slate-900 dark:text-white">
+                                {lead.name}
+                              </p>
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                  lead.enrolledStatus === 'VERIFIED'
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                    : lead.enrolledStatus === 'PENDING'
+                                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                      : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                                }`}
+                              >
+                                {lead.enrolledStatus === 'VERIFIED'
+                                  ? `ENROLLED • ₹${lead.totalPaidInr ?? 0}`
+                                  : lead.enrolledStatus === 'PENDING'
+                                    ? 'CHECKOUT PENDING'
+                                    : 'NOT ENROLLED'}
+                              </span>
+                              {lead.hasAccount && (
+                                <span className="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-700 dark:text-cyan-300">
+                                  Verified Account
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 dark:bg-white/5">
+                                📱 {lead.phone}
+                              </span>
+                              {lead.email && (
+                                <span className="rounded-lg bg-slate-100 px-2 py-0.5 dark:bg-white/5">
+                                  ✉️ {lead.email}
+                                </span>
+                              )}
+                              <span className="rounded-lg bg-blue-50 px-2 py-0.5 font-bold text-blue-700 dark:bg-cyan-500/10 dark:text-cyan-300">
+                                {lead.targetCounseling}
+                              </span>
+                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-bold dark:bg-white/5">
+                                Rank: {lead.examRank || 'N/A'}
+                              </span>
+                            </div>
+
+                            {(verifiedCourses.length > 0 || pendingCount > 0) && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {verifiedCourses.slice(0, 3).map((c) => (
+                                  <span
+                                    key={c.courseTitle}
+                                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                  >
+                                    ✓ {c.courseTitle}
+                                    {c.count && c.count > 1 ? ` ×${c.count}` : ''}
+                                  </span>
+                                ))}
+                                {verifiedCourses.length > 3 && (
+                                  <span className="rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                    +{verifiedCourses.length - 3} more
+                                  </span>
+                                )}
+                                {pendingCount > 0 && (
+                                  <span className="rounded-lg bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                                    +{pendingCount} pending checkout{pendingCount > 1 ? 's' : ''}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+
+                            {lead.message && !lead.message.startsWith('Verified Student Account') && (
+                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {lead.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-2">
+                            <a
+                              href={`https://wa.me/91${lead.phone.replace(/\D/g, '').slice(-10)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                            >
+                              WhatsApp
+                            </a>
+                            <select
+                              value={lead.status}
+                              onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
+                              className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-[#090F1D] dark:text-white"
+                            >
+                              <option value="NEW">NEW</option>
+                              <option value="CONTACTED">CONTACTED</option>
+                              <option value="CONVERTED">CONVERTED</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                : filteredStudents.map((st) => {
+                    const verifiedCourses = st.enrolledCourses.filter(
+                      (c) => c.paymentStatus === 'VERIFIED',
+                    );
+                    const pendingCount = st.enrolledCourses.filter(
+                      (c) => c.paymentStatus === 'PENDING',
+                    ).length;
+                    return (
+                      <div
+                        key={st.id}
+                        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 dark:border-white/10 dark:bg-[#0B1221] dark:hover:border-cyan-500/30"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-base font-extrabold text-slate-900 dark:text-white">
+                                {st.name}
+                              </p>
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                  st.enrolledStatus === 'VERIFIED'
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                    : st.enrolledStatus === 'PENDING'
+                                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                      : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                }`}
+                              >
+                                {st.enrolledStatus === 'VERIFIED'
+                                  ? `ENROLLED • ₹${st.totalPaidInr}`
+                                  : st.enrolledStatus === 'PENDING'
+                                    ? 'CHECKOUT PENDING'
+                                    : 'NOT ENROLLED'}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 dark:bg-white/5">
+                                ✉️ {st.email}
+                              </span>
+                              {st.phone && (
+                                <span className="rounded-lg bg-slate-100 px-2 py-0.5 dark:bg-white/5">
+                                  📱 {st.phone}
+                                </span>
+                              )}
+                              <span className="rounded-lg bg-blue-50 px-2 py-0.5 font-bold text-blue-700 dark:bg-cyan-500/10 dark:text-cyan-300">
+                                {st.targetCounseling || 'JOSAA'}
+                              </span>
+                              <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-bold dark:bg-white/5">
+                                Rank: {st.examRank || 'N/A'}
+                              </span>
+                              {st.homeState && (
+                                <span className="rounded-lg bg-slate-100 px-2 py-0.5 dark:bg-white/5">
+                                  {st.homeState}
+                                </span>
+                              )}
+                            </div>
+
+                            {(verifiedCourses.length > 0 || pendingCount > 0) && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {verifiedCourses.slice(0, 3).map((c) => (
+                                  <span
+                                    key={c.courseTitle}
+                                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                  >
+                                    ✓ {c.courseTitle}
+                                    {c.count && c.count > 1 ? ` ×${c.count}` : ''}
+                                  </span>
+                                ))}
+                                {pendingCount > 0 && (
+                                  <span className="rounded-lg bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                                    +{pendingCount} pending checkout{pendingCount > 1 ? 's' : ''}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {st.phone && (
+                            <a
+                              href={`https://wa.me/91${st.phone.replace(/\D/g, '').slice(-10)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                            >
+                              WhatsApp
+                            </a>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {lead.phone} {lead.email ? `• ${lead.email}` : ''} • {lead.targetCounseling} •
-                          Rank: {lead.examRank || 'N/A'}
-                        </p>
-                        {lead.enrolledCourses && lead.enrolledCourses.length > 0 && (
-                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                            Plans:{' '}
-                            {lead.enrolledCourses
-                              .map((c) => `${c.courseTitle} (${c.paymentStatus})`)
-                              .join(', ')}
-                          </p>
-                        )}
-                        {lead.message && (
-                          <p className="text-xs text-slate-600 dark:text-slate-300">{lead.message}</p>
-                        )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={`https://wa.me/91${lead.phone.replace(/\D/g, '').slice(-10)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-                        >
-                          WhatsApp
-                        </a>
-                        <select
-                          value={lead.status}
-                          onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
-                          className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-[#090F1D] dark:text-white"
-                        >
-                          <option value="NEW">NEW</option>
-                          <option value="CONTACTED">CONTACTED</option>
-                          <option value="CONVERTED">CONVERTED</option>
-                        </select>
-                      </div>
-                    </div>
-                  ))
-                : filteredStudents.map((st) => (
-                    <div
-                      key={st.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-bold text-slate-900 dark:text-white">{st.name}</p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                              st.enrolledStatus === 'VERIFIED'
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                : st.enrolledStatus === 'PENDING'
-                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                            }`}
-                          >
-                            {st.enrolledStatus === 'VERIFIED'
-                              ? `ENROLLED (₹${st.totalPaidInr})`
-                              : st.enrolledStatus === 'PENDING'
-                                ? 'CHECKOUT PENDING'
-                                : 'NOT ENROLLED'}
-                          </span>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                            Lead: {st.leadStatus}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {st.email} • {st.phone || 'No phone'} • {st.targetCounseling || 'JOSAA'} •
-                          Rank: {st.examRank || 'N/A'} • {st.homeState || 'India'}
-                        </p>
-                        {st.enrolledCourses.length > 0 && (
-                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                            Plans:{' '}
-                            {st.enrolledCourses
-                              .map((c) => `${c.courseTitle} (${c.paymentStatus})`)
-                              .join(', ')}
-                          </p>
-                        )}
-                      </div>
-                      {st.phone && (
-                        <a
-                          href={`https://wa.me/91${st.phone.replace(/\D/g, '').slice(-10)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-                        >
-                          WhatsApp
-                        </a>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
             </div>
           )}
 

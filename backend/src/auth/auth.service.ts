@@ -298,8 +298,110 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    if (user.role === 'ADMIN') {
+      throw new UnauthorizedException(
+        'Admin login requires Email & WhatsApp 2FA verification.',
+      );
+    }
+
     const accessToken = await this.signUserToken(user);
 
+    return {
+      accessToken,
+      user: this.toPublicUser(user),
+    };
+  }
+
+  async adminSendLoginOtp(email: string, password: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: 'insensitive',
+        },
+        role: 'ADMIN',
+      },
+    });
+    if (!user) {
+      throw new UnauthorizedException('Invalid admin credentials');
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      throw new UnauthorizedException('Invalid admin credentials');
+    }
+
+    if (!this.otpStore || (!this.emailService && !this.whatsappService)) {
+      throw new BadRequestException('Admin 2FA OTP service is unavailable.');
+    }
+
+    const adminPhone = user.phone?.trim() || '7015872386';
+    const issued = await this.otpStore.issueOtp(
+      normalizedEmail,
+      adminPhone,
+      user.name,
+      'admin_login',
+    );
+
+    const [emailResult, whatsappResult] = await Promise.allSettled([
+      this.emailService
+        ? this.emailService.sendAdminOtpEmail({
+            name: user.name,
+            email: normalizedEmail,
+            otp: issued.otp,
+          })
+        : Promise.reject(new Error('Email service unavailable')),
+      this.whatsappService
+        ? this.whatsappService.sendAdminOtp({
+            name: user.name,
+            phone: adminPhone,
+            otp: issued.otp,
+          })
+        : Promise.resolve({ sent: false }),
+    ]);
+
+    const emailSent = emailResult.status === 'fulfilled';
+    const whatsappSent =
+      whatsappResult.status === 'fulfilled' && Boolean(whatsappResult.value?.sent);
+
+    if (!emailSent && !whatsappSent) {
+      await this.otpStore.deleteRecord(normalizedEmail, 'admin_login');
+      throw new BadRequestException(
+        'Unable to send Admin 2FA OTP via Email or WhatsApp right now.',
+      );
+    }
+
+    return {
+      otpRequired: true,
+      email: normalizedEmail,
+      phoneMasked: `******${adminPhone.slice(-4)}`,
+      channels: { email: emailSent, whatsapp: whatsappSent },
+      cooldownSeconds: issued.cooldownSeconds,
+    };
+  }
+
+  async adminVerifyLoginOtp(email: string, otp: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: {
+          equals: normalizedEmail,
+          mode: 'insensitive',
+        },
+        role: 'ADMIN',
+      },
+    });
+    if (!user) {
+      throw new UnauthorizedException('Invalid admin credentials');
+    }
+
+    const adminPhone = user.phone?.trim() || '7015872386';
+    if (this.otpStore) {
+      await this.otpStore.verifyOtp(normalizedEmail, adminPhone, otp, 'admin_login');
+    }
+
+    const accessToken = await this.signUserToken(user);
     return {
       accessToken,
       user: this.toPublicUser(user),
@@ -502,18 +604,44 @@ export class AuthService {
           (l.phone && sPhones.includes(l.phone.trim())),
       );
 
+      const groupedMap = new Map<
+        string,
+        {
+          courseTitle: string;
+          paymentStatus: string;
+          amountPaidInr: number;
+          createdAt: Date;
+          count: number;
+        }
+      >();
+      const rankStatus = (s: string) => (s === 'VERIFIED' ? 3 : s === 'PENDING' ? 2 : 1);
+      for (const e of matchedEnrollments) {
+        const title = e.course?.title || 'Counseling Plan';
+        const prev = groupedMap.get(title);
+        if (!prev) {
+          groupedMap.set(title, {
+            courseTitle: title,
+            paymentStatus: e.paymentStatus,
+            amountPaidInr: e.amountPaidInr,
+            createdAt: e.createdAt,
+            count: 1,
+          });
+        } else {
+          prev.count += 1;
+          if (rankStatus(e.paymentStatus) > rankStatus(prev.paymentStatus)) {
+            prev.paymentStatus = e.paymentStatus;
+            prev.amountPaidInr = e.amountPaidInr;
+          }
+        }
+      }
+
       return {
         ...student,
         leadId: matchedLead?.id ?? null,
         leadStatus: enrolledStatus === 'VERIFIED' ? 'CONVERTED' : matchedLead?.status ?? 'NEW',
         enrolledStatus,
         totalPaidInr,
-        enrolledCourses: matchedEnrollments.map((e) => ({
-          courseTitle: e.course?.title || 'Counseling Plan',
-          paymentStatus: e.paymentStatus,
-          amountPaidInr: e.amountPaidInr,
-          createdAt: e.createdAt,
-        })),
+        enrolledCourses: Array.from(groupedMap.values()),
       };
     });
   }

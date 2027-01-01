@@ -492,6 +492,50 @@ export class EmailService implements OnModuleInit {
     this.logger.log(`Sent password reset OTP email to ${input.email}`);
   }
 
+  async sendAdminOtpEmail(input: { name: string; email: string; otp: string }) {
+    if (!isValidEmail(input.email)) {
+      throw new BadRequestException('Invalid admin email address.');
+    }
+
+    const safeOtp = escapeHtml(input.otp);
+    const html = renderBrandedEmailShell({
+      preheader: `Your College Info Admin 2FA login code is ${input.otp}.`,
+      badgeText: 'Admin 2FA Security',
+      badgeBg: 'rgba(239,68,68,0.22)',
+      badgeColor: '#fca5a5',
+      headline: 'Admin Panel Login Verification',
+      bodyHtml: `
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155;">
+          A sign-in attempt was made for the <strong>College Info Admin Command Center</strong>. Enter this 6-digit security code to continue:
+        </p>
+        <div style="background:#f8fafc;border:2px dashed #dc2626;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">
+            Admin 2FA Code
+          </div>
+          <div style="font-size:32px;font-weight:900;letter-spacing:8px;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+            ${safeOtp}
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:6px;">
+            Expires in 10 minutes. Never share this code.
+          </div>
+        </div>
+      `,
+    });
+
+    const result = await this.sendEmail({
+      to: input.email.trim(),
+      toName: input.name.trim(),
+      subject: `${input.otp} — College Info Admin Login Code`,
+      html,
+      text: `College Info Admin 2FA code: ${input.otp}. Valid for 10 minutes.`,
+    });
+
+    if (!result.sent) {
+      throw new BadRequestException(result.error || 'Unable to send admin OTP email.');
+    }
+    this.logger.log(`Sent Admin 2FA OTP email to ${input.email}`);
+  }
+
   async getStats() {
     const [cfg, leads, enrollments, students, queueDepth] = await Promise.all([
       this.resolveConfig(),

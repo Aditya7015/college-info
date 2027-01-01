@@ -33,6 +33,9 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [adminOtpStep, setAdminOtpStep] = useState(false);
+  const [adminOtp, setAdminOtp] = useState('');
+  const [adminOtpTarget, setAdminOtpTarget] = useState('');
   const [authError, setAuthError] = useState('');
   const [dataError, setDataError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -96,7 +99,7 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
       .catch(() => {});
   }, [visible, loadAdminData]);
 
-  const handleLogin = async () => {
+  const handleSendAdminOtp = async () => {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
       setAuthError('Please enter your admin email and password.');
@@ -105,25 +108,57 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
     setAuthError('');
     setLoading(true);
     try {
+      const res = await apiFetch<{
+        otpRequired: boolean;
+        email: string;
+        phoneMasked: string;
+      }>('/auth/admin/send-otp', {
+        method: 'POST',
+        timeoutMs: 35000,
+        body: JSON.stringify({ email: cleanEmail, password }),
+      });
+      setEmail(cleanEmail);
+      setAdminOtpTarget(`${res.email} & WhatsApp (${res.phoneMasked})`);
+      setAdminOtpStep(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Check credentials';
+      setAuthError(msg);
+      Alert.alert('Login Failed', msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyAdminOtp = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanOtp = adminOtp.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setAuthError('Please enter the 6-digit 2FA OTP.');
+      return;
+    }
+    setAuthError('');
+    setLoading(true);
+    try {
       const res = await apiFetch<{ accessToken?: string; access_token?: string; token?: string }>(
-        '/auth/login',
+        '/auth/admin/verify-otp',
         {
           method: 'POST',
           timeoutMs: 35000,
-          body: JSON.stringify({ email: cleanEmail, password }),
+          body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
         },
       );
       const t = res.accessToken ?? res.access_token ?? res.token;
       if (!t) throw new Error('Invalid token response');
       await AsyncStorage.setItem(TOKEN_KEY, t);
-      setEmail(cleanEmail);
       setToken(t);
       setPassword('');
+      setAdminOtp('');
+      setAdminOtpStep(false);
       loadAdminData(t);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Check credentials';
+      const msg = err instanceof Error ? err.message : 'Invalid OTP';
       setAuthError(msg);
-      Alert.alert('Login Failed', msg);
+      Alert.alert('Verification Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -293,65 +328,118 @@ export function AdminModal({ visible, onClose, onCourseAdded }: AdminModalProps)
               </View>
             )}
 
-            <TextInput
-              value={email}
-              onChangeText={(val) => {
-                setEmail(val);
-                if (authError) setAuthError('');
-              }}
-              onFocus={handleInputFocus}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              returnKeyType="next"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              placeholder="Admin Email"
-              placeholderTextColor={colors.textSubtle}
-              style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
-            />
-            <View style={[styles.passwordRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
-              <TextInput
-                ref={passwordRef}
-                value={password}
-                onChangeText={(val) => {
-                  setPassword(val);
-                  if (authError) setAuthError('');
-                }}
-                onFocus={handleInputFocus}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoCorrect={false}
-                textContentType="password"
-                returnKeyType="go"
-                onSubmitEditing={handleLogin}
-                placeholder="Password"
-                placeholderTextColor={colors.textSubtle}
-                style={[styles.passwordInput, { color: colors.text }]}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPassword((prev) => !prev)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                style={styles.eyeBtn}
-              >
-                <Ionicons
-                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={20}
-                  color={colors.textSubtle}
+            {adminOtpStep ? (
+              <>
+                <Text style={{ color: colors.primary, fontSize: 12.5, fontWeight: '700', marginBottom: 10 }}>
+                  2FA OTP sent to {adminOtpTarget}
+                </Text>
+                <TextInput
+                  value={adminOtp}
+                  onChangeText={(t) => setAdminOtp(t.replace(/\D/g, '').slice(0, 6))}
+                  keyboardType="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit 2FA OTP"
+                  placeholderTextColor={colors.textSubtle}
+                  style={[
+                    styles.input,
+                    {
+                      color: colors.text,
+                      borderColor: colors.primary,
+                      backgroundColor: colors.card,
+                      textAlign: 'center',
+                      fontSize: 18,
+                      fontWeight: '900',
+                      letterSpacing: 6,
+                    },
+                  ]}
                 />
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity
-              onPress={handleLogin}
-              disabled={loading}
-              style={[styles.submitBtn, { backgroundColor: colors.primary }]}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.submitBtnText}>Sign In</Text>
-              )}
-            </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleVerifyAdminOtp}
+                  disabled={loading}
+                  style={[styles.submitBtn, { backgroundColor: colors.primary }]}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.submitBtnText}>Verify 2FA &amp; Unlock</Text>
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setAdminOtpStep(false);
+                    setAdminOtp('');
+                    setAuthError('');
+                  }}
+                  style={{ alignItems: 'center', marginTop: 12 }}
+                >
+                  <Text style={{ color: colors.textMuted, fontSize: 12.5, fontWeight: '700' }}>
+                    ← Back to Credentials
+                  </Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <TextInput
+                  value={email}
+                  onChangeText={(val) => {
+                    setEmail(val);
+                    if (authError) setAuthError('');
+                  }}
+                  onFocus={handleInputFocus}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  placeholder="aditya.tiwari@collegeinfo.app"
+                  placeholderTextColor={colors.textSubtle}
+                  style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
+                />
+                <View style={[styles.passwordRow, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                  <TextInput
+                    ref={passwordRef}
+                    value={password}
+                    onChangeText={(val) => {
+                      setPassword(val);
+                      if (authError) setAuthError('');
+                    }}
+                    onFocus={handleInputFocus}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    textContentType="password"
+                    returnKeyType="go"
+                    onSubmitEditing={handleSendAdminOtp}
+                    placeholder="Password"
+                    placeholderTextColor={colors.textSubtle}
+                    style={[styles.passwordInput, { color: colors.text }]}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    style={styles.eyeBtn}
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={20}
+                      color={colors.textSubtle}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <TouchableOpacity
+                  onPress={handleSendAdminOtp}
+                  disabled={loading}
+                  style={[styles.submitBtn, { backgroundColor: colors.primary }]}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.submitBtnText}>Verify &amp; Send 2FA OTP</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
           </ScrollView>
         ) : (
           <>

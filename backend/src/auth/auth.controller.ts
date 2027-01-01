@@ -116,9 +116,30 @@ class ResetPasswordDto {
   newPassword!: string;
 }
 
+class AdminVerifyOtpDto {
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(6)
+  otp!: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Post('admin/send-otp')
+  adminSendOtp(@Body() dto: LoginDto) {
+    return this.authService.adminSendLoginOtp(dto.email, dto.password);
+  }
+
+  @Post('admin/verify-otp')
+  adminVerifyOtp(@Body() dto: AdminVerifyOtpDto) {
+    return this.authService.adminVerifyLoginOtp(dto.email, dto.otp);
+  }
 
   @Post('send-otp')
   sendOtp(@Body() dto: SendOtpDto) {
