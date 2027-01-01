@@ -52,6 +52,13 @@ export interface Enrollment {
   createdAt: string;
 }
 
+export interface LeadEnrolledCourse {
+  courseTitle: string;
+  paymentStatus: string;
+  amountPaidInr: number;
+  createdAt: string;
+}
+
 export interface Lead {
   id: string;
   name: string;
@@ -62,6 +69,26 @@ export interface Lead {
   message: string | null;
   status: string;
   createdAt: string;
+  hasAccount?: boolean;
+  enrolledStatus?: 'VERIFIED' | 'PENDING' | 'NOT_ENROLLED';
+  totalPaidInr?: number;
+  enrolledCourses?: LeadEnrolledCourse[];
+}
+
+export interface RegisteredStudent {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  examRank: string | null;
+  targetCounseling: string | null;
+  homeState: string | null;
+  createdAt: string;
+  leadId: string | null;
+  leadStatus: string;
+  enrolledStatus: 'VERIFIED' | 'PENDING' | 'NOT_ENROLLED';
+  totalPaidInr: number;
+  enrolledCourses: LeadEnrolledCourse[];
 }
 
 export interface YouTubeVideoItem {

@@ -15,6 +15,22 @@ class LoginDto {
   password!: string;
 }
 
+class SendOtpDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name!: string;
+
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+
+  @IsString()
+  @MinLength(7)
+  @MaxLength(25)
+  phone!: string;
+}
+
 class RegisterDto {
   @IsString()
   @MinLength(2)
@@ -34,6 +50,11 @@ class RegisterDto {
   @MinLength(6)
   @MaxLength(120)
   password!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(6)
+  otp!: string;
 
   @IsOptional()
   @IsString()
@@ -76,6 +97,11 @@ class UpdateStudentProfileDto {
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Post('send-otp')
+  sendOtp(@Body() dto: SendOtpDto) {
+    return this.authService.sendSignupOtp(dto);
+  }
 
   @Post('register')
   register(@Body() dto: RegisterDto) {

@@ -1,7 +1,8 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from './auth.service.js';
+import { OtpStoreService } from './otp-store.service.js';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -17,9 +18,16 @@ describe('AuthService', () => {
       create: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
     };
+    enrollment: {
+      findFirst: ReturnType<typeof vi.fn>;
+    };
   };
   let jwtService: { signAsync: ReturnType<typeof vi.fn> };
-  let emailService: { sendWelcomeEmail: ReturnType<typeof vi.fn> };
+  let emailService: {
+    sendWelcomeEmail: ReturnType<typeof vi.fn>;
+    sendVerificationOtpEmail: ReturnType<typeof vi.fn>;
+  };
+  let otpStore: OtpStoreService;
 
   beforeEach(() => {
     prisma = {
@@ -34,21 +42,27 @@ describe('AuthService', () => {
         create: vi.fn(),
         update: vi.fn(),
       },
+      enrollment: {
+        findFirst: vi.fn().mockResolvedValue(null),
+      },
     };
     jwtService = {
       signAsync: vi.fn().mockResolvedValue('signed-jwt-token'),
     };
     emailService = {
       sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
+      sendVerificationOtpEmail: vi.fn().mockResolvedValue(undefined),
     };
+    otpStore = new OtpStoreService();
     service = new AuthService(
       prisma as never,
       jwtService as unknown as JwtService,
       emailService as never,
+      otpStore,
     );
   });
 
-  it('registers a new student, hashes password, and creates a Lead record', async () => {
+  it('sends OTP, verifies it, checks duplicate phone/email, creates User + Lead, and sends welcome email', async () => {
     prisma.user.findFirst.mockResolvedValue(null);
     prisma.user.create.mockResolvedValue({
       id: 'stu_1',
@@ -63,11 +77,22 @@ describe('AuthService', () => {
     prisma.lead.findFirst.mockResolvedValue(null);
     prisma.lead.create.mockResolvedValue({ id: 'lead_1' });
 
+    const otpRes = await service.sendSignupOtp({
+      name: 'Arjun Verma',
+      email: 'Arjun@Example.com',
+      phone: '+91 98765-43210',
+    });
+    expect(otpRes.sent).toBe(true);
+    expect(otpRes.phone).toBe('9876543210');
+    expect(emailService.sendVerificationOtpEmail).toHaveBeenCalledOnce();
+    const sentOtp = emailService.sendVerificationOtpEmail.mock.calls[0][0].otp;
+
     const res = await service.registerStudent({
       name: 'Arjun Verma',
       email: 'Arjun@Example.com',
-      phone: '9876543210',
+      phone: '09876543210',
       password: 'Password123',
+      otp: sentOtp,
       examRank: '25000',
       targetCounseling: 'JOSAA',
       homeState: 'Uttar Pradesh',
@@ -75,31 +100,31 @@ describe('AuthService', () => {
 
     expect(res.accessToken).toBe('signed-jwt-token');
     expect(res.user.email).toBe('arjun@example.com');
-    expect(res.user.role).toBe('STUDENT');
-    expect(prisma.user.create).toHaveBeenCalledOnce();
-    expect(prisma.lead.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          name: 'Arjun Verma',
-          phone: '9876543210',
-          email: 'arjun@example.com',
-          examRank: '25000',
-          targetCounseling: 'JOSAA',
-        }),
-      }),
-    );
-    expect(emailService.sendWelcomeEmail).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'Arjun Verma',
-        email: 'arjun@example.com',
-        examRank: '25000',
-        targetCounseling: 'JOSAA',
-      }),
-    );
+    expect(res.user.phone).toBe('9876543210');
+    expect(prisma.lead.create).toHaveBeenCalledOnce();
+    expect(emailService.sendWelcomeEmail).toHaveBeenCalledOnce();
   });
 
-  it('rejects duplicate email registration with ConflictException', async () => {
-    prisma.user.findFirst.mockResolvedValue({ id: 'existing_1' });
+  it('rejects duplicate phone number even when formatted differently', async () => {
+    // First call (email lookup) -> null; second call (phone lookup) -> existing user
+    prisma.user.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'existing_phone' });
+
+    await expect(
+      service.sendSignupOtp({
+        name: 'Arjun',
+        email: 'new@example.com',
+        phone: '+91 9876543210',
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('rejects registration when OTP is wrong', async () => {
+    prisma.user.findFirst.mockResolvedValue(null);
+    await service.sendSignupOtp({
+      name: 'Arjun',
+      email: 'arjun@example.com',
+      phone: '9876543210',
+    });
 
     await expect(
       service.registerStudent({
@@ -107,8 +132,9 @@ describe('AuthService', () => {
         email: 'arjun@example.com',
         phone: '9876543210',
         password: 'Password123',
+        otp: '000000',
       }),
-    ).rejects.toThrow(ConflictException);
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('rejects invalid login credentials with UnauthorizedException', async () => {

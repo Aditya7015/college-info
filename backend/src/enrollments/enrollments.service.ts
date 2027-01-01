@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as crypto from 'node:crypto';
+import { phoneLookupVariants } from '../auth/phone.util.js';
 import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WhatsappService } from '../whatsapp/whatsapp.service.js';
@@ -294,6 +295,7 @@ export class EnrollmentsService {
 
     void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
     void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
+    void this.markMatchingLeadsConverted(updated.email, updated.phone).catch(() => {});
 
     return { verified: true, enrollment: updated };
   }
@@ -404,8 +406,30 @@ export class EnrollmentsService {
     if (paymentStatus === 'VERIFIED') {
       void this.whatsappService.sendEnrollmentWelcome(updated).catch(() => {});
       void this.emailService.sendEnrollmentConfirmation(updated).catch(() => {});
+      void this.markMatchingLeadsConverted(updated.email, updated.phone).catch(() => {});
     }
     return updated;
+  }
+
+  private async markMatchingLeadsConverted(email?: string | null, phone?: string | null) {
+    const cleanEmail = email?.trim().toLowerCase();
+    const phoneVariants = phone?.trim() ? phoneLookupVariants(phone.trim()) : [];
+    const orConditions: Array<Record<string, unknown>> = [];
+    if (cleanEmail) {
+      orConditions.push({ email: { equals: cleanEmail, mode: 'insensitive' } });
+    }
+    if (phoneVariants.length > 0) {
+      orConditions.push({ phone: { in: phoneVariants } });
+    }
+    if (orConditions.length === 0) return;
+
+    await this.prisma.lead.updateMany({
+      where: {
+        OR: orConditions as never,
+        status: { not: 'CONVERTED' },
+      },
+      data: { status: 'CONVERTED' },
+    });
   }
 
   async handleUpiWebhook(utrNumber: string, status: 'VERIFIED' | 'FAILED') {

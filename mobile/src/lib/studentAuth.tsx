@@ -18,9 +18,16 @@ export interface RegisterPayload {
   email: string;
   phone: string;
   password: string;
+  otp: string;
   examRank?: string;
   targetCounseling?: string;
   homeState?: string;
+}
+
+export interface SendOtpPayload {
+  name: string;
+  email: string;
+  phone: string;
 }
 
 export interface AuthModalOptions {
@@ -39,6 +46,7 @@ interface StudentAuthContextValue {
   modalOptions: AuthModalOptions;
   openAuthModal: (options?: AuthModalOptions) => void;
   closeAuthModal: () => void;
+  sendOtp: (payload: SendOtpPayload) => Promise<{ cooldownSeconds: number; expiresInSeconds: number }>;
   login: (email: string, password: string) => Promise<StudentUser>;
   register: (payload: RegisterPayload) => Promise<StudentUser>;
   logout: () => void;
@@ -132,6 +140,13 @@ export function StudentAuthProvider({ children }: { children: React.ReactNode })
     [persistSession],
   );
 
+  const sendOtp = useCallback(async (payload: SendOtpPayload) => {
+    return apiFetch<{ cooldownSeconds: number; expiresInSeconds: number }>('/auth/send-otp', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }, []);
+
   const register = useCallback(
     async (payload: RegisterPayload) => {
       const res = await apiFetch<{ accessToken: string; user: StudentUser }>('/auth/register', {
@@ -161,6 +176,7 @@ export function StudentAuthProvider({ children }: { children: React.ReactNode })
         modalOptions,
         openAuthModal,
         closeAuthModal,
+        sendOtp,
         login,
         register,
         logout,

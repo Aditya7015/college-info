@@ -1,15 +1,34 @@
-import { ConflictException, forwardRef, Inject, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { getJwtSecret } from './jwt-secret.js';
+import { OtpStoreService } from './otp-store.service.js';
+import { normalizePhone, parseOptionalRank, phoneLookupVariants } from './phone.util.js';
+
+export interface SendOtpInput {
+  name: string;
+  email: string;
+  phone: string;
+}
 
 export interface RegisterStudentInput {
   name: string;
   email: string;
   phone: string;
   password: string;
+  otp: string;
   examRank?: string;
   targetCounseling?: string;
   homeState?: string;
@@ -23,6 +42,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     @Optional() @Inject(forwardRef(() => EmailService)) private readonly emailService?: EmailService,
+    @Optional() private readonly otpStore?: OtpStoreService,
   ) {}
 
   private toPublicUser(user: {
@@ -55,32 +75,94 @@ export class AuthService {
     });
   }
 
-  async registerStudent(input: RegisterStudentInput) {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const cleanPhone = input.phone.trim();
-    const cleanName = input.name.trim();
-    const cleanRank = input.examRank?.trim() || null;
-    const cleanCounseling = input.targetCounseling?.trim() || 'JOSAA';
-    const cleanHomeState = input.homeState?.trim() || null;
-
-    const existing = await this.prisma.user.findFirst({
+  private async ensureNoDuplicateUser(normalizedEmail: string, normalizedPhone: string) {
+    const existingByEmail = await this.prisma.user.findFirst({
       where: {
         email: {
           equals: normalizedEmail,
           mode: 'insensitive',
         },
       },
+      select: { id: true },
     });
-    if (existing) {
-      throw new ConflictException('An account with this email already exists. Please sign in.');
+    if (existingByEmail) {
+      throw new ConflictException(
+        'An account with this email already exists. Please sign in instead.',
+      );
     }
+
+    const phoneVariants = phoneLookupVariants(normalizedPhone);
+    const existingByPhone = await this.prisma.user.findFirst({
+      where: {
+        phone: { in: phoneVariants },
+      },
+      select: { id: true },
+    });
+    if (existingByPhone) {
+      throw new ConflictException(
+        'An account with this mobile number already exists. Please sign in instead.',
+      );
+    }
+  }
+
+  async sendSignupOtp(input: SendOtpInput) {
+    const cleanName = input.name.trim();
+    if (cleanName.length < 2) {
+      throw new BadRequestException('Please enter your full name.');
+    }
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const normalizedPhone = normalizePhone(input.phone);
+
+    await this.ensureNoDuplicateUser(normalizedEmail, normalizedPhone);
+
+    if (!this.otpStore || !this.emailService) {
+      throw new BadRequestException('Email OTP service is unavailable right now.');
+    }
+
+    const issued = await this.otpStore.issueOtp(normalizedEmail, normalizedPhone, cleanName);
+    try {
+      await this.emailService.sendVerificationOtpEmail({
+        name: cleanName,
+        email: normalizedEmail,
+        otp: issued.otp,
+      });
+    } catch (err) {
+      await this.otpStore.deleteRecord(normalizedEmail);
+      throw err;
+    }
+
+    return {
+      sent: true,
+      email: normalizedEmail,
+      phone: normalizedPhone,
+      cooldownSeconds: issued.cooldownSeconds,
+      expiresInSeconds: issued.expiresInSeconds,
+    };
+  }
+
+  async registerStudent(input: RegisterStudentInput) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const normalizedPhone = normalizePhone(input.phone);
+    const cleanName = input.name.trim();
+    if (cleanName.length < 2) {
+      throw new BadRequestException('Please enter your full name.');
+    }
+    const cleanRank = parseOptionalRank(input.examRank);
+    const cleanCounseling = input.targetCounseling?.trim() || 'JOSAA';
+    const cleanHomeState = input.homeState?.trim() || null;
+
+    if (this.otpStore) {
+      await this.otpStore.verifyOtp(normalizedEmail, normalizedPhone, input.otp);
+    }
+
+    await this.ensureNoDuplicateUser(normalizedEmail, normalizedPhone);
 
     const passwordHash = await bcrypt.hash(input.password, 10);
     const user = await this.prisma.user.create({
       data: {
         email: normalizedEmail,
         name: cleanName,
-        phone: cleanPhone,
+        phone: normalizedPhone,
         examRank: cleanRank,
         targetCounseling: cleanCounseling,
         homeState: cleanHomeState,
@@ -89,26 +171,39 @@ export class AuthService {
       },
     });
 
-    // Record student in Lead table for counselor follow-up & email retargeting
+    const phoneVariants = phoneLookupVariants(normalizedPhone);
+    const verifiedEnrollment = await this.prisma.enrollment.findFirst({
+      where: {
+        paymentStatus: 'VERIFIED',
+        OR: [
+          { email: { equals: normalizedEmail, mode: 'insensitive' } },
+          { phone: { in: phoneVariants } },
+        ],
+      },
+      select: { id: true },
+    });
+
     const existingLead = await this.prisma.lead.findFirst({
       where: {
         OR: [
           { email: { equals: normalizedEmail, mode: 'insensitive' } },
-          { phone: cleanPhone },
+          { phone: { in: phoneVariants } },
         ],
       },
     });
+
     if (!existingLead) {
       await this.prisma.lead.create({
         data: {
           name: cleanName,
-          phone: cleanPhone,
+          phone: normalizedPhone,
           email: normalizedEmail,
           examRank: cleanRank ?? undefined,
           targetCounseling: cleanCounseling,
+          status: verifiedEnrollment ? 'CONVERTED' : 'NEW',
           message: cleanHomeState
-            ? `Registered Student Account (Home State: ${cleanHomeState})`
-            : 'Registered Student Account',
+            ? `Verified Student Account (Home State: ${cleanHomeState})`
+            : 'Verified Student Account',
         },
       });
     } else {
@@ -116,15 +211,16 @@ export class AuthService {
         where: { id: existingLead.id },
         data: {
           email: existingLead.email || normalizedEmail,
+          phone: normalizedPhone,
           examRank: cleanRank || existingLead.examRank,
           targetCounseling: cleanCounseling || existingLead.targetCounseling,
+          ...(verifiedEnrollment ? { status: 'CONVERTED' } : {}),
         },
       });
     }
 
     const accessToken = await this.signUserToken(user);
 
-    // Queue branded welcome email non-blocking
     if (this.emailService) {
       this.emailService
         .sendWelcomeEmail({
@@ -182,15 +278,20 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
+    const cleanRank =
+      patch.examRank !== undefined ? parseOptionalRank(patch.examRank) : undefined;
+    const cleanPhone =
+      patch.phone !== undefined ? (patch.phone.trim() ? normalizePhone(patch.phone) : null) : undefined;
+
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
-        ...(patch.examRank !== undefined ? { examRank: patch.examRank.trim() || null } : {}),
+        ...(cleanRank !== undefined ? { examRank: cleanRank } : {}),
         ...(patch.targetCounseling !== undefined
           ? { targetCounseling: patch.targetCounseling.trim() || null }
           : {}),
         ...(patch.homeState !== undefined ? { homeState: patch.homeState.trim() || null } : {}),
-        ...(patch.phone !== undefined ? { phone: patch.phone.trim() || null } : {}),
+        ...(cleanPhone !== undefined ? { phone: cleanPhone } : {}),
       },
     });
 
@@ -198,20 +299,77 @@ export class AuthService {
   }
 
   async listStudentsAdmin() {
-    const students = await this.prisma.user.findMany({
-      where: { role: 'STUDENT' },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        examRank: true,
-        targetCounseling: true,
-        homeState: true,
-        createdAt: true,
-      },
+    const [students, enrollments, leads] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { role: 'STUDENT' },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          examRank: true,
+          targetCounseling: true,
+          homeState: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.enrollment.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          paymentStatus: true,
+          amountPaidInr: true,
+          createdAt: true,
+          course: { select: { title: true, slug: true } },
+        },
+      }),
+      this.prisma.lead.findMany({
+        select: { id: true, email: true, phone: true, status: true },
+      }),
+    ]);
+
+    return students.map((student) => {
+      const sEmail = student.email.trim().toLowerCase();
+      const sPhones = student.phone ? phoneLookupVariants(student.phone) : [];
+
+      const matchedEnrollments = enrollments.filter((e) => {
+        const eEmail = e.email.trim().toLowerCase();
+        const ePhone = e.phone.trim();
+        return eEmail === sEmail || sPhones.includes(ePhone);
+      });
+
+      const verified = matchedEnrollments.filter((e) => e.paymentStatus === 'VERIFIED');
+      const enrolledStatus =
+        verified.length > 0
+          ? 'VERIFIED'
+          : matchedEnrollments.length > 0
+            ? 'PENDING'
+            : 'NOT_ENROLLED';
+
+      const totalPaidInr = verified.reduce((sum, e) => sum + (e.amountPaidInr || 0), 0);
+
+      const matchedLead = leads.find(
+        (l) =>
+          l.email?.trim().toLowerCase() === sEmail ||
+          (l.phone && sPhones.includes(l.phone.trim())),
+      );
+
+      return {
+        ...student,
+        leadId: matchedLead?.id ?? null,
+        leadStatus: enrolledStatus === 'VERIFIED' ? 'CONVERTED' : matchedLead?.status ?? 'NEW',
+        enrolledStatus,
+        totalPaidInr,
+        enrolledCourses: matchedEnrollments.map((e) => ({
+          courseTitle: e.course?.title || 'Counseling Plan',
+          paymentStatus: e.paymentStatus,
+          amountPaidInr: e.amountPaidInr,
+          createdAt: e.createdAt,
+        })),
+      };
     });
-    return students;
   }
 }

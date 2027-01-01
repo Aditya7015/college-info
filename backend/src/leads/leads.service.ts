@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { normalizePhone, phoneLookupVariants } from '../auth/phone.util.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -13,21 +14,96 @@ export class LeadsService {
     targetCounseling: string;
     message?: string;
   }) {
+    let cleanPhone = data.phone.trim();
+    try {
+      cleanPhone = normalizePhone(cleanPhone);
+    } catch {
+      // Allow legacy/free-form phone strings on general contact form if international
+    }
+
     return this.prisma.lead.create({
       data: {
-        name: data.name,
-        phone: data.phone,
-        email: data.email,
-        examRank: data.examRank,
-        targetCounseling: data.targetCounseling,
-        message: data.message,
+        name: data.name.trim(),
+        phone: cleanPhone,
+        email: data.email?.trim().toLowerCase() || undefined,
+        examRank: data.examRank?.trim() || undefined,
+        targetCounseling: data.targetCounseling.trim(),
+        message: data.message?.trim() || undefined,
       },
     });
   }
 
-  findAllAdmin() {
-    return this.prisma.lead.findMany({
-      orderBy: { createdAt: 'desc' },
+  async findAllAdmin() {
+    const [leads, enrollments, students] = await Promise.all([
+      this.prisma.lead.findMany({ orderBy: { createdAt: 'desc' } }),
+      this.prisma.enrollment.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          paymentStatus: true,
+          amountPaidInr: true,
+          createdAt: true,
+          course: { select: { title: true, slug: true } },
+        },
+      }),
+      this.prisma.user.findMany({
+        where: { role: 'STUDENT' },
+        select: { email: true, phone: true },
+      }),
+    ]);
+
+    const studentEmails = new Set(students.map((s) => s.email.toLowerCase()));
+    const studentPhones = new Set(
+      students.flatMap((s) => (s.phone ? phoneLookupVariants(s.phone) : [])),
+    );
+
+    return leads.map((lead) => {
+      const leadEmail = lead.email?.trim().toLowerCase() ?? '';
+      const leadPhones = lead.phone ? phoneLookupVariants(lead.phone.trim()) : [];
+
+      const matchedEnrollments = enrollments.filter((e) => {
+        const eEmail = e.email.trim().toLowerCase();
+        const ePhone = e.phone.trim();
+        return (
+          (leadEmail && eEmail === leadEmail) ||
+          leadPhones.includes(ePhone)
+        );
+      });
+
+      const verifiedEnrollments = matchedEnrollments.filter(
+        (e) => e.paymentStatus === 'VERIFIED',
+      );
+      const enrolledStatus =
+        verifiedEnrollments.length > 0
+          ? 'VERIFIED'
+          : matchedEnrollments.length > 0
+            ? 'PENDING'
+            : 'NOT_ENROLLED';
+
+      const totalPaidInr = verifiedEnrollments.reduce(
+        (sum, e) => sum + (e.amountPaidInr || 0),
+        0,
+      );
+
+      const hasAccount =
+        (leadEmail && studentEmails.has(leadEmail)) ||
+        leadPhones.some((p) => studentPhones.has(p));
+
+      return {
+        ...lead,
+        status: enrolledStatus === 'VERIFIED' ? 'CONVERTED' : lead.status,
+        hasAccount,
+        enrolledStatus,
+        totalPaidInr,
+        enrolledCourses: matchedEnrollments.map((e) => ({
+          courseTitle: e.course?.title || 'Counseling Plan',
+          paymentStatus: e.paymentStatus,
+          amountPaidInr: e.amountPaidInr,
+          createdAt: e.createdAt,
+        })),
+      };
     });
   }
 

@@ -66,15 +66,13 @@ function loadRazorpayScript(): Promise<boolean> {
 }
 
 export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
-  const { user, openAuthModal, register } = useStudentAuth();
+  const { user, openAuthModal } = useStudentAuth();
   const [step, setStep] = useState<'details' | 'upi' | 'done'>('details');
   const [studentName, setStudentName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [examRank, setExamRank] = useState('');
   const [category, setCategory] = useState('GENERAL');
-  const [createAccount, setCreateAccount] = useState(false);
-  const [accountPassword, setAccountPassword] = useState('');
   const [utrNumber, setUtrNumber] = useState('');
   const [paymentId, setPaymentId] = useState('');
   const [isAutoVerified, setIsAutoVerified] = useState(false);
@@ -105,21 +103,6 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
     setError('');
     setLoading(true);
     try {
-      // Optional student account creation — never blocks guest checkout
-      if (!user && createAccount && accountPassword.trim().length >= 6) {
-        try {
-          await register({
-            name: studentName,
-            email,
-            phone,
-            password: accountPassword.trim(),
-            examRank: examRank.trim() || undefined,
-          });
-        } catch {
-          // If email already exists or registration fails, continue guest checkout smoothly
-        }
-      }
-
       const res = await apiFetch<EnrollmentResponse>('/enrollments', {
         method: 'POST',
         body: JSON.stringify({
@@ -365,31 +348,6 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
                 </div>
               </div>
 
-              {!user && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <input
-                      type="checkbox"
-                      checked={createAccount}
-                      onChange={(e) => setCreateAccount(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span>Also create a free account (optional — unlocks Rank Predictor)</span>
-                  </label>
-                  {createAccount && (
-                    <input
-                      type="password"
-                      minLength={6}
-                      required={createAccount}
-                      value={accountPassword}
-                      onChange={(e) => setAccountPassword(e.target.value)}
-                      placeholder="Set a password (min 6 characters)"
-                      className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white"
-                    />
-                  )}
-                </div>
-              )}
-
               <button
                 disabled={loading}
                 type="submit"
@@ -450,31 +408,6 @@ export function CheckoutModal({ course, onClose }: CheckoutModalProps) {
                   placeholder="e.g. 435912847561"
                 />
               </div>
-
-              {!user && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <input
-                      type="checkbox"
-                      checked={createAccount}
-                      onChange={(e) => setCreateAccount(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span>Also create a free account (optional — unlocks Rank Predictor)</span>
-                  </label>
-                  {createAccount && (
-                    <input
-                      type="password"
-                      minLength={6}
-                      required={createAccount}
-                      value={accountPassword}
-                      onChange={(e) => setAccountPassword(e.target.value)}
-                      placeholder="Set a password (min 6 characters)"
-                      className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-white/15 dark:bg-black/30 dark:text-white"
-                    />
-                  )}
-                </div>
-              )}
 
               <button
                 disabled={loading}

@@ -388,6 +388,58 @@ export class EmailService implements OnModuleInit {
     this.logger.log(`Queued welcome email for ${student.email}`);
   }
 
+  async sendVerificationOtpEmail(input: { name: string; email: string; otp: string }) {
+    if (!isValidEmail(input.email)) {
+      throw new BadRequestException('Please enter a valid email address.');
+    }
+
+    const firstName = input.name.trim().split(/\s+/)[0] || 'Student';
+    const safeOtp = escapeHtml(input.otp);
+
+    const html = renderBrandedEmailShell({
+      preheader: `Your College Info verification code is ${input.otp} (valid for 10 minutes).`,
+      badgeText: 'Email Verification',
+      badgeBg: 'rgba(59,130,246,0.22)',
+      badgeColor: '#93c5fd',
+      headline: `Verify your email, ${firstName}`,
+      bodyHtml: `
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155;">
+          Enter this 6-digit verification code to create your free <strong>College Info</strong> student account and unlock the 9-Board Rank Predictor:
+        </p>
+        <div style="background:#f8fafc;border:2px dashed #2563eb;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;margin-bottom:6px;">
+            One-Time Verification Code
+          </div>
+          <div style="font-size:32px;font-weight:900;letter-spacing:8px;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+            ${safeOtp}
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:6px;">
+            Expires in 10 minutes. Do not share this code with anyone.
+          </div>
+        </div>
+        <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">
+          If you did not request this code, you can safely ignore this email.
+        </p>
+      `,
+    });
+
+    const result = await this.sendEmail({
+      to: input.email.trim(),
+      toName: input.name.trim(),
+      subject: `${input.otp} is your College Info verification code`,
+      html,
+      text: `Hi ${firstName}, your College Info verification code is ${input.otp}. It expires in 10 minutes.`,
+    });
+
+    if (!result.sent) {
+      throw new BadRequestException(
+        result.error || 'Unable to send verification email right now. Please try again.',
+      );
+    }
+
+    this.logger.log(`Sent OTP verification email to ${input.email}`);
+  }
+
   async getStats() {
     const [cfg, leads, enrollments, students, queueDepth] = await Promise.all([
       this.resolveConfig(),

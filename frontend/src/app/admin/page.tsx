@@ -11,6 +11,7 @@ import {
   Course,
   Enrollment,
   Lead,
+  RegisteredStudent,
   SocialHighlight,
 } from '@/lib/api';
 import {
@@ -77,6 +78,7 @@ export default function AdminPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
+  const [students, setStudents] = useState<RegisteredStudent[]>([]);
   const [highlights, setHighlights] = useState<SocialHighlight[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [savingSettings, setSavingSettings] = useState(false);
@@ -91,7 +93,8 @@ export default function AdminPage() {
   const [orderFilter, setOrderFilter] = useState<'ALL' | 'VERIFIED' | 'NOT_ENROLLED' | 'PENDING' | 'REJECTED'>('ALL');
   const [orderCounselingFilter, setOrderCounselingFilter] = useState<string>('ALL');
   const [orderQuery, setOrderQuery] = useState<string>('');
-  const [leadFilter, setLeadFilter] = useState<'ALL' | 'NEW' | 'CONTACTED' | 'CONVERTED'>('ALL');
+  const [leadFilter, setLeadFilter] = useState<'ALL' | 'NOT_ENROLLED' | 'ENROLLED' | 'NEW' | 'CONTACTED' | 'CONVERTED'>('ALL');
+  const [leadViewMode, setLeadViewMode] = useState<'leads' | 'students'>('leads');
 
   const [sPlatform, setSPlatform] = useState<'INSTAGRAM' | 'LINKEDIN' | 'YOUTUBE'>('INSTAGRAM');
   const [sTitle, setSTitle] = useState('');
@@ -140,11 +143,12 @@ export default function AdminPage() {
   const loadAll = useCallback(async (authToken: string) => {
     setRefreshing(true);
     try {
-      const [p, c, e, l, s, h, es] = await Promise.all([
+      const [p, c, e, l, st, s, h, es] = await Promise.all([
         apiFetch<CounselingPlatform[]>('/platforms/admin/all', { token: authToken }),
         apiFetch<Course[]>('/courses/admin/all', { token: authToken }),
         apiFetch<Enrollment[]>('/enrollments', { token: authToken }),
         apiFetch<Lead[]>('/leads', { token: authToken }),
+        apiFetch<RegisteredStudent[]>('/auth/students', { token: authToken }).catch(() => []),
         apiFetch<Record<string, string>>('/settings/admin', { token: authToken }),
         apiFetch<SocialHighlight[]>('/social/highlights', { token: authToken }),
         apiFetch<{
@@ -160,6 +164,7 @@ export default function AdminPage() {
       setCourses(c);
       setEnrollments(e);
       setLeads(l);
+      setStudents(st);
       setSettings(s);
       setHighlights(h);
       if (es) setEmailStats(es);
@@ -445,8 +450,25 @@ export default function AdminPage() {
 
   const filteredLeads = useMemo(() => {
     if (leadFilter === 'ALL') return leads;
+    if (leadFilter === 'NOT_ENROLLED') {
+      return leads.filter((l) => (l.enrolledStatus ?? 'NOT_ENROLLED') === 'NOT_ENROLLED');
+    }
+    if (leadFilter === 'ENROLLED') {
+      return leads.filter((l) => l.enrolledStatus === 'VERIFIED');
+    }
     return leads.filter((l) => l.status === leadFilter);
   }, [leads, leadFilter]);
+
+  const filteredStudents = useMemo(() => {
+    if (leadFilter === 'ALL') return students;
+    if (leadFilter === 'NOT_ENROLLED') {
+      return students.filter((s) => s.enrolledStatus === 'NOT_ENROLLED');
+    }
+    if (leadFilter === 'ENROLLED') {
+      return students.filter((s) => s.enrolledStatus === 'VERIFIED');
+    }
+    return students.filter((s) => s.leadStatus === leadFilter);
+  }, [students, leadFilter]);
 
   const courseBreakdown = useMemo(() => {
     const map = new Map<string, { title: string; count: number; revenue: number }>();
@@ -1467,15 +1489,76 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* LEADS */}
+          {/* LEADS & REGISTERED STUDENTS */}
           {activeTab === 'leads' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                  Student Consultation Leads ({filteredLeads.length})
-                </h2>
-                <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
-                  {(['ALL', 'NEW', 'CONTACTED', 'CONVERTED'] as const).map((f) => (
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                    {leadViewMode === 'leads'
+                      ? `Student Leads & Conversions (${filteredLeads.length})`
+                      : `Registered Student Accounts (${filteredStudents.length})`}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {students.length} registered accounts •{' '}
+                    {leads.filter((l) => l.enrolledStatus === 'VERIFIED').length} converted to paid plans
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
+                    <button
+                      onClick={() => setLeadViewMode('leads')}
+                      className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                        leadViewMode === 'leads'
+                          ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      All Leads ({leads.length})
+                    </button>
+                    <button
+                      onClick={() => setLeadViewMode('students')}
+                      className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                        leadViewMode === 'students'
+                          ? 'bg-blue-600 text-white dark:bg-cyan-500 dark:text-slate-950'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      Accounts ({students.length})
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nonEnrolledEmails = Array.from(
+                        new Set(
+                          [
+                            ...leads
+                              .filter((l) => (l.enrolledStatus ?? 'NOT_ENROLLED') === 'NOT_ENROLLED')
+                              .map((l) => l.email?.trim()),
+                            ...students
+                              .filter((s) => s.enrolledStatus === 'NOT_ENROLLED')
+                              .map((s) => s.email?.trim()),
+                          ].filter(Boolean) as string[],
+                        ),
+                      );
+                      setCampAudience('custom');
+                      setCampCustomEmails(nonEnrolledEmails.join(', '));
+                      setActiveTab('email');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-3.5 py-2 text-[11px] font-extrabold text-white shadow-sm transition hover:brightness-110"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    Email Non-Enrolled
+                  </button>
+                </div>
+              </div>
+
+              <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-[#0B1221]">
+                {(['ALL', 'NOT_ENROLLED', 'ENROLLED', 'NEW', 'CONTACTED', 'CONVERTED'] as const).map(
+                  (f) => (
                     <button
                       key={f}
                       onClick={() => setLeadFilter(f)}
@@ -1485,41 +1568,131 @@ export default function AdminPage() {
                           : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {f}
+                      {f.replace('_', ' ')}
                     </button>
-                  ))}
-                </div>
+                  ),
+                )}
               </div>
 
-              {filteredLeads.map((lead) => (
-                <div
-                  key={lead.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">
-                      {lead.name}{' '}
-                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                        ({lead.phone} • {lead.targetCounseling} • Rank: {lead.examRank || 'N/A'})
-                      </span>
-                    </p>
-                    {lead.message && (
-                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                        {lead.message}
-                      </p>
-                    )}
-                  </div>
-                  <select
-                    value={lead.status}
-                    onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
-                    className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-[#090F1D] dark:text-white"
-                  >
-                    <option value="NEW">NEW</option>
-                    <option value="CONTACTED">CONTACTED</option>
-                    <option value="CONVERTED">CONVERTED</option>
-                  </select>
-                </div>
-              ))}
+              {leadViewMode === 'leads'
+                ? filteredLeads.map((lead) => (
+                    <div
+                      key={lead.id}
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-bold text-slate-900 dark:text-white">{lead.name}</p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                              lead.enrolledStatus === 'VERIFIED'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : lead.enrolledStatus === 'PENDING'
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300'
+                            }`}
+                          >
+                            {lead.enrolledStatus === 'VERIFIED'
+                              ? `ENROLLED (₹${lead.totalPaidInr ?? 0})`
+                              : lead.enrolledStatus === 'PENDING'
+                                ? 'CHECKOUT PENDING'
+                                : 'NOT ENROLLED'}
+                          </span>
+                          {lead.hasAccount && (
+                            <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-700 dark:text-cyan-300">
+                              Verified Account
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {lead.phone} {lead.email ? `• ${lead.email}` : ''} • {lead.targetCounseling} •
+                          Rank: {lead.examRank || 'N/A'}
+                        </p>
+                        {lead.enrolledCourses && lead.enrolledCourses.length > 0 && (
+                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                            Plans:{' '}
+                            {lead.enrolledCourses
+                              .map((c) => `${c.courseTitle} (${c.paymentStatus})`)
+                              .join(', ')}
+                          </p>
+                        )}
+                        {lead.message && (
+                          <p className="text-xs text-slate-600 dark:text-slate-300">{lead.message}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`https://wa.me/91${lead.phone.replace(/\D/g, '').slice(-10)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                        >
+                          WhatsApp
+                        </a>
+                        <select
+                          value={lead.status}
+                          onChange={(e) => handleLeadStatus(lead.id, e.target.value)}
+                          className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-white/15 dark:bg-[#090F1D] dark:text-white"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="CONTACTED">CONTACTED</option>
+                          <option value="CONVERTED">CONVERTED</option>
+                        </select>
+                      </div>
+                    </div>
+                  ))
+                : filteredStudents.map((st) => (
+                    <div
+                      key={st.id}
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0B1221]"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-bold text-slate-900 dark:text-white">{st.name}</p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                              st.enrolledStatus === 'VERIFIED'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : st.enrolledStatus === 'PENDING'
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                            }`}
+                          >
+                            {st.enrolledStatus === 'VERIFIED'
+                              ? `ENROLLED (₹${st.totalPaidInr})`
+                              : st.enrolledStatus === 'PENDING'
+                                ? 'CHECKOUT PENDING'
+                                : 'NOT ENROLLED'}
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                            Lead: {st.leadStatus}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {st.email} • {st.phone || 'No phone'} • {st.targetCounseling || 'JOSAA'} •
+                          Rank: {st.examRank || 'N/A'} • {st.homeState || 'India'}
+                        </p>
+                        {st.enrolledCourses.length > 0 && (
+                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                            Plans:{' '}
+                            {st.enrolledCourses
+                              .map((c) => `${c.courseTitle} (${c.paymentStatus})`)
+                              .join(', ')}
+                          </p>
+                        )}
+                      </div>
+                      {st.phone && (
+                        <a
+                          href={`https://wa.me/91${st.phone.replace(/\D/g, '').slice(-10)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                        >
+                          WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  ))}
             </div>
           )}
 

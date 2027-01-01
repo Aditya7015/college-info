@@ -27,14 +27,27 @@ const COUNSELING_OPTIONS = [
   'REAP',
 ];
 
+function validateClientPhone(raw: string): string | null {
+  const cleaned = raw.replace(/[\s\-().]/g, '');
+  let digits = cleaned.startsWith('+') ? cleaned.slice(1) : cleaned;
+  if (digits.startsWith('91') && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
+  if (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) return digits;
+  if (/^\d{11,15}$/.test(digits)) return `+${digits}`;
+  return null;
+}
+
 export function StudentAuthModal() {
   const { colors } = useTheme();
-  const { modalOpen, modalOptions, closeAuthModal, login, register } = useStudentAuth();
+  const { modalOpen, modalOptions, closeAuthModal, sendOtp, login, register } = useStudentAuth();
   const [mode, setMode] = useState<'register' | 'login'>('register');
+  const [step, setStep] = useState<'details' | 'otp'>('details');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [cooldown, setCooldown] = useState(0);
   const [examRank, setExamRank] = useState('');
   const [targetCounseling, setTargetCounseling] = useState('JOSAA');
   const [homeState, setHomeState] = useState('');
@@ -44,6 +57,8 @@ export function StudentAuthModal() {
   useEffect(() => {
     if (!modalOpen) return;
     setMode(modalOptions.mode ?? 'register');
+    setStep('details');
+    setOtp('');
     setError('');
     if (modalOptions.prefillRank) setExamRank(modalOptions.prefillRank);
     if (modalOptions.prefillCounseling && modalOptions.prefillCounseling !== 'ALL') {
@@ -52,34 +67,89 @@ export function StudentAuthModal() {
     if (modalOptions.prefillHomeState) setHomeState(modalOptions.prefillHomeState);
   }, [modalOpen, modalOptions]);
 
-  const handleSubmit = async () => {
-    setError('');
-    if (!email.trim() || password.trim().length < 6) {
-      setError('Please enter a valid email and password (min 6 characters).');
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const handleRequestOtp = async () => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const normalizedPhone = validateClientPhone(phone);
+    if (cleanName.length < 2) {
+      setError('Please enter your full name.');
       return;
     }
-    if (mode === 'register' && (name.trim().length < 2 || phone.trim().length < 7)) {
-      setError('Please enter your full name and 10-digit WhatsApp number.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!normalizedPhone) {
+      setError('Please enter a valid 10-digit Indian mobile number (starting with 6-9).');
+      return;
+    }
+    if (password.trim().length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    setError('');
+    setLoading(true);
+    try {
+      const res = await sendOtp({ name: cleanName, email: cleanEmail, phone: normalizedPhone });
+      setCooldown(res.cooldownSeconds || 45);
+      setStep('otp');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send OTP.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setError('');
+    if (mode === 'login') {
+      if (!email.trim() || password.trim().length < 6) {
+        setError('Please enter your email and password.');
+        return;
+      }
+      setLoading(true);
+      try {
+        await login(email.trim(), password.trim());
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Invalid credentials.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (step === 'details') {
+      await handleRequestOtp();
+      return;
+    }
+
+    const cleanOtp = otp.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setError('Please enter the 6-digit verification code sent to your email.');
       return;
     }
 
     setLoading(true);
     try {
-      if (mode === 'register') {
-        await register({
-          name: name.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          password: password.trim(),
-          examRank: examRank.trim() || undefined,
-          targetCounseling,
-          homeState: homeState.trim() || undefined,
-        });
-      } else {
-        await login(email.trim(), password.trim());
-      }
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        phone: validateClientPhone(phone) || phone.trim(),
+        password: password.trim(),
+        otp: cleanOtp,
+        examRank: examRank.trim() || undefined,
+        targetCounseling,
+        homeState: homeState.trim() || undefined,
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to complete request.');
+      setError(err instanceof Error ? err.message : 'Verification failed.');
     } finally {
       setLoading(false);
     }
@@ -95,10 +165,14 @@ export function StudentAuthModal() {
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.kicker, { color: colors.primary }]}>
-                100% FREE STUDENT ACCOUNT
+                100% FREE VERIFIED ACCOUNT
               </Text>
               <Text style={[styles.title, { color: colors.text }]}>
-                {mode === 'register' ? 'Unlock Rank Predictor' : 'Welcome Back'}
+                {mode === 'login'
+                  ? 'Welcome Back'
+                  : step === 'otp'
+                    ? 'Verify Your Email'
+                    : 'Unlock Rank Predictor'}
               </Text>
             </View>
             <TouchableOpacity
@@ -110,20 +184,20 @@ export function StudentAuthModal() {
           </View>
 
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            {modalOptions.reason ||
-              'Create a free account to unlock live 9-board cutoff predictions, save your rank, and receive counseling alerts.'}
+            {mode === 'register' && step === 'otp'
+              ? `Enter the 6-digit verification code sent to ${email.trim()}.`
+              : modalOptions.reason ||
+                'Create a free account to unlock live 9-board cutoff predictions, save your rank, and receive counseling alerts.'}
           </Text>
 
           <View style={[styles.tabs, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
             <TouchableOpacity
               onPress={() => {
                 setMode('register');
+                setStep('details');
                 setError('');
               }}
-              style={[
-                styles.tabBtn,
-                mode === 'register' && { backgroundColor: colors.card },
-              ]}
+              style={[styles.tabBtn, mode === 'register' && { backgroundColor: colors.card }]}
             >
               <Text
                 style={{
@@ -138,12 +212,10 @@ export function StudentAuthModal() {
             <TouchableOpacity
               onPress={() => {
                 setMode('login');
+                setStep('details');
                 setError('');
               }}
-              style={[
-                styles.tabBtn,
-                mode === 'login' && { backgroundColor: colors.card },
-              ]}
+              style={[styles.tabBtn, mode === 'login' && { backgroundColor: colors.card }]}
             >
               <Text
                 style={{
@@ -164,39 +236,156 @@ export function StudentAuthModal() {
           )}
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            {mode === 'register' && (
+            {mode === 'register' && step === 'otp' ? (
               <>
-                <Text style={[styles.label, { color: colors.textMuted }]}>Full Name *</Text>
+                <Text style={[styles.label, { color: colors.textMuted }]}>
+                  6-Digit Email OTP *
+                </Text>
                 <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="e.g. Aarav Sharma"
-                  placeholderTextColor={colors.textSubtle}
-                  style={[
-                    styles.input,
-                    { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
-                  ]}
-                />
-
-                <Text style={[styles.label, { color: colors.textMuted }]}>WhatsApp / Phone *</Text>
-                <TextInput
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  placeholder="10-digit mobile number"
-                  placeholderTextColor={colors.textSubtle}
-                  style={[
-                    styles.input,
-                    { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
-                  ]}
-                />
-
-                <Text style={[styles.label, { color: colors.textMuted }]}>JEE / State Rank</Text>
-                <TextInput
-                  value={examRank}
-                  onChangeText={setExamRank}
+                  value={otp}
+                  onChangeText={(t) => setOtp(t.replace(/\D/g, '').slice(0, 6))}
                   keyboardType="numeric"
-                  placeholder="e.g. 35000"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code"
+                  placeholderTextColor={colors.textSubtle}
+                  style={[
+                    styles.input,
+                    {
+                      color: colors.text,
+                      borderColor: colors.primary,
+                      backgroundColor: colors.cardAlt,
+                      textAlign: 'center',
+                      fontSize: 20,
+                      fontWeight: '900',
+                      letterSpacing: 8,
+                    },
+                  ]}
+                />
+
+                <View style={styles.otpActions}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setStep('details');
+                      setError('');
+                    }}
+                  >
+                    <Text style={{ color: colors.textMuted, fontSize: 12.5, fontWeight: '700' }}>
+                      ← Edit details
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity disabled={cooldown > 0 || loading} onPress={handleRequestOtp}>
+                    <Text
+                      style={{
+                        color: cooldown > 0 ? colors.textSubtle : colors.primary,
+                        fontSize: 12.5,
+                        fontWeight: '800',
+                      }}
+                    >
+                      {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                  disabled={loading}
+                  onPress={handleSubmit}
+                  style={[
+                    styles.submitBtn,
+                    { backgroundColor: colors.primary, opacity: loading ? 0.65 : 1 },
+                  ]}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.submitText}>Verify &amp; Unlock Predictor</Text>
+                  )}
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                {mode === 'register' && (
+                  <>
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Full Name *</Text>
+                    <TextInput
+                      value={name}
+                      onChangeText={setName}
+                      placeholder="e.g. Aarav Sharma"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[
+                        styles.input,
+                        { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                      ]}
+                    />
+
+                    <Text style={[styles.label, { color: colors.textMuted }]}>WhatsApp / Phone *</Text>
+                    <TextInput
+                      value={phone}
+                      onChangeText={setPhone}
+                      keyboardType="phone-pad"
+                      placeholder="10-digit mobile number"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[
+                        styles.input,
+                        { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                      ]}
+                    />
+
+                    <Text style={[styles.label, { color: colors.textMuted }]}>JEE / State Rank</Text>
+                    <TextInput
+                      value={examRank}
+                      onChangeText={(t) => setExamRank(t.replace(/\D/g, ''))}
+                      keyboardType="numeric"
+                      placeholder="e.g. 35000"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[
+                        styles.input,
+                        { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                      ]}
+                    />
+
+                    <Text style={[styles.label, { color: colors.textMuted }]}>Target Counseling</Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{ gap: 6, marginTop: 6, marginBottom: 4 }}
+                    >
+                      {COUNSELING_OPTIONS.map((opt) => {
+                        const active = opt === targetCounseling;
+                        return (
+                          <TouchableOpacity
+                            key={opt}
+                            onPress={() => setTargetCounseling(opt)}
+                            style={[
+                              styles.chip,
+                              {
+                                backgroundColor: active ? colors.primary : colors.cardAlt,
+                                borderColor: active ? colors.primary : colors.border,
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 11.5,
+                                fontWeight: '700',
+                                color: active ? '#FFFFFF' : colors.textMuted,
+                              }}
+                            >
+                              {opt}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </>
+                )}
+
+                <Text style={[styles.label, { color: colors.textMuted }]}>Email Address *</Text>
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  placeholder="you@example.com"
                   placeholderTextColor={colors.textSubtle}
                   style={[
                     styles.input,
@@ -204,82 +393,37 @@ export function StudentAuthModal() {
                   ]}
                 />
 
-                <Text style={[styles.label, { color: colors.textMuted }]}>Target Counseling</Text>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 6, marginTop: 6, marginBottom: 4 }}
+                <Text style={[styles.label, { color: colors.textMuted }]}>Password *</Text>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
+                  placeholderTextColor={colors.textSubtle}
+                  style={[
+                    styles.input,
+                    { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
+                  ]}
+                />
+
+                <TouchableOpacity
+                  disabled={loading}
+                  onPress={handleSubmit}
+                  style={[
+                    styles.submitBtn,
+                    { backgroundColor: colors.primary, opacity: loading ? 0.65 : 1 },
+                  ]}
                 >
-                  {COUNSELING_OPTIONS.map((opt) => {
-                    const active = opt === targetCounseling;
-                    return (
-                      <TouchableOpacity
-                        key={opt}
-                        onPress={() => setTargetCounseling(opt)}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: active ? colors.primary : colors.cardAlt,
-                            borderColor: active ? colors.primary : colors.border,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 11.5,
-                            fontWeight: '700',
-                            color: active ? '#FFFFFF' : colors.textMuted,
-                          }}
-                        >
-                          {opt}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
+                  {loading ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.submitText}>
+                      {mode === 'register' ? 'Send Email OTP & Continue' : 'Sign In'}
+                    </Text>
+                  )}
+                </TouchableOpacity>
               </>
             )}
-
-            <Text style={[styles.label, { color: colors.textMuted }]}>Email Address *</Text>
-            <TextInput
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholder="you@example.com"
-              placeholderTextColor={colors.textSubtle}
-              style={[
-                styles.input,
-                { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
-              ]}
-            />
-
-            <Text style={[styles.label, { color: colors.textMuted }]}>Password *</Text>
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
-              placeholderTextColor={colors.textSubtle}
-              style={[
-                styles.input,
-                { color: colors.text, borderColor: colors.border, backgroundColor: colors.cardAlt },
-              ]}
-            />
-
-            <TouchableOpacity
-              disabled={loading}
-              onPress={handleSubmit}
-              style={[styles.submitBtn, { backgroundColor: colors.primary, opacity: loading ? 0.65 : 1 }]}
-            >
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.submitText}>
-                  {mode === 'register' ? 'Create Free Account & Unlock' : 'Sign In'}
-                </Text>
-              )}
-            </TouchableOpacity>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -340,6 +484,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 7,
+  },
+  otpActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
   },
   submitBtn: {
     marginTop: 18,

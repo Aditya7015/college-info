@@ -5,6 +5,7 @@ import { AdminGuard } from './admin.guard.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { OtpStoreService } from './otp-store.service.js';
 
 @Global()
 @Module({
@@ -16,7 +17,7 @@ import { JwtAuthGuard } from './jwt-auth.guard.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AdminGuard, JwtAuthGuard],
+  providers: [AuthService, AdminGuard, JwtAuthGuard, OtpStoreService],
   exports: [JwtModule, AdminGuard, JwtAuthGuard],
 })
 export class AuthModule {}
