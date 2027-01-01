@@ -143,7 +143,11 @@ export class SocialService {
         );
         const rawSub = subMatch?.[1] ?? null;
         // Guard against stray low numbers if YouTube HTML format shifts
-        if (rawSub && (/[KMB]/i.test(rawSub) || Number(rawSub.replace(/[^\d]/g, '')) >= 1000)) {
+        if (
+          rawSub &&
+          (/[\d.,]+\s*[KMB]\b/i.test(rawSub) ||
+            Number(rawSub.replace(/[^\d]/g, '')) >= 1000)
+        ) {
           liveSubscribers = rawSub;
         }
       }
