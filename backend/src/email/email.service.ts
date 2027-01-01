@@ -326,6 +326,68 @@ export class EmailService implements OnModuleInit {
     this.logger.log(`Queued booking confirmation email for ${enrollment.email}`);
   }
 
+  async sendWelcomeEmail(student: {
+    name: string;
+    email: string;
+    examRank?: string | null;
+    targetCounseling?: string | null;
+  }) {
+    if (!isValidEmail(student.email)) return;
+
+    const firstName = student.name.trim().split(/\s+/)[0] || 'Student';
+    const safeName = escapeHtml(firstName);
+    const safeCounseling = escapeHtml(student.targetCounseling || 'JoSAA / State Counseling');
+    const safeRank = student.examRank ? escapeHtml(student.examRank) : null;
+
+    const html = renderBrandedEmailShell({
+      preheader: `Welcome to College Info, ${firstName}! Your free Rank Predictor & counseling account is active.`,
+      badgeText: 'Account Created',
+      badgeBg: 'rgba(59,130,246,0.22)',
+      badgeColor: '#93c5fd',
+      headline: `Welcome to College Info, ${firstName}!`,
+      bodyHtml: `
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#334155;">
+          Your free student account is now active. You have full access to our live <strong>9-Board Rank &amp; Seat Predictor</strong>, personalized cutoff insights, and priority counseling alerts.
+        </p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.8;">
+          <tr><td style="color:#64748b;width:150px;"><strong>Student Name:</strong></td><td style="color:#0f172a;font-weight:700;">${escapeHtml(student.name)}</td></tr>
+          <tr><td style="color:#64748b;"><strong>Target Counseling:</strong></td><td style="color:#0f172a;font-weight:700;">${safeCounseling}</td></tr>
+          ${safeRank ? `<tr><td style="color:#64748b;"><strong>Saved Rank:</strong></td><td style="color:#2563eb;font-weight:800;">${safeRank}</td></tr>` : ''}
+        </table>
+        <div style="background:#eff6ff;border-left:4px solid #2563eb;border-radius:8px;padding:12px 14px;margin-bottom:20px;font-size:13px;line-height:1.65;color:#1e293b;">
+          <strong>Start exploring right away:</strong><br/>
+          1. Check Safe, Moderate &amp; Dream colleges on the <strong>Rank Simulator</strong>.<br/>
+          2. Explore 1-on-1 choice-filling &amp; round-by-round <strong>Counseling Plans</strong>.<br/>
+          3. Message our mentors anytime on WhatsApp for quick rank guidance.
+        </div>
+        <table role="presentation" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding-right:10px;padding-bottom:8px;">
+              <a href="https://collegeinfo.app/simulator" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:12px 18px;border-radius:10px;">
+                Open Rank Predictor
+              </a>
+            </td>
+            <td style="padding-bottom:8px;">
+              <a href="https://collegeinfo.app/courses" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:12px 18px;border-radius:10px;">
+                View Counseling Plans
+              </a>
+            </td>
+          </tr>
+        </table>
+      `,
+    });
+
+    await this.emailQueue.enqueue('welcome_email', {
+      to: student.email.trim(),
+      toName: student.name,
+      subject: `Welcome to College Info, ${firstName}! Your Rank Predictor is Unlocked`,
+      html,
+      text: `Hi ${firstName}, welcome to College Info! Your free student account is active. Open the Rank Predictor at https://collegeinfo.app/simulator or message us on WhatsApp +91 94163 41454.`,
+    });
+
+    this.logger.log(`Queued welcome email for ${student.email}`);
+  }
+
   async getStats() {
     const [cfg, leads, enrollments, students, queueDepth] = await Promise.all([
       this.resolveConfig(),

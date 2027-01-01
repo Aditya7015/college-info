@@ -19,6 +19,7 @@ describe('AuthService', () => {
     };
   };
   let jwtService: { signAsync: ReturnType<typeof vi.fn> };
+  let emailService: { sendWelcomeEmail: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     prisma = {
@@ -37,7 +38,14 @@ describe('AuthService', () => {
     jwtService = {
       signAsync: vi.fn().mockResolvedValue('signed-jwt-token'),
     };
-    service = new AuthService(prisma as never, jwtService as unknown as JwtService);
+    emailService = {
+      sendWelcomeEmail: vi.fn().mockResolvedValue(undefined),
+    };
+    service = new AuthService(
+      prisma as never,
+      jwtService as unknown as JwtService,
+      emailService as never,
+    );
   });
 
   it('registers a new student, hashes password, and creates a Lead record', async () => {
@@ -78,6 +86,14 @@ describe('AuthService', () => {
           examRank: '25000',
           targetCounseling: 'JOSAA',
         }),
+      }),
+    );
+    expect(emailService.sendWelcomeEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Arjun Verma',
+        email: 'arjun@example.com',
+        examRank: '25000',
+        targetCounseling: 'JOSAA',
       }),
     );
   });

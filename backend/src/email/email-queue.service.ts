@@ -3,7 +3,7 @@ import { Redis } from 'ioredis';
 
 export interface EmailQueueJob {
   id: string;
-  type: 'transactional_booking' | 'promotional_campaign';
+  type: 'transactional_booking' | 'promotional_campaign' | 'welcome_email';
   payload: {
     to: string;
     toName?: string;

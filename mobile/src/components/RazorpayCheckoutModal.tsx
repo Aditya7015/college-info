@@ -22,6 +22,7 @@ import {
   EnrollmentOrderResponse,
   WEB_URL,
 } from '../lib/api';
+import { useStudentAuth } from '../lib/studentAuth';
 import { useTheme } from '../lib/theme';
 import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
@@ -39,6 +40,7 @@ export function RazorpayCheckoutModal({
   onClose,
 }: RazorpayCheckoutModalProps) {
   const { colors } = useTheme();
+  const { user, openAuthModal, register } = useStudentAuth();
   const { height: winHeight } = useWindowDimensions();
   const { kbHeight, contentPaddingBottom, scrollProps, handleInputFocus } =
     useKeyboardScroll(44);
@@ -48,6 +50,8 @@ export function RazorpayCheckoutModal({
   const [phone, setPhone] = useState('');
   const [examRank, setExamRank] = useState('');
   const [category, setCategory] = useState('GENERAL');
+  const [createAccount, setCreateAccount] = useState(false);
+  const [accountPassword, setAccountPassword] = useState('');
   const [utrNumber, setUtrNumber] = useState('');
   const [paymentId, setPaymentId] = useState('');
   const [isAutoVerified, setIsAutoVerified] = useState(false);
@@ -124,6 +128,14 @@ export function RazorpayCheckoutModal({
 </html>`;
   }, [order, studentName, email, phone, examRank, category]);
 
+  useEffect(() => {
+    if (!user) return;
+    setStudentName((prev) => prev || user.name || '');
+    setEmail((prev) => prev || user.email || '');
+    setPhone((prev) => prev || user.phone || '');
+    setExamRank((prev) => prev || user.examRank || '');
+  }, [user]);
+
   if (!course) return null;
 
   const handleCreateOrder = async () => {
@@ -135,6 +147,19 @@ export function RazorpayCheckoutModal({
     setError('');
     setLoading(true);
     try {
+      if (!user && createAccount && accountPassword.trim().length >= 6) {
+        try {
+          await register({
+            name: studentName.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            password: accountPassword.trim(),
+            examRank: examRank.trim() || undefined,
+          });
+        } catch {
+          // Non-blocking: guest checkout continues even if email already exists
+        }
+      }
       const res = await apiFetch<EnrollmentOrderResponse>('/enrollments', {
         method: 'POST',
         body: JSON.stringify({
@@ -255,6 +280,32 @@ export function RazorpayCheckoutModal({
               {...scrollProps}
               contentContainerStyle={[styles.formBody, { paddingBottom: contentPaddingBottom }]}
             >
+              {!user && (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: colors.cardAlt,
+                    paddingHorizontal: 12,
+                    paddingVertical: 9,
+                    marginBottom: 8,
+                  }}
+                >
+                  <Text style={{ color: colors.textMuted, fontSize: 11.5 }}>
+                    No account needed to enroll.
+                  </Text>
+                  <TouchableOpacity onPress={() => openAuthModal({ mode: 'login' })}>
+                    <Text style={{ color: colors.primary, fontSize: 11.5, fontWeight: '800' }}>
+                      Sign in
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
               <Text style={[styles.label, { color: colors.textMuted }]}>Student Full Name *</Text>
               <TextInput
                 value={studentName}
@@ -329,6 +380,51 @@ export function RazorpayCheckoutModal({
                   );
                 })}
               </View>
+
+              {!user && (
+                <View
+                  style={{
+                    marginTop: 14,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: colors.cardAlt,
+                    padding: 12,
+                  }}
+                >
+                  <TouchableOpacity
+                    onPress={() => setCreateAccount((v) => !v)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+                  >
+                    <Ionicons
+                      name={createAccount ? 'checkbox' : 'square-outline'}
+                      size={18}
+                      color={createAccount ? colors.primary : colors.textMuted}
+                    />
+                    <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700', flex: 1 }}>
+                      Also create a free account (optional — unlocks Rank Predictor)
+                    </Text>
+                  </TouchableOpacity>
+                  {createAccount && (
+                    <TextInput
+                      value={accountPassword}
+                      onChangeText={setAccountPassword}
+                      secureTextEntry
+                      placeholder="Set a password (min 6 chars)"
+                      placeholderTextColor={colors.textSubtle}
+                      style={[
+                        styles.input,
+                        {
+                          marginTop: 10,
+                          color: colors.text,
+                          borderColor: colors.border,
+                          backgroundColor: colors.card,
+                        },
+                      ]}
+                    />
+                  )}
+                </View>
+              )}
 
               <TouchableOpacity
                 onPress={handleCreateOrder}

@@ -23,8 +23,10 @@ import {
 import { AgentModal } from './src/components/AgentModal';
 import { CourseDetailModal } from './src/components/CourseDetailModal';
 import { RazorpayCheckoutModal } from './src/components/RazorpayCheckoutModal';
+import { StudentAuthModal } from './src/components/StudentAuthModal';
 import { LOGO_IMAGE, SPLASH_IMAGE } from './src/data/content';
 import { Course } from './src/lib/api';
+import { StudentAuthProvider, useStudentAuth } from './src/lib/studentAuth';
 import { ThemeProvider, useTheme } from './src/lib/theme';
 import { useStoreData } from './src/lib/useStoreData';
 import { AdminModal } from './src/screens/AdminScreen';
@@ -96,6 +98,7 @@ function SplashIntro({ onDone }: { onDone: () => void }) {
 
 function AppShell() {
   const { isDark, colors, toggleTheme } = useTheme();
+  const { user, openAuthModal, logout } = useStudentAuth();
   const store = useStoreData();
   const [showIntro, setShowIntro] = useState(true);
   const [activeTab, setActiveTab] = useState<TabKey>('home');
@@ -234,6 +237,36 @@ function AppShell() {
             <Ionicons name="heart" size={15} color={colors.rose} />
             <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>
               {store.savedIds.length}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() =>
+              user
+                ? logout()
+                : openAuthModal({ mode: 'login' })
+            }
+            style={[
+              styles.iconPill,
+              {
+                backgroundColor: user ? colors.primarySoft : colors.cardAlt,
+              },
+            ]}
+          >
+            <Ionicons
+              name="person-circle-outline"
+              size={16}
+              color={colors.primary}
+            />
+            <Text
+              style={{
+                color: user ? colors.primary : colors.text,
+                fontSize: 11.5,
+                fontWeight: '800',
+              }}
+              numberOfLines={1}
+            >
+              {user ? user.name.split(' ')[0] : 'Sign In'}
             </Text>
           </TouchableOpacity>
 
@@ -447,6 +480,8 @@ function AppShell() {
         onCourseAdded={store.reload}
       />
 
+      <StudentAuthModal />
+
       {showIntro && <SplashIntro onDone={() => setShowIntro(false)} />}
     </SafeAreaView>
   );
@@ -456,7 +491,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppShell />
+        <StudentAuthProvider>
+          <AppShell />
+        </StudentAuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

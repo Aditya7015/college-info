@@ -16,6 +16,7 @@ import { CourseCard } from '../components/CourseCard';
 import { SpringPressable } from '../components/MotionComponents';
 import { BANNER_PREDICTOR_VIBRANT } from '../data/content';
 import { apiFetch, Course, SuggestedCourse } from '../lib/api';
+import { useStudentAuth } from '../lib/studentAuth';
 import { useTheme } from '../lib/theme';
 import { useKeyboardScroll } from '../lib/useKeyboardScroll';
 
@@ -130,6 +131,7 @@ export function SimulatorScreen({
   onOpenAgent,
 }: SimulatorScreenProps) {
   const { colors } = useTheme();
+  const { user, ready, openAuthModal } = useStudentAuth();
   const { contentPaddingBottom, scrollProps, handleInputFocus } =
     useKeyboardScroll(112);
 
@@ -159,7 +161,23 @@ export function SimulatorScreen({
     setInsightsData(null);
   }, [counseling, rank, category, homeState, round]);
 
+  const openPredictorGate = (mode: 'register' | 'login' = 'register') => {
+    const cleanRank = rank.replace(/\D/g, '');
+    openAuthModal({
+      mode,
+      reason:
+        'Create a free account to unlock live 9-board cutoff predictions and save your rank.',
+      prefillRank: cleanRank || undefined,
+      prefillCounseling: counseling,
+      prefillHomeState: homeState,
+    });
+  };
+
   const fetchAiInsights = async () => {
+    if (!user) {
+      openPredictorGate('register');
+      return;
+    }
     if (insightsLoading) return;
     const numericRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
     setInsightsLoading(true);
@@ -199,6 +217,11 @@ export function SimulatorScreen({
   }, [counseling, rank, category, homeState, quotaFilter, gender, examType, round, chanceFilter, search]);
 
   const fetchPredictions = useCallback(async () => {
+    if (!ready || !user) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     const numRank = Math.max(100, Number(rank.replace(/\D/g, '')) || 35000);
     setLoading(true);
     setFetchError('');
@@ -231,11 +254,16 @@ export function SimulatorScreen({
   }, [counseling, rank, examType, category, homeState, quotaFilter, gender, round, chanceFilter, search, page]);
 
   useEffect(() => {
+    if (!ready || !user) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     const timer = setTimeout(() => {
       fetchPredictions();
     }, 280);
     return () => clearTimeout(timer);
-  }, [fetchPredictions]);
+  }, [fetchPredictions, ready, user]);
 
   const recommended = useMemo(() => courses.slice(0, 3), [courses]);
 
@@ -477,7 +505,63 @@ export function SimulatorScreen({
           </ScrollView>
         </View>
 
-        {loading ? (
+        {!user ? (
+          <View
+            style={[
+              styles.predCard,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.primary,
+                alignItems: 'center',
+                padding: 20,
+              },
+            ]}
+          >
+            <Ionicons name="lock-closed" size={28} color={colors.primary} />
+            <Text
+              style={{
+                color: colors.text,
+                fontSize: 15,
+                fontWeight: '900',
+                marginTop: 10,
+                textAlign: 'center',
+              }}
+            >
+              Create a Free Account to View Matches
+            </Text>
+            <Text
+              style={{
+                color: colors.textMuted,
+                fontSize: 12.5,
+                marginTop: 6,
+                textAlign: 'center',
+                lineHeight: 18,
+              }}
+            >
+              Sign up in 15 seconds to unlock live Safe, Moderate &amp; Dream predictions and free
+              counseling alerts.
+            </Text>
+            <TouchableOpacity
+              onPress={() => openPredictorGate('register')}
+              style={[
+                styles.resetBtn,
+                { backgroundColor: colors.primary, width: '100%', alignItems: 'center', paddingVertical: 12 },
+              ]}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' }}>
+                Create Free Account &amp; Predict
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => openPredictorGate('login')}
+              style={{ marginTop: 12, paddingVertical: 4 }}
+            >
+              <Text style={{ color: colors.primary, fontSize: 12.5, fontWeight: '700' }}>
+                Already have an account? Sign In
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : loading ? (
           <ActivityIndicator color={colors.primary} style={{ marginVertical: 20 }} />
         ) : fetchError ? (
           <TouchableOpacity

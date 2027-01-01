@@ -1,6 +1,7 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, forwardRef, Inject, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { getJwtSecret } from './jwt-secret.js';
 
@@ -16,9 +17,12 @@ export interface RegisterStudentInput {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    @Optional() @Inject(forwardRef(() => EmailService)) private readonly emailService?: EmailService,
   ) {}
 
   private toPublicUser(user: {
@@ -119,6 +123,19 @@ export class AuthService {
     }
 
     const accessToken = await this.signUserToken(user);
+
+    // Queue branded welcome email non-blocking
+    if (this.emailService) {
+      this.emailService
+        .sendWelcomeEmail({
+          name: user.name,
+          email: user.email,
+          examRank: user.examRank,
+          targetCounseling: user.targetCounseling,
+        })
+        .catch((err) => this.logger.warn(`Welcome email failed: ${err}`));
+    }
+
     return {
       accessToken,
       user: this.toPublicUser(user),
