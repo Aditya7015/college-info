@@ -138,7 +138,14 @@ export class SocialService {
         const html = await aboutRes.text();
         liveChannelViews = html.match(/([\d,]+\s+views)/i)?.[1] ?? null;
         liveVideoCount = html.match(/([\d,]+\s+videos)/i)?.[1] ?? null;
-        liveSubscribers = html.match(/([\d.,]+[KMB]?\s+subscribers)/i)?.[1] ?? null;
+        const subMatch = html.match(
+          /"subscriberCountText"[^}]*?"(?:simpleText|label)"\s*:\s*"([\d.,]+[KMB]?\s+subscribers)"/i,
+        );
+        const rawSub = subMatch?.[1] ?? null;
+        // Guard against stray low numbers if YouTube HTML format shifts
+        if (rawSub && (/[KMB]/i.test(rawSub) || Number(rawSub.replace(/[^\d]/g, '')) >= 1000)) {
+          liveSubscribers = rawSub;
+        }
       }
     } catch {
       // ignore if about fetch times out
