@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EmailQueueService } from './email-queue.service.js';
 
 export interface SendEmailPayload {
   to: string;
@@ -150,10 +151,20 @@ function renderBrandedEmailShell(opts: BrandShellOptions): string {
 }
 
 @Injectable()
-export class EmailService {
+export class EmailService implements OnModuleInit {
   private readonly logger = new Logger(EmailService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly emailQueue: EmailQueueService,
+  ) {}
+
+  onModuleInit() {
+    this.emailQueue.registerHandler(async (job) => {
+      const res = await this.sendEmail(job.payload);
+      return res.sent;
+    });
+  }
 
   private async resolveConfig() {
     const rows = await this.prisma.siteSetting.findMany({
@@ -304,7 +315,7 @@ export class EmailService {
       `,
     });
 
-    const result = await this.sendEmail({
+    await this.emailQueue.enqueue('transactional_booking', {
       to: enrollment.email.trim(),
       toName: enrollment.studentName,
       subject: `Enrollment Confirmed: ${courseTitle} — College Info`,
@@ -312,20 +323,17 @@ export class EmailService {
       text: `Hi ${enrollment.studentName}, your enrollment for ${courseTitle} (₹${enrollment.amountPaidInr}, Ref: ${refCode}) is confirmed. Need help? WhatsApp +91 94163 41454 or visit https://collegeinfo.app.`,
     });
 
-    if (result.sent) {
-      this.logger.log(
-        `Sent booking confirmation email via ${result.provider} to ${enrollment.email}`,
-      );
-    }
+    this.logger.log(`Queued booking confirmation email for ${enrollment.email}`);
   }
 
   async getStats() {
-    const [cfg, leads, enrollments] = await Promise.all([
+    const [cfg, leads, enrollments, queueDepth] = await Promise.all([
       this.resolveConfig(),
       this.prisma.lead.findMany({ select: { email: true } }),
       this.prisma.enrollment.findMany({
         select: { email: true, paymentStatus: true },
       }),
+      this.emailQueue.getQueueDepth(),
     ]);
 
     const leadEmails = new Set(
@@ -343,6 +351,8 @@ export class EmailService {
       leadsCount: leadEmails.size,
       enrolledCount: enrolledEmails.size,
       uniqueRecipientsCount: allEmails.size,
+      queuedCount: queueDepth.queuedCount,
+      queueBackend: queueDepth.backend,
     };
   }
 
@@ -436,20 +446,14 @@ export class EmailService {
           </table>
         `,
       });
-      const res = await this.sendEmail({
+      await this.emailQueue.enqueue('promotional_campaign', {
         to,
         toName: name || undefined,
         subject: payload.subject.trim(),
         html,
         text: `${name ? `Hi ${name},` : 'Hi Aspirant,'}\n\n${payload.headline.trim()}\n\n${payload.body.trim()}\n\n${ctaUrl}`,
       });
-      if (res.sent) {
-        sentCount++;
-      } else {
-        failedCount++;
-        if (res.error && errors.length < 5) errors.push(`${to}: ${res.error}`);
-      }
-      await new Promise((r) => setTimeout(r, 120));
+      sentCount++;
     }
 
     return {
